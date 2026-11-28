@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { toIntlLocale } from "@/app/[locale]/(features)/world-cup/lib/intl-locale";
+import { toIntlLocale } from "@/lib/intl-locale";
 import Image from "next/image";
 import { ChevronDown } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";

@@ -32,7 +32,6 @@ src/app/
     ├── news/        # News feed, article detail
     ├── discuss/     # Forum, post detail, group pages
     ├── stats/       # Standings, team, player profiles
-    ├── world-cup/   # Tournament hub
     ├── profile/     # User profiles
     └── api/         # Next.js API routes (third-party proxy)
 ```
@@ -191,7 +190,6 @@ src/
 │   │   │   ├── [league-id]/page.tsx
 │   │   │   ├── [league-id]/[team-id]/page.tsx
 │   │   │   └── player/[player-id]/page.tsx
-│   │   ├── world-cup/
 │   │   └── profile/
 │   └── (test)/
 ├── services/
@@ -212,8 +210,7 @@ src/
 │       ├── fixture-events.ts
 │       ├── fixture-lineups.ts
 │       ├── fixture-players-statistics.ts
-│       ├── odds.ts
-│       └── world-cup-*.ts
+│       └── odds.ts
 ├── components/
 │   ├── ui/                        # shadcn/ui base components
 │   ├── common/                    # App-specific shared components

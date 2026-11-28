@@ -2,7 +2,6 @@ import { backendFetch } from "@/lib/backend-fetch";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { User, AuthError } from "@/type/fastapi/user";
 import { getAuthHeader, clearStoredToken, storeToken } from "./token-storage";
-import { clearWcSessionId } from "./world-cup-vote";
 
 const BACKEND_URL =
   process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
@@ -157,7 +156,6 @@ export async function logout(): Promise<void> {
     console.error("Logout error:", error);
   } finally {
     clearStoredToken();
-    clearWcSessionId();
     window.dispatchEvent(new Event("logout"));
   }
 }
@@ -228,10 +226,6 @@ export function useLogout() {
       queryClient.removeQueries({ queryKey: ["notifications"] });
       queryClient.removeQueries({ queryKey: ["votes"] });
       queryClient.removeQueries({ queryKey: ["popup", "vote-today"] });
-      // Remove entirely so no stale vote is shown while a fresh anonymous
-      // fetch runs after logout.
-      queryClient.removeQueries({ queryKey: ["world-cup", "vote"] });
-      queryClient.removeQueries({ queryKey: ["world-cup", "deadline"] });
     },
   });
 }

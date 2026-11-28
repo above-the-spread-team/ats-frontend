@@ -19,7 +19,7 @@ Backend must be running at `NEXT_PUBLIC_BACKEND_URL` (default `http://localhost:
 | Group | Layout | Pages |
 |---|---|---|
 | `(auth)` | No main nav | login, register, forgot-pwd, reset-pwd, email-verify, auth/callback |
-| `(features)` | Header + nav + footer | home, articles, discuss, games, stats, profile, news, our-picks, world-cup |
+| `(features)` | Header + nav + footer | home, articles, discuss, games, stats, profile, news, our-picks |
 | `(test)` | — | Dev-only pages (not linked from prod nav) |
 
 Also: `src/app/api/` — 33 Next.js Route Handlers that proxy API-Football calls (no CORS, cache via `next: { revalidate: N }`, server-side API key never reaches browser).

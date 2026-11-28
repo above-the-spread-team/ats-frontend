@@ -31,9 +31,6 @@ On the home page, users vote on today's featured match (home / draw / away). Res
 ### Prediction Leaderboard (`/`)
 Logged-in users accumulate prediction accuracy scores over time. The home page shows the top 5. A full leaderboard page is public.
 
-### World Cup (`/world-cup`)
-A standalone section for tournament fixtures, group standings, team pages, and a user prediction contest where users pick group winners and the champion before a deadline.
-
 ### User Profiles (`/profile`)
 Each user has a public profile showing their stats (prediction accuracy, post count, group memberships, leaderboard rank) and recent activity.
 

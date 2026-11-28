@@ -55,8 +55,6 @@ function AuthCallbackContent() {
         // fresh with no stale anonymous data shown in between.
         queryClient.removeQueries({ queryKey: ["votes"] });
         queryClient.removeQueries({ queryKey: ["popup", "vote-today"] });
-        queryClient.removeQueries({ queryKey: ["world-cup", "vote"] });
-        queryClient.removeQueries({ queryKey: ["world-cup", "deadline"] });
         setStatus("success");
         setTimeout(() => router.push("/"), 1500);
       })
@@ -94,8 +92,6 @@ function AuthCallbackContent() {
     if (user) {
       queryClient.removeQueries({ queryKey: ["votes"] });
       queryClient.removeQueries({ queryKey: ["popup", "vote-today"] });
-      queryClient.removeQueries({ queryKey: ["world-cup", "vote"] });
-      queryClient.removeQueries({ queryKey: ["world-cup", "deadline"] });
       setStatus("success");
       setTimeout(() => router.push("/"), 1500);
     }

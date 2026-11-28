@@ -36,8 +36,6 @@ const STATIC_PAGES: {
   { path: "/stats", priority: 0.7, changefreq: "weekly" },
   { path: "/teams", priority: 0.7, changefreq: "daily" },
   { path: "/leagues", priority: 0.7, changefreq: "daily" },
-  { path: "/world-cup", priority: 0.6, changefreq: "weekly" },
-  { path: "/world-cup/news", priority: 0.6, changefreq: "daily" },
 ];
 
 type EntryOptions = Omit<SitemapUrlEntry, "loc" | "alternates">;

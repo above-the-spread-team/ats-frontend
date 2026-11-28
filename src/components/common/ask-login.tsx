@@ -37,7 +37,7 @@ export default function AskLogin({
   backLabel,
   className,
 }: AskLoginProps) {
-  const t = useTranslations("worldCupVotePopup");
+  const t = useTranslations("askLogin");
   const ct = useTranslations("common");
   return (
     <div

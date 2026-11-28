@@ -9,7 +9,6 @@ import { ScrollNews } from "./components/scroll-news";
 import HomeRanking from "./components/home-ranking";
 import HomeNews from "./components/home-news";
 import HomeDiscuss from "./components/home-discuss";
-// import Promotion from "./components/promotion";
 import VoteResult from "./components/vote-result";
 import Leaderboard from "./components/leaderboard";
 import HomeExpert from "./components/home-expert";
@@ -62,9 +61,6 @@ export default async function Home({ params }: PageProps) {
               <HomeRanking />
             </div>
           </div>
-          {/* <div className="max-w-4xl mx-auto">
-          <Promotion />
-        </div> */}
           <div className="max-w-4xl mx-auto">
             <Leaderboard />
           </div>

@@ -4,6 +4,25 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  // The World Cup 2026 section was removed after the tournament; keep old links working.
+  async redirects() {
+    return [
+      { source: "/world-cup/news", destination: "/news", permanent: true },
+      { source: "/world-cup/:path*", destination: "/", permanent: true },
+      { source: "/en/world-cup/news", destination: "/news", permanent: true },
+      { source: "/en/world-cup/:path*", destination: "/", permanent: true },
+      {
+        source: "/:locale(zh-TW|zh-CN|ja)/world-cup/news",
+        destination: "/:locale/news",
+        permanent: true,
+      },
+      {
+        source: "/:locale(zh-TW|zh-CN|ja)/world-cup/:path*",
+        destination: "/:locale",
+        permanent: true,
+      },
+    ];
+  },
   images: {
     dangerouslyAllowSVG: true,
     contentDispositionType: "attachment",

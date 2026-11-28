@@ -16,11 +16,13 @@ import HomeFailToLoad from "./home-fail-to-load";
 // Constants
 // ---------------------------------------------------------------------------
 
-const TABS: { value: LeaderboardTimeRange; label: string; wc?: boolean }[] = [
-  { value: "world_cup_2026", label: "World Cup 2026", wc: true },
-  { value: "overall", label: "Overall" },
-  { value: "monthly", label: "This Month" },
-  { value: "last_month", label: "Last Month" },
+const TABS: {
+  value: LeaderboardTimeRange;
+  labelKey: "tabOverall" | "tabThisMonth" | "tabLastMonth";
+}[] = [
+  { value: "overall", labelKey: "tabOverall" },
+  { value: "monthly", labelKey: "tabThisMonth" },
+  { value: "last_month", labelKey: "tabLastMonth" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -54,44 +56,6 @@ function LeaderboardTable({ timeRange }: { timeRange: LeaderboardTimeRange }) {
   }
 
   if (data.top_10.length === 0) {
-    if (timeRange === "world_cup_2026") {
-      return (
-        <div className="py-6 flex flex-col items-center gap-4 text-center">
-          {/* Icon + prize callout */}
-          <div className="w-10 h-10 rounded-full bg-amber-400/15 border border-amber-400/30 flex items-center justify-center">
-            <Trophy className="w-5 h-5 text-amber-400" />
-          </div>
-
-          <div className="space-y-1 max-w-xs md:max-w-md">
-            <p className="text-sm md:text-base font-semibold text-foreground">
-              {lt("beFirst")}
-            </p>
-            <p className="text-xs md:text-sm font-medium text-muted-foreground leading-relaxed">
-              {lt("noOneQualifiedMsg")}
-            </p>
-          </div>
-
-          {/* How-to steps */}
-          <div className="w-full max-w-xs md:max-w-md rounded-xl border border-amber-400/20 bg-amber-400/5 px-4 py-3 space-y-2 text-left">
-            {[
-              { step: "1", text: lt("voteEveryDay") },
-              { step: "2", text: lt("hitMinGames") },
-              { step: "3", text: lt("stayTop") },
-            ].map(({ step, text }) => (
-              <div key={step} className="flex items-start gap-2.5">
-                <span className="mt-px flex-shrink-0 w-4 h-4 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-500 dark:text-amber-300 text-[10px] font-bold flex items-center justify-center leading-none">
-                  {step}
-                </span>
-                <p className="text-xs md:text-sm text-muted-foreground leading-snug">
-                  {text}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    }
-
     return (
       <div className="py-12 text-center space-y-1">
         <Trophy className="w-8 h-8 mx-auto text-muted-foreground/40" />
@@ -193,14 +157,7 @@ function TabBar({
   return (
     <div className="-mx-4 md:mx-0 px-1 overflow-x-auto scrollbar-hide">
       <div className="flex gap-1 bg-muted/50 p-1 rounded-lg w-max">
-        {TABS.map(({ value, wc }) => {
-          const label = value === "world_cup_2026"
-            ? lt("worldCup2026")
-            : value === "overall"
-              ? lt("tabOverall")
-              : value === "monthly"
-                ? lt("tabThisMonth")
-                : lt("tabLastMonth");
+        {TABS.map(({ value, labelKey }) => {
           const isActive = active === value;
           return (
             <button
@@ -208,17 +165,12 @@ function TabBar({
               onClick={() => onChange(value)}
               className={cn(
                 "px-3 py-1 rounded-2xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1 whitespace-nowrap",
-                wc
-                  ? isActive
-                    ? "bg-gradient-to-r from-amber-400 to-yellow-400 text-zinc-950 shadow-sm shadow-amber-500/30"
-                    : "text-amber-600 dark:text-amber-400 hover:text-amber-600 dark:hover:text-amber-300"
-                  : isActive
-                    ? "bg-primary-font text-white shadow-sm"
-                    : "text-muted-foreground hover:text-foreground",
+                isActive
+                  ? "bg-primary-font text-white shadow-sm"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
-              {wc && <span className="text-[11px] leading-none">⚽</span>}
-              {label}
+              {lt(labelKey)}
             </button>
           );
         })}
@@ -247,29 +199,6 @@ export default function Leaderboard() {
           </p>
         </div>
         <TabBar active={timeRange} onChange={setTimeRange} />
-      </div>
-
-      {/* Prize banner */}
-
-      <div className="relative overflow-hidden rounded-xl border border-amber-400/40 bg-gradient-to-r from-amber-500/15 via-yellow-500/8 to-transparent px-4 py-3 flex items-center gap-3">
-        <div className="absolute -left-4 -top-4 h-16 w-16 rounded-full bg-amber-400/25 blur-2xl pointer-events-none" />
-        <div className="absolute right-0 top-0 h-full w-24 bg-gradient-to-l from-amber-300/5 to-transparent pointer-events-none" />
-        <span className="text-2xl leading-none select-none flex-shrink-0">
-          🏆
-        </span>
-        <div className="min-w-0">
-          <p className="text-sm md:text-base font-semibold text-foreground leading-snug">
-            {lt("challenge")}
-          </p>
-          <p className="text-xs md:text-sm text-muted-foreground leading-snug mt-0.5">
-            {lt("numberOnePredictor")}{" "}
-            across the tournament (Jun 11 – Jul 20) wins{" "}
-            <span className="font-bold text-sm md:text-base text-amber-600 dark:text-amber-400">
-              {lt("prizeUsd")}
-            </span>
-            . {lt("minGamesQualify")}
-          </p>
-        </div>
       </div>
 
       <div className="bg-card border border-border/50 rounded-xl shadow-sm overflow-hidden">
