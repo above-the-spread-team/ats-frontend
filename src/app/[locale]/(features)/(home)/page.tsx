@@ -48,8 +48,10 @@ export default async function Home({ params }: PageProps) {
 
   return (
     <HydrationBoundary state={dehydratedState}>
+      {/* Keep the sr-only h1 outside FullPage: as the first child of its space-y
+          container it would push <Fixtures /> down with a top margin. */}
+      <h1 className="sr-only">{t("homeTitle")}</h1>
       <FullPage minusHeight={40} className="space-y-4 md:space-y-8 pb-10">
-        <h1 className="sr-only">{t("homeTitle")}</h1>
         <Fixtures />
         <div className="container mx-auto px-4   max-w-6xl space-y-6 lg:space-y-10">
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8">
