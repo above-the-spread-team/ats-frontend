@@ -5,22 +5,18 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   // The World Cup 2026 section was removed after the tournament; keep old links working.
+  // Sources must not overlap: on Vercel a catch-all rule won over the more specific
+  // "/world-cup/news" one when both had a locale param.
   async redirects() {
+    const pages = ":page(prediction|ranking|teams)?";
+    const lang = ":lang(zh-TW|zh-CN|ja)";
     return [
       { source: "/world-cup/news", destination: "/news", permanent: true },
-      { source: "/world-cup/:path*", destination: "/", permanent: true },
       { source: "/en/world-cup/news", destination: "/news", permanent: true },
-      { source: "/en/world-cup/:path*", destination: "/", permanent: true },
-      {
-        source: "/:locale(zh-TW|zh-CN|ja)/world-cup/news",
-        destination: "/:locale/news",
-        permanent: true,
-      },
-      {
-        source: "/:locale(zh-TW|zh-CN|ja)/world-cup/:path*",
-        destination: "/:locale",
-        permanent: true,
-      },
+      { source: `/${lang}/world-cup/news`, destination: "/:lang/news", permanent: true },
+      { source: `/world-cup/${pages}`, destination: "/", permanent: true },
+      { source: `/en/world-cup/${pages}`, destination: "/", permanent: true },
+      { source: `/${lang}/world-cup/${pages}`, destination: "/:lang", permanent: true },
     ];
   },
   images: {
