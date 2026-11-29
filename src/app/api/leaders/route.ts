@@ -1,18 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { LeadersApiResponse } from "@/type/footballapi/leader";
-
-const DEFAULT_API_URL = "https://v3.football.api-sports.io";
-
-const API_URL =
-  (process.env.FOOTBALL_API_URL ||
-    process.env.NEXT_PUBLIC_FOOTBALL_API_URL ||
-    DEFAULT_API_URL) + "/players";
-
-const API_KEY =
-  process.env.API_SPORTS_KEY ||
-  process.env.FOOTBALL_API_KEY ||
-  process.env.NEXT_PUBLIC_FOOTBALL_API_KEY ||
-  "";
+import {
+  apiFootball,
+  cachedJson,
+  enumParam,
+  errorMessage,
+  hasApiFootballKey,
+  MISSING_API_KEY_MESSAGE,
+  requiredIntParam,
+  uncachedJson,
+} from "@/lib/api-football";
 
 const VALID_TYPES = [
   "topscorers",
@@ -21,139 +18,77 @@ const VALID_TYPES = [
   "topredcards",
 ] as const;
 
-type LeaderType = (typeof VALID_TYPES)[number];
+// Leaderboards move only when matches finish.
+const REVALIDATE_SECONDS = 21600;
+const CDN_SECONDS = 21600;
 
+/**
+ * GET /api/leaders?type=topscorers|topassists|topyellowcards|topredcards&league=…&season=…
+ * Proxies /players/{type}.
+ */
 export async function GET(req: NextRequest) {
-  if (!API_KEY) {
-    return NextResponse.json(
-      {
-        error:
-          "Missing API key. Please set API_SPORTS_KEY or FOOTBALL_API_KEY.",
-      },
-      { status: 500 }
-    );
+  if (!hasApiFootballKey()) {
+    return uncachedJson({ error: MISSING_API_KEY_MESSAGE }, 500);
   }
 
-  // Get required type parameter
-  const typeParam = req.nextUrl.searchParams.get("type");
+  const search = req.nextUrl.searchParams;
+
+  const typeParam = search.get("type");
   if (!typeParam) {
-    return NextResponse.json(
+    return uncachedJson({ error: "Missing required parameter: type" }, 400);
+  }
+  const type = enumParam(typeParam, VALID_TYPES);
+  if (type === null) {
+    return uncachedJson(
       {
-        error: "Missing required parameter: type",
+        error: `Invalid type parameter. Must be one of: ${VALID_TYPES.join(", ")}`,
       },
-      { status: 400 }
+      400
     );
   }
 
-  if (!VALID_TYPES.includes(typeParam as LeaderType)) {
-    return NextResponse.json(
-      {
-        error: `Invalid type parameter. Must be one of: ${VALID_TYPES.join(
-          ", "
-        )}`,
-      },
-      { status: 400 }
-    );
-  }
+  const leagueId = requiredIntParam(search, "league");
+  if (leagueId instanceof NextResponse) return leagueId;
 
-  const type = typeParam as LeaderType;
+  const season = requiredIntParam(search, "season");
+  if (season instanceof NextResponse) return season;
 
-  // Get required league parameter
-  const leagueParam = req.nextUrl.searchParams.get("league");
-  if (!leagueParam) {
-    return NextResponse.json(
-      {
-        error: "Missing required parameter: league",
-      },
-      { status: 400 }
-    );
-  }
-
-  const leagueId = parseInt(leagueParam, 10);
-  if (Number.isNaN(leagueId)) {
-    return NextResponse.json(
-      {
-        error: "Invalid league parameter. Must be a number.",
-      },
-      { status: 400 }
-    );
-  }
-
-  // Get required season parameter
-  const seasonParam = req.nextUrl.searchParams.get("season");
-  if (!seasonParam) {
-    return NextResponse.json(
-      {
-        error: "Missing required parameter: season",
-      },
-      { status: 400 }
-    );
-  }
-
-  const season = parseInt(seasonParam, 10);
-  if (Number.isNaN(season)) {
-    return NextResponse.json(
-      {
-        error: "Invalid season parameter. Must be a number.",
-      },
-      { status: 400 }
-    );
-  }
-
-  const endpoint = `/${type}`;
-  const params = new URLSearchParams({
-    league: leagueId.toString(),
-    season: season.toString(),
-  });
+  const parameters = { league: leagueId, season };
 
   try {
-    const response = await fetch(`${API_URL}${endpoint}?${params.toString()}`, {
-      headers: {
-        "x-apisports-key": API_KEY,
-      },
-      next: { revalidate: 86400 }, // 1 day revalidation as recommended
-    });
+    const data = await apiFootball<LeadersApiResponse["response"]>(
+      `/players/${type}`,
+      { league: leagueId, season },
+      { revalidate: REVALIDATE_SECONDS }
+    );
 
-    if (!response.ok) {
-      throw new Error(
-        `Fetch failed with status ${response.status} ${response.statusText}`
-      );
-    }
-
-    const data = (await response.json()) as LeadersApiResponse;
-
-    if (!data || !Array.isArray(data.response)) {
+    if (!Array.isArray(data.response)) {
       throw new Error("Unexpected payload structure");
     }
 
-    return NextResponse.json({
-      get: data.get,
-      parameters: {
-        league: leagueId,
-        season,
+    return cachedJson(
+      {
+        get: data.get,
+        parameters,
+        results: data.results,
+        errors: [],
+        paging: data.paging,
+        response: data.response,
       },
-      results: data.results,
-      errors: data.errors || [],
-      paging: data.paging,
-      response: data.response,
-    });
+      CDN_SECONDS,
+      CDN_SECONDS
+    );
   } catch (error) {
-    return NextResponse.json(
+    return uncachedJson(
       {
         get: `players/${type}` as LeadersApiResponse["get"],
-        parameters: {
-          league: leagueId,
-          season,
-        },
+        parameters,
         results: 0,
-        errors: [error instanceof Error ? error.message : "Unknown error"],
-        paging: {
-          current: 1,
-          total: 1,
-        },
+        errors: [errorMessage(error)],
+        paging: { current: 1, total: 1 },
         response: [],
       },
-      { status: 500 }
+      500
     );
   }
 }
