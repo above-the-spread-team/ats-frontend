@@ -162,8 +162,8 @@
     "removeDislike": "取消不喜歡",
     "back": "返回",
     "backToNews": "返回新聞列表",
-    "published": "發布於 <time></time>",
-    "updatedTime": "更新於 <time></time>",
+    "published": "發布於 {time}",
+    "updatedTime": "更新於 {time}",
     "time": {
       "justNow": "剛剛",
       "hoursAgo": "{hours} 小時前",
@@ -198,7 +198,9 @@
       "expertPicks": "專家選邊"
     },
     "kickoff": "開賽時間",
-    "matchCentre": "{home} vs {away}:即時比分、先發陣容與數據"
+    "matchCentre": "{home} vs {away}:即時比分、先發陣容與數據",
+    "publishedRich": "發布於 <time></time>",
+    "updatedRich": "更新於 <time></time>"
   },
   "auth": {
     "login": "登入",

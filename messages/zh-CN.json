@@ -162,8 +162,8 @@
     "removeDislike": "取消点踩",
     "back": "返回",
     "backToNews": "返回新闻列表",
-    "published": "发布于 <time></time>",
-    "updatedTime": "更新于 <time></time>",
+    "published": "发布于 {time}",
+    "updatedTime": "更新于 {time}",
     "time": {
       "justNow": "刚刚",
       "hoursAgo": "{hours} 小时前",
@@ -198,7 +198,9 @@
       "expertPicks": "专家选边"
     },
     "kickoff": "开赛时间",
-    "matchCentre": "{home} vs {away}:即时比分、先发阵容与数据"
+    "matchCentre": "{home} vs {away}:即时比分、先发阵容与数据",
+    "publishedRich": "发布于 <time></time>",
+    "updatedRich": "更新于 <time></time>"
   },
   "auth": {
     "login": "登录",
