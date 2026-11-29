@@ -10,14 +10,14 @@ export default function AuthHeader() {
         {/* <ChevronLeft className="w-6 h-6" /> */}
         <Image
           src="/images/logo.png"
-          alt="logo"
+          alt="Above The Spread"
           width={50}
           height={50}
           className="w-8 h-8"
         />
         <Image
           src="/images/ats-full.png"
-          alt="logo"
+          alt="Above The Spread"
           width={200}
           height={200}
           className="mt-2 w-48 max-h-6"

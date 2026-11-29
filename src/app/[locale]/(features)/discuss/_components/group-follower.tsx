@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { userErrorMessage } from "@/lib/http-error";
 import UserIcon from "@/components/common/user-icon";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -48,6 +49,7 @@ export default function GroupFollower({
   onViewChange,
 }: GroupFollowerProps) {
   const t = useTranslations("discuss");
+  const tc = useTranslations("common");
   const { data: currentUser } = useCurrentUser();
   const [activeView, setActiveView] = useState<
     "followers" | "pending" | "banned"
@@ -163,7 +165,7 @@ export default function GroupFollower({
                 : t("failedToLoadFollowers")}
           </h3>
           <p className="text-muted-foreground mb-4">
-            {error instanceof Error ? error.message : t("errorOccurred")}
+            {userErrorMessage(error, tc, t("errorOccurred"))}
           </p>
         </CardContent>
       </Card>
@@ -489,6 +491,7 @@ export default function GroupFollower({
             <PaginationContent>
               <PaginationItem>
                 <PaginationPrevious
+                  aria-label={tc("previousPage")}
                   href="#"
                   onClick={(e) => {
                     e.preventDefault();
@@ -569,6 +572,7 @@ export default function GroupFollower({
 
               <PaginationItem>
                 <PaginationNext
+                  aria-label={tc("nextPage")}
                   href="#"
                   onClick={(e) => {
                     e.preventDefault();

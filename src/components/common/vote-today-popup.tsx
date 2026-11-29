@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState, useEffect, useRef } from "react";
+import { useCallback, useMemo, useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatClockTime } from "@/lib/format";
 import {
   Dialog,
   DialogContent,
@@ -21,29 +22,40 @@ import {
 } from "@/services/fastapi/vote";
 import { useCurrentUser } from "@/services/fastapi/oauth";
 import type { FixtureSummary, VoteChoice } from "@/type/fastapi/vote";
-import { CheckCircle2, Vote as VoteIcon } from "lucide-react";
+import { CheckCircle2, Vote as VoteIcon, X } from "lucide-react";
 
 // ── vote meta ──────────────────────────────────────────────────────────────
 
+// `fg` is the text/icon colour on top of `bg`. White works on the blue and the red; on the
+// yellow it is 1.6:1 (unreadable), so "Draw" uses the navy ink (9.2:1).
 const VOTE_META: {
   key: VoteChoice;
   label: string;
   bg: string;
+  fg: string;
   activeBorder: string;
 }[] = [
   {
     key: "home",
     label: "1",
     bg: "bg-vote-blue",
+    fg: "text-white",
     activeBorder: "ring-vote-blue",
   },
   {
     key: "draw",
     label: "X",
     bg: "bg-vote-yellow",
+    fg: "text-vote-ink",
     activeBorder: "ring-vote-yellow",
   },
-  { key: "away", label: "2", bg: "bg-vote-red", activeBorder: "ring-vote-red" },
+  {
+    key: "away",
+    label: "2",
+    bg: "bg-vote-red",
+    fg: "text-white",
+    activeBorder: "ring-vote-red",
+  },
 ];
 
 // ── team logo ──────────────────────────────────────────────────────────────
@@ -101,6 +113,7 @@ function FixtureVoteRow({
   voted: VoteChoice | null;
   onVoted: (choice: VoteChoice | null) => void;
 }) {
+  const locale = useLocale();
   const t = useTranslations("votePopup");
   const tc = useTranslations("common");
   const { vote } = useVote();
@@ -129,10 +142,8 @@ function FixtureVoteRow({
     }, 1000);
   };
 
-  const matchTime = new Date(fixture.match_date).toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  // Same clock format as the fixture lists (24h, the reader's own time zone)
+  const matchTime = formatClockTime(fixture.match_date, locale);
 
   const handleVote = async (choice: VoteChoice) => {
     if (cooldown > 0) return;
@@ -196,7 +207,7 @@ function FixtureVoteRow({
               <span
                 className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full ${votedMeta.bg} flex items-center justify-center flex-shrink-0`}
               >
-                <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+                <CheckCircle2 className={`w-3.5 h-3.5 ${votedMeta.fg}`} />
               </span>
               <div className="min-w-0 flex flex-col justify-center leading-tight">
                 <p className="text-[10px] text-muted-foreground">
@@ -220,8 +231,9 @@ function FixtureVoteRow({
                 disabled={!canVote || cooldown > 0}
                 onClick={() => handleVote(v.key)}
                 className={[
-                  "flex h-full min-h-0 items-center justify-center rounded-md py-1 text-[11px] sm:text-xs font-bold text-white transition-all truncate px-0.5",
+                  "flex h-full min-h-0 items-center justify-center rounded-md py-1 text-[11px] sm:text-xs font-bold transition-all truncate px-0.5",
                   v.bg,
+                  v.fg,
                   !canVote || cooldown > 0
                     ? "opacity-50 cursor-not-allowed"
                     : "hover:brightness-110 active:scale-95",
@@ -315,6 +327,7 @@ const DAY_TABS: { labelKey: "today" | "tomorrow"; day: "today" | "tomorrow" }[] 
 function VotePopupContent() {
   const t = useTranslations("votePopup");
   const tc = useTranslations("common");
+  const ts = useTranslations("stats");
   const [selectedDay, setSelectedDay] = useState<"today" | "tomorrow">("today");
   const { data, isLoading, error } = useAvailableFixtures(selectedDay);
 
@@ -361,7 +374,7 @@ function VotePopupContent() {
       }
     >();
     for (const f of data) {
-      const key = f.league_name ?? "Other";
+      const key = f.league_name ?? ts("leagues.other");
       if (!map.has(key)) {
         map.set(key, {
           leagueName: key,
@@ -372,7 +385,7 @@ function VotePopupContent() {
       map.get(key)!.fixtures.push(f);
     }
     return Array.from(map.values());
-  }, [data]);
+  }, [data, ts]);
 
   const totalVoted = Object.keys(votedMap).length;
   const totalAvailable = data?.length ?? 0;
@@ -598,19 +611,29 @@ function msUntilNextCutoff(): number {
   return next.getTime() - now.getTime();
 }
 
+/** How long after the page settles the card slides in — it must not compete with first paint. */
+const CARD_DELAY_MS = 1200;
+
 /**
- * Mounts invisibly in the layout and opens the popup once per day.
+ * Mounts in the layout and, once a day, invites the visitor to predict today's matches.
  *
- * Logged-in users: backend (GET/POST /api/v1/popup/vote-today) is the source
- * of truth — dismiss is recorded server-side so multi-tab users see it once.
+ * The invitation is a small card above the tab bar, not a dialog. It used to open the full
+ * voting dialog over whichever page loaded first, so someone arriving from a search result
+ * met a prediction game instead of the article they asked for. Now the page stays readable
+ * and the dialog opens only when the visitor asks for it.
  *
- * Anonymous users: the backend has no account to write to, so dismiss is
- * tracked in localStorage keyed by popup-day (resets at 00:30 UTC).
- * Availability is determined by checking for unvoted fixtures.
+ * "Once a day" is recorded when the visitor answers the card (opens the dialog or closes the
+ * card), so a card that was merely ignored is still there on the next page, and an answered
+ * one stays away until the daily reset at 00:30 UTC:
+ *   - signed in: the backend remembers (GET/POST /api/v1/popup/vote-today), which holds
+ *     across tabs and devices;
+ *   - anonymous: localStorage, keyed by popup-day.
  *
- * Both paths automatically re-check after the next 00:30 UTC daily reset.
+ * Nothing is shown when there is no match left to predict today.
  */
 export function VoteTodayAutoPopup() {
+  const t = useTranslations("votePopup");
+  const tc = useTranslations("common");
   const queryClient = useQueryClient();
   // The session, not the mere presence of a stored token, decides which path applies: an
   // expired token used to send every signed-out page view to the account-only popup endpoint
@@ -620,27 +643,37 @@ export function VoteTodayAutoPopup() {
   const { data: popupData } = useVoteTodayPopup({ enabled: isLoggedIn });
   const { data: availableFixtures } = useAvailableFixtures("today");
   const { mutate: dismiss } = useDismissVoteTodayPopup();
-  const [open, setOpen] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  // Answered in this page view (the stored answer covers later ones)
+  const [answered, setAnswered] = useState(false);
+  const [delayPassed, setDelayPassed] = useState(false);
 
-  // Logged-in path: backend decides show/dismiss
+  // Matches still open that this visitor has not predicted yet
+  const openCount = useMemo(
+    () => (availableFixtures ?? []).filter((f) => f.user_vote === null).length,
+    [availableFixtures],
+  );
+
+  const wanted =
+    !isUserPending &&
+    !answered &&
+    openCount > 0 &&
+    (isLoggedIn ? popupData?.show === true : !isPopupDismissedLocally());
+
   useEffect(() => {
-    if (!isLoggedIn) return;
-    if (popupData?.show) {
+    if (!wanted) return;
+    const timer = setTimeout(() => setDelayPassed(true), CARD_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [wanted]);
+
+  const recordAnswer = useCallback(() => {
+    setAnswered(true);
+    if (isLoggedIn) {
       dismiss();
-      setOpen(true);
-    }
-  }, [isLoggedIn, popupData?.show, dismiss]);
-
-  // Anonymous path: localStorage decides dismiss; fixtures decide availability
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (isUserPending || isLoggedIn) return;
-    if (isPopupDismissedLocally()) return;
-    if (availableFixtures && availableFixtures.length > 0) {
+    } else {
       dismissPopupLocally();
-      setOpen(true);
     }
-  }, [availableFixtures, isLoggedIn, isUserPending]);
+  }, [isLoggedIn, dismiss]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -650,7 +683,51 @@ export function VoteTodayAutoPopup() {
     return () => clearTimeout(timer);
   }, [queryClient]);
 
-  return <VotePopupShell open={open} onOpenChange={setOpen} />;
+  return (
+    <>
+      {wanted && delayPassed && (
+        <aside
+          aria-label={t("voteAndClimb")}
+          // Above the mobile tab bar (h-11) with a gap; bottom-right corner from md up.
+          // z-40: over the page, under the tab bar, dialogs and toasts.
+          className="fixed inset-x-3 bottom-[calc(2.75rem+0.75rem)] z-40 mx-auto max-w-md animate-in fade-in slide-in-from-bottom-4 duration-300 motion-reduce:animate-none md:inset-x-auto md:bottom-6 md:right-6 md:mx-0 md:w-[22rem]"
+        >
+          <div className="flex items-center gap-3 rounded-2xl border border-border bg-card py-3 pl-4 pr-2 shadow-lg sm:pl-3">
+            <span className="hidden h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary-font/10 sm:flex">
+              <VoteIcon className="h-5 w-5 text-primary-font" aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-foreground">
+                {t("cardTitle", { count: openCount })}
+              </p>
+              <p className="line-clamp-2 text-xs leading-snug text-muted-foreground">
+                {t("cardSubtitle")}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                recordAnswer();
+                setDialogOpen(true);
+              }}
+              className="h-9 flex-shrink-0 rounded-full bg-primary-solid px-4 text-xs font-semibold text-white transition-colors hover:bg-primary-solid/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+            >
+              {t("cardCta")}
+            </button>
+            <button
+              type="button"
+              onClick={recordAnswer}
+              aria-label={tc("close")}
+              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="h-4 w-4" aria-hidden />
+            </button>
+          </div>
+        </aside>
+      )}
+      <VotePopupShell open={dialogOpen} onOpenChange={setDialogOpen} />
+    </>
+  );
 }
 
 // ── manual mode (vote-result.tsx) ──────────────────────────────────────────

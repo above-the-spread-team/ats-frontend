@@ -52,6 +52,8 @@ function StandingCell({
 
 export default function Standings({ leagueId, season }: StandingsProps) {
   const t = useTranslations("stats");
+  const tCommon = useTranslations("common");
+  const th = useTranslations("home");
   const [standings, setStandings] = useState<StandingEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -89,7 +91,7 @@ export default function Standings({ leagueId, season }: StandingsProps) {
         );
 
         if (!response.ok) {
-          throw new Error(`Failed to load standings (${response.status})`);
+          throw new Error(t("standings.loadFailed", { status: response.status }));
         }
 
         const data = (await response.json()) as StandingsApiResponse;
@@ -108,7 +110,7 @@ export default function Standings({ leagueId, season }: StandingsProps) {
         }
       } catch (err) {
         if (controller.signal.aborted) return;
-        setError(err instanceof Error ? err.message : "Unknown error");
+        setError(err instanceof Error ? err.message : tCommon("unknown"));
         setStandings([]);
       } finally {
         if (!controller.signal.aborted) {
@@ -132,8 +134,8 @@ export default function Standings({ leagueId, season }: StandingsProps) {
     return (
       <FullPage center minusHeight={300}>
         <NoDate
-          message="Invalid league ID"
-          helpText="The league ID provided is not valid."
+          message={t("standings.invalidLeague")}
+          helpText={t("standings.invalidLeagueHelp")}
         />
       </FullPage>
     );
@@ -223,7 +225,7 @@ export default function Standings({ leagueId, season }: StandingsProps) {
       <FullPage center minusHeight={300}>
         <NoDate
           message={error}
-          helpText="Unable to load standings. Please try again later."
+          helpText={t("standings.errorHelp")}
         />
       </FullPage>
     );
@@ -233,8 +235,8 @@ export default function Standings({ leagueId, season }: StandingsProps) {
     return (
       <FullPage center minusHeight={300}>
         <NoDate
-          message="No standings available"
-          helpText="No standings data available for this league and season."
+          message={th("noStandingsAvailable")}
+          helpText={t("standings.emptyHelp")}
         />
       </FullPage>
     );

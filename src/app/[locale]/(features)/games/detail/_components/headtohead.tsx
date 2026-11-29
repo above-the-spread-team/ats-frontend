@@ -6,6 +6,7 @@ import type { HeadToHeadApiResponse } from "@/type/footballapi/headtohead";
 import { getFixtureStatus } from "@/data/fixture-status";
 import Loading from "@/components/common/loading";
 import { useLocale, useTranslations } from "next-intl";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 function getInitials(text: string | null | undefined, fallback = "??") {
   if (!text) return fallback;
@@ -46,14 +47,7 @@ export default function HeadtoHead({
   const t = useTranslations("games");
   const tc = useTranslations("common");
   const locale = useLocale();
-  const dateLocale =
-    locale === "ja"
-      ? "ja-JP"
-      : locale === "zh-TW"
-        ? "zh-TW"
-        : locale === "zh-CN"
-          ? "zh-CN"
-          : "en-US";
+  const dateLocale = toIntlLocale(locale);
   const [headToHeadData, setHeadToHeadData] =
     useState<HeadToHeadApiResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);

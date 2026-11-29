@@ -202,7 +202,7 @@ function GameDetailContent({
   if (!fixture) {
     const error =
       queryError instanceof Error
-        ? queryError.message
+        ? t("detail.loadFailed")
         : fixtureData?.errors && fixtureData.errors.length > 0
           ? fixtureData.errors.join("\n")
           : null;

@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function LeagueCardSkeleton() {
   return (
-    <div className="bg-card rounded-lg px-4 py-3 md:p-4">
+    <div className="bg-card rounded-2xl px-4 py-3 md:p-4">
       <div className="flex flex-row items-start gap-4">
         {/* Logo Skeleton */}
         <Skeleton className="w-12 h-12 md:w-14 md:h-14 rounded-full flex-shrink-0" />

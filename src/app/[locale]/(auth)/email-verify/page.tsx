@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
 import { CheckCircle2, XCircle, Mail, Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { userErrorMessage } from "@/lib/http-error";
 import { ZodError } from "zod";
 import Loading from "@/components/common/loading";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ import { resendVerificationSchema } from "@/lib/validations/auth";
 
 function EmailVerifyForm() {
   const t = useTranslations("auth");
+  const tv = useTranslations("auth.validation");
   const tc = useTranslations("common");
   const locale = useLocale();
   const router = useRouter();
@@ -119,13 +121,13 @@ function EmailVerifyForm() {
           if (isRedirecting) return;
 
           const errorDetail =
-            error.detail || error.message || "Verification failed";
+            error.detail || error.message || t("verificationFailed");
 
           // Handle specific error cases
           if (errorDetail.toLowerCase().includes("already verified")) {
             // Show error UI with guidance
             setStatus("error");
-            setErrorMessage("Email already verified. Please sign in.");
+            setErrorMessage(t("alreadyVerifiedSignIn"));
             setShowResendForm(false);
           } else if (errorDetail.toLowerCase().includes("expired")) {
             setStatus("expired");
@@ -179,11 +181,11 @@ function EmailVerifyForm() {
       if (error instanceof ZodError) {
         const emailError = error.issues.find((err) => err.path[0] === "email");
         if (emailError) {
-          setEmailError(emailError.message);
+          setEmailError(tv(emailError.message));
           return;
         }
       }
-      setEmailError("Please enter a valid email address");
+      setEmailError(tv("emailInvalid"));
       return;
     }
 
@@ -200,11 +202,7 @@ function EmailVerifyForm() {
       },
       onError: (error) => {
         setResendSuccess(false);
-        setErrorMessage(
-          error instanceof Error
-            ? error.message
-            : "Failed to resend verification email. Please try again."
-        );
+        setErrorMessage(userErrorMessage(error, tc, t("resendFailed")));
       },
     });
   };

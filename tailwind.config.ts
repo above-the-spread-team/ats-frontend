@@ -33,6 +33,7 @@ export default {
           blue: "hsl(var(--vote-blue))",
           red: "hsl(var(--vote-red))",
           yellow: "hsl(var(--vote-yellow))",
+          ink: "hsl(var(--vote-ink))",
         },
         popover: {
           DEFAULT: "hsl(var(--popover))",
@@ -42,6 +43,7 @@ export default {
           DEFAULT: "hsl(var(--primary))",
           active: "hsl(var(--primary-active))",
           font: "hsl(var(--primary-font))",
+          solid: "hsl(var(--primary-solid))",
           title: "hsl(var(--primary-title))",
           hero: "hsl(var(--primary-hero))",
         },

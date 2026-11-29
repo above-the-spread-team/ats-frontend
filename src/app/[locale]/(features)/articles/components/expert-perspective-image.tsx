@@ -188,7 +188,7 @@ export default function ExpertPerspectiveImage({
         >
           <TeamLogoBadge
             logo={homeTeamLogo!}
-            alt="Home team"
+            alt={t("homeTeam")}
             variant={variant}
           />
           <div
@@ -203,7 +203,7 @@ export default function ExpertPerspectiveImage({
           </div>
           <TeamLogoBadge
             logo={awayTeamLogo!}
-            alt="Away team"
+            alt={t("awayTeam")}
             variant={variant}
           />
         </div>
@@ -317,10 +317,10 @@ export default function ExpertPerspectiveImage({
           </div>
         </div>
         <p className="mt-1 max-w-[80%] truncate text-center text-sm font-bold text-amber-900 dark:text-amber-100 md:text-base">
-          {expertName || "Expert"}
+          {expertName || t("badges.expert")}
         </p>
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-600/70 dark:text-amber-400/60">
-          Perspective
+          {t("perspectiveLabel")}
         </p>
       </div>
     </div>

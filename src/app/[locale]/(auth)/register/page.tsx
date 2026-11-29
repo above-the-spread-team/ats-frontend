@@ -6,6 +6,7 @@ import { Eye, EyeClosed, Mail, Lock, User, UserPlus } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { userErrorMessage } from "@/lib/http-error";
 import { registerSchema, type RegisterFormData } from "@/lib/validations/auth";
 import { ZodError } from "zod";
 import { initiateGoogleLogin } from "@/services/fastapi/oauth";
@@ -62,6 +63,8 @@ const GoogleIcon = ({ className }: { className?: string }) => (
 
 export default function RegisterPage() {
   const t = useTranslations("auth");
+  const tv = useTranslations("auth.validation");
+  const tc = useTranslations("common");
   const router = useRouter();
   const registerMutation = useRegister();
   const [showPassword, setShowPassword] = useState(false);
@@ -94,8 +97,10 @@ export default function RegisterPage() {
         const newErrors: Partial<Record<keyof RegisterFormData, string>> = {};
         error.issues.forEach((issue) => {
           const field = issue.path[0] as keyof RegisterFormData;
-          if (field) {
-            newErrors[field] = issue.message;
+          // First problem per field wins: an empty field should read "required", not
+          // the last rule it also happens to break ("must contain a special character").
+          if (field && !newErrors[field]) {
+            newErrors[field] = tv(issue.message);
           }
         });
         setErrors(newErrors);
@@ -131,10 +136,17 @@ export default function RegisterPage() {
           console.error("Registration error:", error);
 
           // Handle specific error messages
-          const errorMessage =
-            error instanceof Error
-              ? error.message
-              : "Registration failed. Please try again.";
+          const errorMessage = userErrorMessage(
+            error,
+            tc,
+            t("registrationFailed"),
+          );
+
+          // Which field the error belongs to is read from the server's own sentence
+          // (English); `errorMessage` is what we show and may be translated.
+          const serverMessage = (
+            error instanceof Error ? error.message : ""
+          ).toLowerCase();
 
           // Parse error message format: "field: message" or just "message"
           const errorMatch = errorMessage.match(
@@ -155,7 +167,7 @@ export default function RegisterPage() {
             });
           } else {
             // Check if error mentions specific fields
-            if (errorMessage.toLowerCase().includes("email")) {
+            if (serverMessage.includes("email")) {
               setErrors({
                 name: "",
                 email: errorMessage,
@@ -163,8 +175,8 @@ export default function RegisterPage() {
                 confirmPassword: "",
               });
             } else if (
-              errorMessage.toLowerCase().includes("username") ||
-              errorMessage.toLowerCase().includes("name")
+              serverMessage.includes("username") ||
+              serverMessage.includes("name")
             ) {
               setErrors({
                 name: errorMessage,
@@ -172,7 +184,7 @@ export default function RegisterPage() {
                 password: "",
                 confirmPassword: "",
               });
-            } else if (errorMessage.toLowerCase().includes("password")) {
+            } else if (serverMessage.includes("password")) {
               setErrors({
                 name: "",
                 email: "",

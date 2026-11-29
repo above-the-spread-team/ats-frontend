@@ -130,6 +130,7 @@ function LeagueGroup({
   leagueLogo: string | null;
   fixtures: FixtureVotesResult[];
 }) {
+  const vt = useTranslations("votePopup");
   return (
     <div>
       <div className="flex items-center px-4 py-2 bg-muted/50 border-b border-border">
@@ -149,7 +150,7 @@ function LeagueGroup({
           </span>
         </div>
         <span className="flex-1 text-right text-xs text-muted-foreground">
-          {fixtures.length} match{fixtures.length !== 1 ? "es" : ""}
+          {vt("matches", { count: fixtures.length })}
         </span>
       </div>
       <div className="divide-y divide-border">
@@ -165,7 +166,7 @@ function LeagueGroup({
 
 function LoadingSkeleton() {
   return (
-    <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
+    <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
       {[0, 1].map((g) => (
         <div key={g}>
           <div className="flex items-center justify-center gap-2 px-4 py-2 bg-muted/50 border-b border-border">
@@ -207,6 +208,7 @@ export default function VoteResult() {
   const { data, isLoading, error } = useFixtures(dateOffset);
   const t = useTranslations("home");
   const ct = useTranslations("common");
+  const st = useTranslations("stats");
 
   const leagueGroups = useMemo(() => {
     if (!data) return [];
@@ -219,7 +221,7 @@ export default function VoteResult() {
       }
     >();
     for (const f of data) {
-      const key = f.league_name ?? "Other";
+      const key = f.league_name ?? st("leagues.other");
       if (!map.has(key)) {
         map.set(key, {
           leagueName: key,
@@ -230,7 +232,7 @@ export default function VoteResult() {
       map.get(key)!.fixtures.push(f);
     }
     return Array.from(map.values());
-  }, [data]);
+  }, [data, st]);
 
   return (
     <div className="w-full space-y-3">
@@ -282,11 +284,11 @@ export default function VoteResult() {
       {isLoading ? (
         <LoadingSkeleton />
       ) : error ? (
-        <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
+        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
           <HomeFailToLoad message={t("failedToLoadPredictions")} />
         </div>
       ) : !data || data.length === 0 ? (
-        <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm p-10 text-center">
+        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm p-10 text-center">
           <p className="text-4xl mb-2">⚽</p>
           <p className="text-sm md:text-base font-medium text-foreground">
             {t("noFixtures", {
@@ -307,7 +309,7 @@ export default function VoteResult() {
           </p>
         </div>
       ) : (
-        <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm divide-y divide-border">
+        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm divide-y divide-border">
           {leagueGroups.map((group) => (
             <LeagueGroup
               key={group.leagueName}

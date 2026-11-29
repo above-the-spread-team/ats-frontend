@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLongDateTime, formatShortDate } from "@/lib/format";
 import {
   Mail,
   Calendar,
@@ -22,29 +23,6 @@ import UserIcon from "@/components/common/user-icon";
 import type { User, UserPublicResponse } from "@/type/fastapi/user";
 import { useUploadUserIcon } from "@/services/fastapi/user";
 import { cn } from "@/lib/utils";
-
-function formatDate(iso: string) {
-  try {
-    return new Date(iso).toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  } catch {
-    return iso;
-  }
-}
-
-function formatDateTime(iso: string) {
-  try {
-    return new Date(iso).toLocaleString(undefined, {
-      dateStyle: "medium",
-      timeStyle: "short",
-    });
-  } catch {
-    return iso;
-  }
-}
 
 /** Optional stats to show when we have User (e.g. from GET /users/{id}) for "my profile". */
 export interface UserStats {
@@ -115,6 +93,7 @@ export default function UserInfo({
   const uploadIcon = useUploadUserIcon();
   const t = useTranslations("profile");
   const tc = useTranslations("common");
+  const locale = useLocale();
   const fullUser = isFullUser(user) ? user : null;
   const publicUser = "post_count" in user ? user : null;
   const statsToShow = publicUser ?? stats;
@@ -197,10 +176,10 @@ export default function UserInfo({
                   disabled={uploadIcon.isPending}
                   aria-label={t("uploadPhoto")}
                   className={cn(
-                    "absolute -bottom-1 -right-1 bg-primary-font/70 text-white h-5 w-5 rounded-full flex items-center justify-center transition-opacity",
+                    "absolute -bottom-1 -right-1 bg-primary-solid/70 text-white h-5 w-5 rounded-full flex items-center justify-center transition-opacity",
                     uploadIcon.isPending
                       ? "opacity-50 cursor-not-allowed"
-                      : "cursor-pointer hover:bg-primary-font/90",
+                      : "cursor-pointer hover:bg-primary-solid/90",
                   )}
                   title={t("uploadPhotoTitle")}
                 >
@@ -259,7 +238,7 @@ export default function UserInfo({
               <InfoRow
                 icon={Calendar}
                   label={t("joined")}
-                value={formatDate(user.created_at)}
+                value={formatShortDate(user.created_at, locale)}
               />
               {fullUser?.role && (
                 <InfoRow
@@ -272,7 +251,7 @@ export default function UserInfo({
                 <InfoRow
                   icon={Clock}
                   label={t("lastUpdated")}
-                  value={formatDateTime(fullUser.updated_at)}
+                  value={formatLongDateTime(fullUser.updated_at, locale)}
                 />
               )}
               {fullUser && "is_active" in fullUser && (

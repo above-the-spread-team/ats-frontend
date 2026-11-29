@@ -114,6 +114,7 @@ function FixtureRow({
 export default function RightSidebar() {
   const t = useTranslations("discuss");
   const tc = useTranslations("common");
+  const ts = useTranslations("stats");
   // dateOffset UI contract: -1 tomorrow, 0 today, 1 yesterday
   const [dateOffset, setDateOffset] = useState<0 | -1 | 1>(0);
   const pathname = usePathname();
@@ -124,7 +125,7 @@ export default function RightSidebar() {
     const map = new Map<string, FixtureVotesResult[]>();
 
     for (const f of data) {
-      const key = f.league_name ?? "Other";
+      const key = f.league_name ?? ts("leagues.other");
       map.set(key, [...(map.get(key) ?? []), f]);
     }
 
@@ -137,14 +138,14 @@ export default function RightSidebar() {
             new Date(x.match_date).getTime() - new Date(y.match_date).getTime(),
         ),
       }));
-  }, [data]);
+  }, [data, ts]);
 
   return (
     <div className="w-60 md:w-72 xl:w-80 2xl:w-96 h-full flex-shrink-0 flex flex-col px-2 pt-2 gap-3 bg-card/60 border-l border-border/60">
       <div className="px-1.5 pt-2 pb-1">
         <h3 className="text-base font-bold text-foreground">{t("matchThreads")}</h3>
         <p className="text-xs text-muted-foreground mt-0.5">
-          Click to join the discussion
+          {t("clickToJoin")}
         </p>
       </div>
 
@@ -190,7 +191,7 @@ export default function RightSidebar() {
             <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/30">
               <p className="text-xs font-semibold text-destructive">{tc("failedToLoad")}</p>
               <p className="text-[11px] text-muted-foreground mt-1">
-                Could not load voting results.
+                {t("couldNotLoadVotes")}
               </p>
             </div>
           ) : data && data.length > 0 ? (

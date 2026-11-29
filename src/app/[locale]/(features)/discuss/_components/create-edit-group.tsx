@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { userErrorMessage } from "@/lib/http-error";
 import {
   Card,
   CardContent,
@@ -141,13 +142,13 @@ export default function CreateEditGroup({
     if (file) {
       // Validate file type
       if (!file.type.startsWith("image/")) {
-        alert("File must be an image");
+        alert(tc("errors.fileMustBeImage"));
         return;
       }
 
       // Validate file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
-        alert("File size must be less than 5MB");
+        alert(tc("errors.fileTooLarge"));
         return;
       }
 
@@ -554,11 +555,11 @@ export default function CreateEditGroup({
           {currentError && (
             <div className="p-4 rounded-xl bg-destructive/10 border-2 border-destructive/20">
               <p className="text-sm text-destructive font-medium">
-                {currentError instanceof Error
-                  ? currentError.message
-                  : isEditMode
-                    ? t("updateGroupFailed")
-                    : t("createGroupFailed")}
+                {userErrorMessage(
+                  currentError,
+                  tc,
+                  isEditMode ? t("updateGroupFailed") : t("createGroupFailed"),
+                )}
               </p>
             </div>
           )}

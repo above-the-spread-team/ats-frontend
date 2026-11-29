@@ -137,6 +137,10 @@ src/
 - `cn()` from `@/lib/utils` for conditional classes.
 - League colors from `src/data/league-theme.ts`.
 - Responsive: mobile-first. `useMobile()` hook returns `true` below 768px.
+- **Two blues, on purpose**: `text-primary-font` is for text, links, selected tabs and thin indicators (dots, underlines, progress bars); `bg-primary-solid` is for any fill that carries white text (buttons, the selected day, active chips). They are the same navy in light mode and differ in dark mode — text must be light to be readable on the dark page (`#71a3f4`, 6.7:1), a fill must stay dark enough for white text (`#466bb4`, 5.2:1). Never put white text on `bg-primary-font`.
+- **Vote buttons**: Home = `bg-vote-blue` + white, Away = `bg-vote-red` + white, Draw = `bg-vote-yellow` + `text-vote-ink` (white on that yellow is 1.6:1). Take the colours from the `fg` field of `VOTE_META` / `VOTE_BUTTONS`.
+- **Corner radius**: a card (a surface with its own background that groups content — `<Card>`, news cards, fixture rows, stat cards, home sections) is `rounded-2xl` (16px); things inside a card (thumbnails, tiles, inner panels) are `rounded-lg` (8px); pills and avatars are `rounded-full`. No `rounded-3xl`, and no one-off `rounded-xl` cards.
+- **A stripe on a rounded card's edge** is an absolutely positioned child inside an `overflow-hidden` card (see the fixture rows in `games-client.tsx`), not a `border-l`: a border is not clipped by the card's own corners.
 
 ## Pitfalls
 
@@ -148,6 +152,7 @@ src/
 - **Relative time and local time are browser-only**: `<RelativeTime>` / `<LocalDateTime>` (`src/components/common/relative-time.tsx`). Pages are prerendered and cached, so "5 minutes ago" computed on the server is frozen into the HTML and mismatches on hydration; server-formatted clock times are UTC.
 - **Hydration**: no `typeof window` / `window.innerWidth` / `localStorage` in a `useState` initializer or in render — start from the server value and apply the browser value in `useEffect`.
 - **Dark mode colours**: text uses `text-primary-font` (has a dark value). Bare `text-primary` is navy in both themes — fine for `bg-primary`, unreadable as text on the dark background.
+- **The daily vote invitation is a card, not a dialog**: `VoteTodayAutoPopup` (`src/components/common/vote-today-popup.tsx`) shows a small dismissible card above the tab bar when there are matches left to predict, and opens the voting dialog only on request. Do not auto-open a dialog on page load — a visitor arriving from search must see the page they asked for. The "answered today" flag is stored when the visitor closes the card or opens the dialog (backend for accounts, `localStorage` otherwise).
 - **Errors shown to users**: `<LoadError onRetry={refetch} />` (`src/components/common/load-error.tsx`) with its translated copy — not `error.message`, which is raw English from the API.
 - **No test suite**: no unit tests. Verify with `npx tsc --noEmit`, `npm run lint`, `npm run build`, and click through the flow against a local backend.
 - **Middleware order**: locale routing runs AFTER the maintenance check (bypass cookie must work on prefixed paths).
@@ -214,6 +219,9 @@ For new API-Football data:
 - next-intl, `localePrefix: "as-needed"` (en unprefixed, `/zh-TW`, `/zh-CN`, `/ja`). Navigation APIs come from `@/i18n/navigation` (`Link`, `useRouter`, `usePathname`, `redirect`, `permanentRedirect`, `getPathname`) — `next/link` and `window.location.href = "/…"` drop the locale.
 - `messages/{en,zh-TW,zh-CN,ja}.json` must have identical key sets (all four are hand-maintained). A missing key renders its path (`profile.pageOf`) on the live site — after adding strings, diff the key sets.
 - No user-visible string literals in JSX, `aria-label`s, toasts or thrown-and-displayed errors.
+- **Errors shown inline** go through `userErrorMessage(error, tCommon, fallback)` (`src/lib/http-error.ts`) — the same rule as the global mutation toast: rate limit → translated, our own wording (`throw new LocalizedError(english, key)`) → `common.errors.<key>`, a sentence the backend is known to send (`KNOWN_SERVER_MESSAGES`: wrong password, e-mail/username taken, …) → `common.errors.<key>`, a generic failure → `fallback`, anything else as the server sent it. Decide *what happened* from `error.message` (English, stable), never from the returned text — it may be translated.
+- **zod messages are keys**, not sentences: `src/lib/validations/auth.ts` returns keys under `auth.validation`, and the form shows `tv(issue.message)` for the *first* issue of each field.
+- The sign-up field is a **username** (backend: 3–30 chars of `[A-Za-z0-9_-]`), so its label, placeholder and messages say "username" — it was labelled "Name" with the placeholder "John Doe", which its own validation rejected.
 - Server pages that should be cached must call `setRequestLocale(locale)` before any next-intl API; without it next-intl reads request headers and the route silently becomes dynamic.
 - **Do not make `/articles/[new-id]` statically cached (ISR) without proving it on Vercel first.** `revalidate` + `generateStaticParams() { return [] }` passed every local check (`next start`, minimal mode, production API) and answered 500 for every article on Vercel (Nov 2026). Platform-specific rendering changes go live on an unlinked, noindex shadow route that re-exports the same component, are checked with `curl` on production, and only then replace the real route. After every deploy, check an article URL in each locale — not just the home page (from a JP address add `-L -H "Accept-Language: en" -H "Cookie: NEXT_LOCALE=en"`, otherwise the first-visit locale redirect answers 307).
 

@@ -1,4 +1,5 @@
 import { backendFetch } from "@/lib/backend-fetch";
+import { LocalizedError } from "@/lib/http-error";
 import {
   keepPreviousData,
   useQuery,
@@ -175,12 +176,12 @@ export async function uploadGroupIcon(
 ): Promise<GroupResponse> {
   // Validate file type
   if (!file.type.startsWith("image/")) {
-    throw new Error("File must be an image");
+    throw new LocalizedError("File must be an image", "fileMustBeImage");
   }
 
   // Validate file size (max 5MB)
   if (file.size > 5 * 1024 * 1024) {
-    throw new Error("File size must be less than 5MB");
+    throw new LocalizedError("File size must be less than 5MB", "fileTooLarge");
   }
 
   // Create FormData

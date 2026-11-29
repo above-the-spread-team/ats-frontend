@@ -97,7 +97,7 @@ function NotificationRow({
         ) : showGroupIcon ? (
           <UserIcon
             avatarUrl={item.group_avatar_url}
-            name="Group"
+            name={tn("group")}
             size="small"
             variant="primary"
             className="h-9 w-9"
@@ -286,6 +286,7 @@ export default function Notification() {
                 <PaginationContent>
                   <PaginationItem>
                     <PaginationPrevious
+                      aria-label={tc("previousPage")}
                       href="#"
                       onClick={(e) => {
                         e.preventDefault();
@@ -305,6 +306,7 @@ export default function Notification() {
                   </PaginationItem>
                   <PaginationItem>
                     <PaginationNext
+                      aria-label={tc("nextPage")}
                       href="#"
                       onClick={(e) => {
                         e.preventDefault();

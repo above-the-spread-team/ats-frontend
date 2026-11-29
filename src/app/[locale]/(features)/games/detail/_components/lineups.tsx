@@ -77,7 +77,7 @@ export default function Lineups({ fixtureId, statusType }: LineupsProps) {
   // Handle error state
   const error =
     queryError instanceof Error
-      ? queryError.message
+      ? t("lineups.loadFailed")
       : lineupsData?.errors && lineupsData.errors.length > 0
       ? lineupsData.errors.join("\n")
       : null;

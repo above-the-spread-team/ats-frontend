@@ -133,7 +133,7 @@ export default function Events({
   // Handle error state
   const error =
     queryError instanceof Error
-      ? queryError.message
+      ? t("events.loadFailed")
       : eventsData?.errors && eventsData.errors.length > 0
       ? eventsData.errors.join("\n")
       : null;

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Mail, ArrowLeft, CheckCircle2, Send } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { userErrorMessage } from "@/lib/http-error";
 import {
   forgotPasswordSchema,
   type ForgotPasswordFormData,
@@ -25,6 +26,8 @@ import { useForgotPassword } from "@/services/fastapi/user-email";
 
 export default function ForgotPwdPage() {
   const t = useTranslations("auth");
+  const tv = useTranslations("auth.validation");
+  const tc = useTranslations("common");
   const [formData, setFormData] = useState<ForgotPasswordFormData>({
     email: "",
   });
@@ -42,7 +45,7 @@ export default function ForgotPwdPage() {
       if (error instanceof ZodError) {
         const firstError = error.issues[0];
         if (firstError) {
-          setError(firstError.message);
+          setError(tv(firstError.message));
         }
       }
       return false;
@@ -63,9 +66,7 @@ export default function ForgotPwdPage() {
         setIsSuccess(true);
       },
       onError: (error) => {
-        setError(
-          error.message || "Failed to send reset email. Please try again later."
-        );
+        setError(userErrorMessage(error, tc, t("sendResetFailed")));
       },
     });
   };

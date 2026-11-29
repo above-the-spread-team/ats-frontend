@@ -31,7 +31,8 @@
     "leaguesIndexTitle": "サッカーリーグ一覧:大会別ニュースと試合プレビュー",
     "leaguesIndexDescription": "リーグや大会ごとにデイリーレポート、試合プレビュー、専門家の予想をチェック。",
     "feedTitle": "Above The Spread — サッカーニュース・プレビュー・専門家のピック",
-    "feedDescription": "毎日のサッカーニュース、試合プレビュー、専門家のピック。"
+    "feedDescription": "毎日のサッカーニュース、試合プレビュー、専門家のピック。",
+    "gameNotFoundTitle": "試合が見つかりません"
   },
   "nav": {
     "home": "ホーム",
@@ -98,8 +99,21 @@
     "breadcrumb": "パンくずリスト",
     "minutesAgo": "{minutes}分前",
     "errors": {
-      "rateLimited": "操作が多すぎます。少し時間をおいてからもう一度お試しください。"
-    }
+      "rateLimited": "操作が多すぎます。少し時間をおいてからもう一度お試しください。",
+      "fileMustBeImage": "画像ファイルを選択してください",
+      "fileTooLarge": "ファイルサイズは5MB未満にしてください",
+      "mustFollowToPost": "このグループに投稿するには、グループをフォローしている必要があります",
+      "bannedCannotPost": "このグループから追放されているため、投稿できません",
+      "invalidCredentials": "メールアドレスまたはパスワードが正しくありません。",
+      "emailTaken": "このメールアドレスは既に登録されています。",
+      "usernameTaken": "このユーザー名は既に使われています。",
+      "accountInactive": "このアカウントは無効になっています。",
+      "resetLinkInvalid": "リセット用リンクが無効か、期限が切れています。もう一度お手続きください。"
+    },
+    "previousPage": "前のページへ",
+    "nextPage": "次のページへ",
+    "previousSlide": "前のスライド",
+    "nextSlide": "次のスライド"
   },
   "articles": {
     "title": "ニュース",
@@ -198,7 +212,10 @@
       "expertPicks": "専門家のピック"
     },
     "kickoff": "キックオフ",
-    "matchCentre": "{home} vs {away}:ライブスコア・スタメン・スタッツ"
+    "matchCentre": "{home} vs {away}:ライブスコア・スタメン・スタッツ",
+    "homeTeam": "ホームチーム",
+    "awayTeam": "アウェイチーム",
+    "perspectiveLabel": "見解"
   },
   "auth": {
     "login": "ログイン",
@@ -211,8 +228,8 @@
     "emailPlaceholder": "name@example.com",
     "passwordLabel": "パスワード",
     "passwordPlaceholder": "パスワードを入力",
-    "nameLabel": "名前",
-    "namePlaceholder": "山田 太郎",
+    "nameLabel": "ユーザー名",
+    "namePlaceholder": "john_doe",
     "confirmPasswordLabel": "パスワード（確認）",
     "confirmPasswordPlaceholder": "パスワードを再入力",
     "hidePassword": "パスワードを隠す",
@@ -272,7 +289,29 @@
     "authFailedMsg": "認証を完了できませんでした",
     "pleaseWait": "ログインを完了しています。しばらくお待ちください…",
     "redirecting": "ホームページにリダイレクトしています…",
-    "returnToLogin": "ログインページに戻る"
+    "returnToLogin": "ログインページに戻る",
+    "validation": {
+      "emailRequired": "メールアドレスを入力してください",
+      "emailInvalid": "有効なメールアドレスを入力してください",
+      "passwordRequired": "パスワードを入力してください",
+      "passwordMin": "パスワードは8文字以上で入力してください",
+      "passwordMax": "パスワードは128文字以内で入力してください",
+      "passwordLowercase": "パスワードには小文字を1文字以上含めてください",
+      "passwordUppercase": "パスワードには大文字を1文字以上含めてください",
+      "passwordNumber": "パスワードには数字を1文字以上含めてください",
+      "passwordSpecial": "パスワードには記号を1文字以上含めてください",
+      "nameRequired": "ユーザー名を入力してください",
+      "nameMin": "ユーザー名は3文字以上で入力してください",
+      "nameMax": "ユーザー名は30文字以内で入力してください",
+      "nameChars": "ユーザー名に使用できるのは半角英数字、アンダースコア、ハイフンのみです",
+      "confirmPasswordRequired": "確認のためパスワードを再入力してください",
+      "passwordsMismatch": "パスワードが一致しません",
+      "resetTokenRequired": "リセットトークンが必要です"
+    },
+    "registrationFailed": "登録に失敗しました。もう一度お試しください。",
+    "sendResetFailed": "リセットメールの送信に失敗しました。後でもう一度お試しください。",
+    "alreadyVerifiedSignIn": "このメールアドレスは確認済みです。ログインしてください。",
+    "resendFailed": "確認メールの再送に失敗しました。もう一度お試しください。"
   },
   "header": {
     "logoAlt": "Above The Spread",
@@ -282,7 +321,8 @@
     "login": "ログイン",
     "signOutTitle": "ログアウト",
     "signOutDesc": "本当にログアウトしますか？再度アクセスするにはログインが必要です。",
-    "signOutConfirm": "ログアウト"
+    "signOutConfirm": "ログアウト",
+    "switchLanguage": "言語を切り替え"
   },
   "footer": {
     "tagline": "現代のスポーツファンのためのインテリジェンス",
@@ -495,7 +535,14 @@
     "noFixtures": "試合はありません",
     "trySwitchingTabs": "タブを切り替えてみてください。",
     "groupNotFoundDesc": "このグループは存在しないか、表示する権限がありません。",
-    "editPendingModeration": "編集内容を審査しています。承認されると投稿が再び表示されます。"
+    "editPendingModeration": "編集内容を審査しています。承認されると投稿が再び表示されます。",
+    "wantToSaySomething": "何か書いてみませんか？",
+    "clickToJoin": "クリックしてディスカッションに参加",
+    "couldNotLoadVotes": "投票結果を読み込めませんでした。",
+    "membersLabel": "{count, plural, other {人のメンバー}}",
+    "groupsShowing": "このページの {total} グループ中 {shown} 件を表示",
+    "filteredByTags": "（{count, plural, other {# 個のタグで絞り込み}}）",
+    "groupsPageSummary": "ページ {page} / {totalPages}（全 {total} グループ）"
   },
   "profile": {
     "myProfile": "マイプロフィール",
@@ -568,7 +615,8 @@
     "scoreMinGames": "スコア · 最低15試合",
     "noQualifiedPlayers": "まだランキング入りしたプレイヤーはいません。",
     "yourRank": "あなたの順位",
-    "needMorePredictions": "リーダーボードに表示されるには、あと {count} 件の予想結果確定が必要です。"
+    "needMorePredictions": "リーダーボードに表示されるには、あと {count} 件の予想結果確定が必要です。",
+    "correctOfTotal": "{correct}/{total} 件 正解"
   },
   "games": {
     "scores": "スコア",
@@ -589,7 +637,8 @@
       "halftime": "ハーフタイム",
       "fulltime": "フルタイム",
       "extraTime": "延長戦",
-      "penalties": "PK戦"
+      "penalties": "PK戦",
+      "loadFailed": "この試合を読み込めませんでした"
     },
     "error": {
       "unableToLoad": "試合情報を読み込めませんでした"
@@ -601,7 +650,8 @@
       "helpText": "イベントは通常、試合開始後まもなく提供されます。",
       "recorded": "{count, plural, other {#件のイベントを記録}}",
       "assist": "アシスト：{name}",
-      "none": "イベントなし"
+      "none": "イベントなし",
+      "loadFailed": "試合イベントの読み込みに失敗しました"
     },
     "stats": {
       "title": "試合スタッツ",
@@ -627,7 +677,8 @@
         "passesPercent": "パス成功率",
         "expectedGoals": "ゴール期待値（xG）",
         "goalsPrevented": "失点阻止"
-      }
+      },
+      "loadFailed": "試合スタッツの読み込みに失敗しました"
     },
     "lineups": {
       "noData": "スタメンデータがありません",
@@ -646,7 +697,8 @@
         "DEF": "DF",
         "MID": "MF",
         "FWD": "FW"
-      }
+      },
+      "loadFailed": "スタメンの読み込みに失敗しました"
     },
     "players": {
       "noData": "選手データがありません",
@@ -672,7 +724,8 @@
         "goalsConceded": "失点",
         "saves": "セーブ",
         "penalties": "PK"
-      }
+      },
+      "loadFailed": "選手スタッツの読み込みに失敗しました"
     },
     "h2h": {
       "title": "対戦成績",
@@ -928,6 +981,13 @@
       "national": "代表",
       "founded": "{year}年創設",
       "seats": "{count, number}席"
+    },
+    "standings": {
+      "loadFailed": "順位表の読み込みに失敗しました（{status}）",
+      "invalidLeague": "無効なリーグIDです",
+      "invalidLeagueHelp": "指定されたリーグIDは無効です。",
+      "errorHelp": "順位表を読み込めませんでした。後でもう一度お試しください。",
+      "emptyHelp": "このリーグ・シーズンの順位表データはありません。"
     }
   },
   "maintenance": {
@@ -979,7 +1039,10 @@
     "utcNotice": "🕐 すべての試合時間はUTCで表示されています",
     "tomorrowPreload": "明日の試合は00:20 UTCに事前読込されます",
     "allFinished": "すべての試合が終了したか予定がありません — 明日またお越しください",
-    "matches": "{count}試合"
+    "matches": "{count}試合",
+    "cardTitle": "今日は{count}試合",
+    "cardSubtitle": "結果を予想してランキングを上げよう",
+    "cardCta": "予想する"
   },
   "askLogin": {
     "membersOnly": "メンバー限定",

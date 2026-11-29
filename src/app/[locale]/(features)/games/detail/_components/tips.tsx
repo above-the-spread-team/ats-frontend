@@ -10,6 +10,7 @@ import { TrendingUp, BarChart2 } from "lucide-react";
 import AskLogin from "@/components/common/ask-login";
 import { Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 import {
   Trophy,
@@ -64,14 +65,7 @@ export default function Predictions({ fixtureId }: PredictionsProps) {
   const t = useTranslations("games");
   const tc = useTranslations("common");
   const locale = useLocale();
-  const dateLocale =
-    locale === "ja"
-      ? "ja-JP"
-      : locale === "zh-TW"
-        ? "zh-TW"
-        : locale === "zh-CN"
-          ? "zh-CN"
-          : "en-US";
+  const dateLocale = toIntlLocale(locale);
   const { data: currentUser, isLoading: isAuthLoading } = useCurrentUser();
   const isLoggedIn = !!currentUser;
 
@@ -166,7 +160,7 @@ export default function Predictions({ fixtureId }: PredictionsProps) {
             <Skeleton className="w-4 h-4 md:w-5 md:h-5" />
             <Skeleton className="h-4 md:h-5 w-32 md:w-40" />
           </div>
-          <div className="bg-card rounded-xl p-4 md:p-6 space-y-4 shadow-sm">
+          <div className="bg-card rounded-2xl p-4 md:p-6 space-y-4 shadow-sm">
             <div className="grid grid-cols-3 gap-3">
               {Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="text-center space-y-2">
@@ -177,7 +171,7 @@ export default function Predictions({ fixtureId }: PredictionsProps) {
               ))}
             </div>
           </div>
-          <div className="bg-card rounded-xl p-4 md:p-6 space-y-3 shadow-sm">
+          <div className="bg-card rounded-2xl p-4 md:p-6 space-y-3 shadow-sm">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="flex justify-between items-center">
                 <Skeleton className="h-3 w-28" />
@@ -185,7 +179,7 @@ export default function Predictions({ fixtureId }: PredictionsProps) {
               </div>
             ))}
           </div>
-          <div className="bg-card rounded-xl p-4 md:p-6 space-y-3 shadow-sm">
+          <div className="bg-card rounded-2xl p-4 md:p-6 space-y-3 shadow-sm">
             {Array.from({ length: 3 }).map((_, i) => (
               <div key={i} className="flex justify-between items-center">
                 <Skeleton className="h-3 w-32" />
@@ -239,7 +233,7 @@ export default function Predictions({ fixtureId }: PredictionsProps) {
             <Skeleton className="w-4 h-4" />
             <Skeleton className="h-4 md:h-5 w-28 md:w-36" />
           </div>
-          <div className="bg-card rounded-xl p-4 md:p-6 space-y-4 shadow-sm">
+          <div className="bg-card rounded-2xl p-4 md:p-6 space-y-4 shadow-sm">
             {/* Win Probability Bars */}
             <div className="grid grid-cols-3 gap-3">
               {Array.from({ length: 3 }).map((_, idx) => (
@@ -313,7 +307,7 @@ export default function Predictions({ fixtureId }: PredictionsProps) {
             <Skeleton className="w-4 h-4" />
             <Skeleton className="h-4 md:h-5 w-28 md:w-36" />
           </div>
-          <div className="bg-card border-2 border-border rounded-xl p-3 md:p-4 space-y-6 shadow-sm">
+          <div className="bg-card border-2 border-border rounded-2xl p-3 md:p-4 space-y-6 shadow-sm">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Home Team Skeleton */}
               <div className="space-y-4">
@@ -519,7 +513,7 @@ export default function Predictions({ fixtureId }: PredictionsProps) {
           </h3>
         </div>
         {/* Main Prediction Section */}
-        <div className="bg-card rounded-xl p-4 md:p-6 space-y-4 shadow-sm">
+        <div className="bg-card rounded-2xl p-4 md:p-6 space-y-4 shadow-sm">
           {/* Win Probability */}
           <div className="grid grid-cols-3 gap-3">
             <div className="text-center space-y-2">
@@ -699,7 +693,7 @@ export default function Predictions({ fixtureId }: PredictionsProps) {
             {t("tips.teamStatistics")}
           </h3>
         </div>
-        <div className="bg-card border-2 border-border rounded-xl p-3 md:p-4 space-y-6 shadow-sm">
+        <div className="bg-card border-2 border-border rounded-2xl p-3 md:p-4 space-y-6 shadow-sm">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Home Team */}
             <div className="space-y-4">

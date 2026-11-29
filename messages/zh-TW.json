@@ -31,7 +31,8 @@
     "leaguesIndexTitle": "足球聯賽:依賽事瀏覽新聞與賽前分析",
     "leaguesIndexDescription": "瀏覽各足球聯賽與盃賽,查看每日新聞報導、賽前分析與專家預測。",
     "feedTitle": "Above The Spread — 足球新聞、賽前分析與專家選邊",
-    "feedDescription": "每日足球新聞報導、賽前分析與專家選邊。"
+    "feedDescription": "每日足球新聞報導、賽前分析與專家選邊。",
+    "gameNotFoundTitle": "找不到比賽"
   },
   "nav": {
     "home": "首頁",
@@ -98,8 +99,21 @@
     "breadcrumb": "導覽路徑",
     "minutesAgo": "{minutes} 分鐘前",
     "errors": {
-      "rateLimited": "操作太頻繁，請稍後再試。"
-    }
+      "rateLimited": "操作太頻繁，請稍後再試。",
+      "fileMustBeImage": "檔案必須是圖片",
+      "fileTooLarge": "檔案大小必須小於 5MB",
+      "mustFollowToPost": "你必須追蹤此群組才能發文",
+      "bannedCannotPost": "你已被此群組封鎖，無法發文",
+      "invalidCredentials": "電子郵件或密碼不正確。",
+      "emailTaken": "這個電子郵件已經註冊過了。",
+      "usernameTaken": "這個使用者名稱已經有人用了。",
+      "accountInactive": "這個帳號已被停用。",
+      "resetLinkInvalid": "重設連結無效或已過期，請重新申請。"
+    },
+    "previousPage": "上一頁",
+    "nextPage": "下一頁",
+    "previousSlide": "上一張",
+    "nextSlide": "下一張"
   },
   "articles": {
     "title": "新聞",
@@ -198,7 +212,10 @@
       "expertPicks": "專家選邊"
     },
     "kickoff": "開賽時間",
-    "matchCentre": "{home} vs {away}:即時比分、先發陣容與數據"
+    "matchCentre": "{home} vs {away}:即時比分、先發陣容與數據",
+    "homeTeam": "主隊",
+    "awayTeam": "客隊",
+    "perspectiveLabel": "觀點"
   },
   "auth": {
     "login": "登入",
@@ -211,8 +228,8 @@
     "emailPlaceholder": "name@example.com",
     "passwordLabel": "密碼",
     "passwordPlaceholder": "請輸入密碼",
-    "nameLabel": "姓名",
-    "namePlaceholder": "王小明",
+    "nameLabel": "使用者名稱",
+    "namePlaceholder": "john_doe",
     "confirmPasswordLabel": "確認密碼",
     "confirmPasswordPlaceholder": "請再次輸入密碼",
     "hidePassword": "隱藏密碼",
@@ -272,7 +289,29 @@
     "authFailedMsg": "無法完成驗證",
     "pleaseWait": "請稍候，正在完成登入...",
     "redirecting": "正在為您跳轉到首頁...",
-    "returnToLogin": "返回登入頁面"
+    "returnToLogin": "返回登入頁面",
+    "validation": {
+      "emailRequired": "請輸入電子郵件",
+      "emailInvalid": "請輸入有效的電子郵件地址",
+      "passwordRequired": "請輸入密碼",
+      "passwordMin": "密碼至少需要 8 個字元",
+      "passwordMax": "密碼最多 128 個字元",
+      "passwordLowercase": "密碼必須包含至少一個小寫字母",
+      "passwordUppercase": "密碼必須包含至少一個大寫字母",
+      "passwordNumber": "密碼必須包含至少一個數字",
+      "passwordSpecial": "密碼必須包含至少一個特殊字元",
+      "nameRequired": "請輸入使用者名稱",
+      "nameMin": "使用者名稱至少需要 3 個字元",
+      "nameMax": "使用者名稱最多 30 個字元",
+      "nameChars": "使用者名稱只能包含英文字母、數字、底線和連字號",
+      "confirmPasswordRequired": "請再次輸入密碼",
+      "passwordsMismatch": "兩次輸入的密碼不一致",
+      "resetTokenRequired": "缺少重設令牌"
+    },
+    "registrationFailed": "註冊失敗，請再試一次。",
+    "sendResetFailed": "重設郵件發送失敗，請稍後再試。",
+    "alreadyVerifiedSignIn": "此電子郵件已完成驗證，請直接登入。",
+    "resendFailed": "重新發送驗證郵件失敗，請再試一次。"
   },
   "header": {
     "logoAlt": "Above The Spread",
@@ -282,7 +321,8 @@
     "login": "登入",
     "signOutTitle": "登出",
     "signOutDesc": "確定要登出嗎？您需要重新登入才能存取您的帳號。",
-    "signOutConfirm": "登出"
+    "signOutConfirm": "登出",
+    "switchLanguage": "切換語言"
   },
   "footer": {
     "tagline": "為現代運動迷打造的智慧平台",
@@ -495,7 +535,14 @@
     "noFixtures": "沒有比賽",
     "trySwitchingTabs": "試試切換其他分頁。",
     "groupNotFoundDesc": "此群組不存在，或你沒有查看權限。",
-    "editPendingModeration": "您的修改正在審核中，通過後貼文會重新顯示。"
+    "editPendingModeration": "您的修改正在審核中，通過後貼文會重新顯示。",
+    "wantToSaySomething": "想說點什麼嗎？",
+    "clickToJoin": "點擊加入討論",
+    "couldNotLoadVotes": "無法載入投票結果。",
+    "membersLabel": "{count, plural, other {位成員}}",
+    "groupsShowing": "本頁顯示 {shown} / {total} 個群組",
+    "filteredByTags": "（{count, plural, other {依 # 個標籤篩選}}）",
+    "groupsPageSummary": "第 {page} 頁，共 {totalPages} 頁（共 {total} 個群組）"
   },
   "profile": {
     "myProfile": "我的檔案",
@@ -568,7 +615,8 @@
     "scoreMinGames": "分數 · 至少 15 場比賽",
     "noQualifiedPlayers": "尚無玩家達標。",
     "yourRank": "您的排名",
-    "needMorePredictions": "您還需要 {count} 場已結算預測才能登上排行榜。"
+    "needMorePredictions": "您還需要 {count} 場已結算預測才能登上排行榜。",
+    "correctOfTotal": "{correct}/{total} 次正確"
   },
   "games": {
     "scores": "比分",
@@ -589,7 +637,8 @@
       "halftime": "半場",
       "fulltime": "全場",
       "extraTime": "延長賽",
-      "penalties": "PK 大戰"
+      "penalties": "PK 大戰",
+      "loadFailed": "無法載入這場比賽"
     },
     "error": {
       "unableToLoad": "無法載入賽程"
@@ -601,7 +650,8 @@
       "helpText": "賽事事件通常在比賽開始後不久提供。",
       "recorded": "{count, plural, other {共記錄 # 個事件}}",
       "assist": "助攻：{name}",
-      "none": "無事件"
+      "none": "無事件",
+      "loadFailed": "載入比賽事件失敗"
     },
     "stats": {
       "title": "比賽數據",
@@ -627,7 +677,8 @@
         "passesPercent": "傳球成功率",
         "expectedGoals": "預期進球（xG）",
         "goalsPrevented": "避免失球"
-      }
+      },
+      "loadFailed": "載入比賽數據失敗"
     },
     "lineups": {
       "noData": "沒有陣容資料",
@@ -646,7 +697,8 @@
         "DEF": "後衛",
         "MID": "中場",
         "FWD": "前鋒"
-      }
+      },
+      "loadFailed": "載入陣容失敗"
     },
     "players": {
       "noData": "沒有球員資料",
@@ -672,7 +724,8 @@
         "goalsConceded": "失球",
         "saves": "撲救",
         "penalties": "十二碼"
-      }
+      },
+      "loadFailed": "載入球員數據失敗"
     },
     "h2h": {
       "title": "對戰紀錄",
@@ -928,6 +981,13 @@
       "national": "國家隊",
       "founded": "成立於 {year} 年",
       "seats": "{count, number} 個座位"
+    },
+    "standings": {
+      "loadFailed": "載入積分榜失敗（{status}）",
+      "invalidLeague": "無效的聯賽 ID",
+      "invalidLeagueHelp": "提供的聯賽 ID 無效。",
+      "errorHelp": "無法載入積分榜，請稍後再試。",
+      "emptyHelp": "此聯賽與賽季暫無積分榜資料。"
     }
   },
   "maintenance": {
@@ -979,7 +1039,10 @@
     "utcNotice": "🕐 所有賽程時間皆以 UTC 顯示",
     "tomorrowPreload": "明天的賽程將於 UTC 00:20 預先載入",
     "allFinished": "所有比賽已結束或未安排 — 請明天再回來",
-    "matches": "{count} 場比賽"
+    "matches": "{count} 場比賽",
+    "cardTitle": "今天 {count} 場比賽",
+    "cardSubtitle": "預測賽果，爬上排行榜",
+    "cardCta": "去預測"
   },
   "askLogin": {
     "membersOnly": "僅限會員",

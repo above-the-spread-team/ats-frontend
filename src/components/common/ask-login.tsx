@@ -64,7 +64,7 @@ export default function AskLogin({
             <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-primary-font/10 ring-4 ring-primary-font/10 flex items-center justify-center">
               <Lock className="w-5 h-5 sm:w-6 sm:h-6 text-primary-font" />
             </div>
-            <span className="absolute -top-1 -right-1 w-5 h-5 bg-primary-font rounded-full flex items-center justify-center">
+            <span className="absolute -top-1 -right-1 w-5 h-5 bg-primary-solid rounded-full flex items-center justify-center">
               <Sparkles className="w-3 h-3 text-white" />
             </span>
           </div>
@@ -99,7 +99,7 @@ export default function AskLogin({
         <div className=" flex flex-col md:flex-row gap-2 ">
           <Link
             href={signInHref}
-            className="block w-full py-2 bg-primary-font hover:bg-primary-font/90 text-white font-semibold text-sm  rounded-xl transition-all duration-150 hover:shadow-lg hover:shadow-primary-font/20 active:scale-[0.98] text-center"
+            className="block w-full py-2 bg-primary-solid hover:bg-primary-solid/90 text-white font-semibold text-sm  rounded-xl transition-all duration-150 hover:shadow-lg hover:shadow-primary-font/20 active:scale-[0.98] text-center"
           >
             {ctaLabel ?? ct("signIn")}
           </Link>

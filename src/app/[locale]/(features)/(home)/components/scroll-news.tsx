@@ -25,6 +25,7 @@ import { RelativeTime } from "@/components/common/relative-time";
 export function ScrollNews() {
   const t = useTranslations("home");
   const ta = useTranslations("articles");
+  const tg = useTranslations("games");
   const locale = useLocale();
   const lang = locale === "en" ? undefined : locale;
   const [api, setApi] = useState<CarouselApi>();
@@ -177,7 +178,7 @@ export function ScrollNews() {
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src="https://images.unsplash.com/photo-1430232324554-8f4aebd06683?w=800&q=70&auto=format&fit=crop"
-                          alt="Soccer stadium"
+                          alt={tg("detail.stadiumAlt")}
                           className="w-full h-full object-cover "
                         />
                       )}

@@ -32,6 +32,7 @@ import { loginHref } from "@/lib/login-redirect";
 
 export default function SearchGroupPage() {
   const t = useTranslations("discuss");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
@@ -233,16 +234,16 @@ export default function SearchGroupPage() {
                               <Users className="w-3 h-3" />
                               {group.member_count}{" "}
                               <span className="hidden sm:block">
-                                {group.member_count === 1
-                                  ? "member"
-                                  : "members"}
+                                {t("membersLabel", {
+                                  count: group.member_count,
+                                })}
                               </span>
                             </span>
                             <span className="text-xs text-muted-foreground flex items-center gap-1">
                               <FileText className="w-3 h-3" />
                               {group.post_count}{" "}
                               <span className="hidden sm:block">
-                                {group.post_count === 1 ? "post" : "posts"}
+                                {t("postsLabel", { count: group.post_count })}
                               </span>
                             </span>
                           </div>{" "}
@@ -324,6 +325,7 @@ export default function SearchGroupPage() {
             <PaginationContent>
               <PaginationItem>
                 <PaginationPrevious
+                  aria-label={tc("previousPage")}
                   href="#"
                   onClick={(e) => {
                     e.preventDefault();
@@ -410,6 +412,7 @@ export default function SearchGroupPage() {
 
               <PaginationItem>
                 <PaginationNext
+                  aria-label={tc("nextPage")}
                   href="#"
                   onClick={(e) => {
                     e.preventDefault();
@@ -435,20 +438,24 @@ export default function SearchGroupPage() {
         <div className="mt-4 text-sm text-muted-foreground text-center">
           {searchQuery.trim() || selectedTagIds.length > 0 ? (
             <>
-              Showing {filteredGroups.length} of {groups.length} groups on this
-              page
+              {t("groupsShowing", {
+                shown: filteredGroups.length,
+                total: groups.length,
+              })}
               {selectedTagIds.length > 0 && (
                 <span>
                   {" "}
-                  (filtered by {selectedTagIds.length} tag
-                  {selectedTagIds.length !== 1 ? "s" : ""})
+                  {t("filteredByTags", { count: selectedTagIds.length })}
                 </span>
               )}
             </>
           ) : (
             <>
-              Page {groupsData.page} of {groupsData.total_pages} (
-              {groupsData.total} total groups)
+              {t("groupsPageSummary", {
+                page: groupsData.page,
+                totalPages: groupsData.total_pages,
+                total: groupsData.total,
+              })}
             </>
           )}
         </div>

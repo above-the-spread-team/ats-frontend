@@ -68,7 +68,7 @@ export default function HomeExpert() {
         <div className="px-2 mb-1.5">
           <Skeleton className="h-6 w-48" />
         </div>
-        <div className="grid gap-1 rounded-lg border border-border bg-card p-2 shadow-sm ">
+        <div className="grid gap-1 rounded-2xl border border-border bg-card p-2 shadow-sm ">
           {Array.from({ length: 8 }).map((_, index) => (
             <div
               key={index}
@@ -96,7 +96,7 @@ export default function HomeExpert() {
         >
           <h2 className="text-lg md:text-xl font-bold">{t("expertPerspectives")}</h2>
         </Link>
-        <div className="bg-card border border-border rounded-lg overflow-hidden shadow-sm">
+        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
           <HomeFailToLoad message={t("failedToLoadExpert")} />
         </div>
       </section>
@@ -116,7 +116,7 @@ export default function HomeExpert() {
       >
         <h2 className="text-base md:text-lg font-bold">{t("ourPicks")}</h2>
       </Link>
-      <div className="rounded-lg border border-border bg-card shadow-md overflow-hidden">
+      <div className="rounded-2xl border border-border bg-card shadow-md overflow-hidden">
         <div className="grid divide-y divide-border md:divide-x md:divide-y-0">
           {experts.map((article) => (
             <Link

@@ -101,7 +101,7 @@ export default async function HubIndexPage({ locale, hubType }: HubIndexParams) 
         </header>
 
         {hubs.length === 0 ? (
-          <p className="rounded-xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground">
+          <p className="rounded-2xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground">
             {t("empty")}
           </p>
         ) : (
@@ -110,7 +110,7 @@ export default async function HubIndexPage({ locale, hubType }: HubIndexParams) 
               <li key={hub.id}>
                 <Link
                   href={hub.path}
-                  className="group flex h-full items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-all duration-200 hover:border-primary-font/30 hover:shadow-md"
+                  className="group flex h-full items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 transition-all duration-200 hover:border-primary-font/30 hover:shadow-md"
                 >
                   <span className="min-w-0 truncate font-semibold transition-colors group-hover:text-primary-font">
                     {hub.name}

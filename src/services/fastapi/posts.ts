@@ -1,4 +1,5 @@
 import { backendFetch } from "@/lib/backend-fetch";
+import { LocalizedError } from "@/lib/http-error";
 import { useEffect, useRef } from "react";
 import {
   keepPreviousData,
@@ -72,10 +73,16 @@ export async function createPost(data: PostCreate): Promise<PostResponse> {
     if (response.status === 403) {
       // Check for specific error messages
       if (error.detail && error.detail.includes("active follower")) {
-        throw new Error("You must be an active follower to post in this group");
+        throw new LocalizedError(
+          "You must be an active follower to post in this group",
+          "mustFollowToPost",
+        );
       }
       if (error.detail && error.detail.includes("banned")) {
-        throw new Error("You are banned from this group and cannot post");
+        throw new LocalizedError(
+          "You are banned from this group and cannot post",
+          "bannedCannotPost",
+        );
       }
       throw new Error(error.detail || "User account is inactive");
     }

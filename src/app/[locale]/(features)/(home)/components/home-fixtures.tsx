@@ -47,6 +47,8 @@ export default function Fixtures() {
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
   const t = useTranslations("home");
+  const tg = useTranslations("games");
+  const tc = useTranslations("common");
 
   const MAX_FIXTURES = 20;
 
@@ -84,7 +86,7 @@ export default function Fixtures() {
 
   const error =
     queryError instanceof Error
-      ? queryError.message
+      ? tg("error.unableToLoad")
       : lastData?.errors && lastData.errors.length > 0
         ? lastData.errors.join("\n")
         : null;
@@ -313,10 +315,10 @@ export default function Fixtures() {
         })}
       </CarouselContent>
       {canScrollPrev && (
-        <CarouselPrevious className="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-primary rounded-full shadow-lg hover:bg-primary-active [&_svg]:!text-white" />
+        <CarouselPrevious aria-label={tc("previousSlide")} className="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-primary rounded-full shadow-lg hover:bg-primary-active [&_svg]:!text-white" />
       )}
       {canScrollNext && (
-        <CarouselNext className="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-primary rounded-full shadow-lg hover:bg-primary-active [&_svg]:!text-white" />
+        <CarouselNext aria-label={tc("nextSlide")} className="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-primary rounded-full shadow-lg hover:bg-primary-active [&_svg]:!text-white" />
       )}
     </Carousel>
   );

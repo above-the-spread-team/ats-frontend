@@ -115,6 +115,7 @@ export default function UserPosts({ userId }: UserPostsProps) {
             <PaginationContent>
               <PaginationItem>
                 <PaginationPrevious
+                  aria-label={tc("previousPage")}
                   href="#"
                   onClick={(e) => {
                     e.preventDefault();
@@ -134,6 +135,7 @@ export default function UserPosts({ userId }: UserPostsProps) {
               </PaginationItem>
               <PaginationItem>
                 <PaginationNext
+                  aria-label={tc("nextPage")}
                   href="#"
                   onClick={(e) => {
                     e.preventDefault();

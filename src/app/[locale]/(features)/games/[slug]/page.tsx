@@ -111,12 +111,12 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { locale, slug } = await params;
   const fixtureId = parseGameId(slug);
-  if (fixtureId === null) return { title: "Match Not Found" };
+  const t = await getTranslations({ locale, namespace: "metadata" });
+  if (fixtureId === null) return { title: t("gameNotFoundTitle") };
 
   const { fixture } = await getFixture(fixtureId);
-  if (!fixture) return { title: "Match Not Found" };
+  if (!fixture) return { title: t("gameNotFoundTitle") };
 
-  const t = await getTranslations({ locale, namespace: "metadata" });
   const { home, away, league } = teamNames(fixture);
   const date = formatMatchDate(fixture.fixture.date, locale);
 

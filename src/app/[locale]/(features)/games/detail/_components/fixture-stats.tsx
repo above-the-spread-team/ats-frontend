@@ -103,7 +103,7 @@ export default function FixtureStatistics({
   // Handle error state
   const error =
     queryError instanceof Error
-      ? queryError.message
+      ? t("stats.loadFailed")
       : statisticsData?.errors && statisticsData.errors.length > 0
       ? statisticsData.errors.join("\n")
       : null;

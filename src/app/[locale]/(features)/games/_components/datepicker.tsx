@@ -310,7 +310,7 @@ export default function Datepicker({
         {selectedDate.toDateString() !== todayString ? (
           <Button
             onClick={selectToday}
-            className="bg-primary-font   h-6 w-12 md:text-base font-bold rounded-xl"
+            className="bg-primary-solid   h-6 w-12 md:text-base font-bold rounded-xl"
           >
             <p className="text-xs  scale-95">{tc("today")}</p>
           </Button>

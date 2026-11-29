@@ -122,7 +122,7 @@ export default function NewsFilter({
                   className={[
                     "gap-1 rounded-full transition-all !ring-0",
                     hasSelection
-                      ? "bg-primary-font text-white border-primary-font hover:bg-primary-font/90 hover:text-white"
+                      ? "bg-primary-solid text-white border-primary-solid hover:bg-primary-solid/90 hover:text-white"
                       : "bg-primary text-white border-primary hover:bg-primary-active hover:text-white data-[state=open]:bg-primary-active",
                   ].join(" ")}
                 >

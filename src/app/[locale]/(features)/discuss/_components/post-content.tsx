@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { userErrorMessage } from "@/lib/http-error";
 import UserIcon from "@/components/common/user-icon";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -348,7 +349,7 @@ export default function PostContent({
       {/* Create Post Input - Only show when not viewing followers/pending/banned and user can create posts */}
       {!showFollowers && !showPending && !showBanned && canCreatePost && (
         <>
-          <Card className="mb-3 hover:shadow-md rounded-3xl transition-shadow">
+          <Card className="mb-3 hover:shadow-md transition-shadow">
             <CardContent className="p-2 px-3 md:p-3 md:px-4">
               <div className="flex items-center gap-3">
                 {currentUser ? (
@@ -368,7 +369,7 @@ export default function PostContent({
                   className="flex-1 rounded-full bg-mygray/20 hover:bg-muted border border-border  px-4 py-2 md:py-3 cursor-pointer transition-colors"
                 >
                   <p className="text-xs md:text-sm text-muted-foreground">
-                    Want to say something?
+                    {t("wantToSaySomething")}
                   </p>
                 </div>
               </div>
@@ -463,7 +464,7 @@ export default function PostContent({
               {error instanceof Error
                 ? error.message === "Content is private"
                   ? t("membersOnly")
-                  : error.message
+                  : userErrorMessage(error, tc, t("errorOccurred"))
                 : t("errorOccurred")}
             </p>
             {error instanceof Error &&
@@ -539,6 +540,7 @@ export default function PostContent({
                   <PaginationContent>
                     <PaginationItem>
                       <PaginationPrevious
+                        aria-label={tc("previousPage")}
                         href="#"
                         onClick={(e) => {
                           e.preventDefault();
@@ -638,6 +640,7 @@ export default function PostContent({
 
                     <PaginationItem>
                       <PaginationNext
+                        aria-label={tc("nextPage")}
                         href="#"
                         onClick={(e) => {
                           e.preventDefault();

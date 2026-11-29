@@ -115,12 +115,13 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { locale, "new-id": newId } = await params;
   const newsId = parseArticleId(newId);
-  if (newsId === null) return { title: "Article Not Found" };
+  const tArticles = await getTranslations({ locale, namespace: "articles" });
+  if (newsId === null) return { title: tArticles("notFound") };
 
   const { data } = await serverFetchNewsById(newsId, locale === "en" ? undefined : locale);
   const news = data as NewsResponse | null;
 
-  if (!news || !news.is_published) return { title: "Article Not Found" };
+  if (!news || !news.is_published) return { title: tArticles("notFound") };
 
   const parsed = news.content ? parseNewsContent(news.content) : null;
   const description = articleDescription(parsed, locale);

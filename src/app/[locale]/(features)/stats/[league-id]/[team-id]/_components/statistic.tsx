@@ -137,7 +137,7 @@ export default function Statistic({
     <div className="space-y-2.5 md:space-y-4 px-1 md:px-0">
       {/* Form */}
       {statistics.form && (
-        <div className="bg-card border border-border/50 rounded-lg md:rounded-xl p-2.5 md:p-4 shadow-md">
+        <div className="bg-card border border-border/50 rounded-2xl p-2.5 md:p-4 shadow-md">
           <h2 className="text-xs md:text-base font-bold mb-2 text-foreground">
             {t("statistics.recentForm")}
           </h2>
@@ -474,7 +474,7 @@ export default function Statistic({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
         {/* Lineups */}
         {statistics.lineups.length > 0 && (
-          <div className="bg-card border border-border/50 rounded-lg md:rounded-xl p-2.5 md:p-4 shadow-md">
+          <div className="bg-card border border-border/50 rounded-2xl p-2.5 md:p-4 shadow-md">
             <div className="flex items-center gap-1 mb-2">
               <div className="p-0 bg-primary/10 rounded-md">
                 <PersonStanding className="w-4 h-4 md:w-5 md:h-5 text-primary-font" />

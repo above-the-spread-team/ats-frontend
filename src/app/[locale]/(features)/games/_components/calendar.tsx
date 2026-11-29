@@ -104,7 +104,7 @@ export default function Calendar({
       onClick={onClose}
     >
       <div
-        className="bg-card border border-border rounded-3xl shadow-2xl p-3 pb-4 w-[360px] max-w-sm animate-in fade-in-0 zoom-in-95 duration-200"
+        className="bg-card border border-border rounded-2xl shadow-2xl p-3 pb-4 w-[360px] max-w-sm animate-in fade-in-0 zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -162,7 +162,7 @@ export default function Calendar({
                 day === null
                   ? ""
                   : isSelected(day)
-                    ? "bg-primary-font text-white font-semibold shadow-md scale-105"
+                    ? "bg-primary-solid text-white font-semibold shadow-md scale-105"
                     : isToday(day)
                       ? "bg-accent text-accent-foreground border-2 border-primary font-semibold"
                       : "hover:bg-icon-hover"

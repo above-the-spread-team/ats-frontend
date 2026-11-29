@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useUpdateNewsComment } from "@/services/fastapi/news";
 import { useTranslations } from "next-intl";
+import { userErrorMessage } from "@/lib/http-error";
 import { Loader2, Smile } from "lucide-react";
 import EmojiPicker from "@/components/common/emoji-picker";
 import type { EmojiClickData } from "emoji-picker-react";
@@ -240,9 +241,11 @@ export default function EditNewsComment({
           )}
           {updateCommentMutation.isError && (
             <span className="text-xs text-destructive">
-              {updateCommentMutation.error instanceof Error
-                ? updateCommentMutation.error.message
-                : t("comments.updateError")}
+              {userErrorMessage(
+                updateCommentMutation.error,
+                c,
+                t("comments.updateError"),
+              )}
             </span>
           )}
         </div>

@@ -104,6 +104,7 @@ function DualTeamLogos({
 
 export default function Sidebar() {
   const t = useTranslations("discuss");
+  const ts = useTranslations("stats");
   const pathname = usePathname();
   const { closeSidebar } = useSidebar();
   const isMobile = useMobile();
@@ -188,11 +189,11 @@ export default function Sidebar() {
       leagueSortKey(a).localeCompare(leagueSortKey(b)),
     );
     return leagueNames.map((leagueName) => ({
-      leagueName,
+      leagueName: leagueName === "Other" ? ts("leagues.other") : leagueName,
       leagueLogo: leagueMap.get(leagueName)![0]?.league_logo ?? null,
       fixtures: leagueMap.get(leagueName)!,
     }));
-  }, [mergedVoteFixtures]);
+  }, [mergedVoteFixtures, ts]);
 
   const fixturesFeedLoading = loadingToday || loadingTomorrow;
 

@@ -8,6 +8,10 @@
     --primary: 220 51% 18%;
     --primary-title: 220 51% 18%;
     --primary-font: 220 51% 18%;
+    /* Fill behind white text (buttons, selected day, active chip). Kept apart from
+       --primary-font because the two need opposite things in dark mode: text has to be
+       light to be readable on a dark page, a fill has to stay dark enough for white text. */
+    --primary-solid: 220 51% 18%;
     --primary-hero: 220 100% 62%;
 
     --primary-active: 216 60% 10%;
@@ -20,6 +24,9 @@
     --vote-blue: 224 78% 40%;
     --vote-red: 0 60% 55%;
     --vote-yellow: 50 85% 50%;
+    /* Text on the yellow "Draw" button: white on that yellow is 1.6:1, this navy is 9.2:1.
+       Same in both themes — the button itself does not change with the theme. */
+    --vote-ink: 220 51% 18%;
 
     --background: 0 0% 97%;
 
@@ -74,7 +81,10 @@
 
     --foreground: 0 0% 93.5%;
     --primary-title: 0 0% 80%;
-    --primary-font: 220 44% 49%;
+    /* #71a3f4 — 6.7:1 on the dark background (the previous #466bb4 was 3.3:1, below AA) */
+    --primary-font: 217 86% 70%;
+    /* #466bb4 — white text on it is 5.2:1 */
+    --primary-solid: 220 44% 49%;
 
     --card: 184 15% 12%;
 

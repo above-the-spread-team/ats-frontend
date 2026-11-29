@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { userErrorMessage } from "@/lib/http-error";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -93,7 +94,7 @@ export default function DiscussPostPage() {
                 {t("failedToLoadPost")}
               </h3>
               <p className="text-muted-foreground mb-4">
-                {error instanceof Error ? error.message : t("errorOccurred")}
+                {userErrorMessage(error, tc, t("errorOccurred"))}
               </p>
               <div className="flex gap-2 justify-center">
                 <BackToDiscussion

@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { userErrorMessage } from "@/lib/http-error";
 import {
   resetPasswordSchema,
   type ResetPasswordFormData,
@@ -28,6 +29,8 @@ import Loading from "@/components/common/loading";
 
 function ResetPwdForm() {
   const t = useTranslations("auth");
+  const tv = useTranslations("auth.validation");
+  const tc = useTranslations("common");
   const router = useRouter();
   const searchParams = useSearchParams();
   const resetPasswordMutation = useResetPassword();
@@ -76,8 +79,10 @@ function ResetPwdForm() {
           {};
         error.issues.forEach((issue) => {
           const field = issue.path[0] as keyof ResetPasswordFormData;
-          if (field) {
-            newErrors[field] = issue.message;
+          // First problem per field wins: an empty field should read "required", not
+          // the last rule it also happens to break ("must contain a special character").
+          if (field && !newErrors[field]) {
+            newErrors[field] = tv(issue.message);
           }
         });
         setErrors(newErrors);
@@ -118,10 +123,7 @@ function ResetPwdForm() {
           console.error("Reset password error:", error);
 
           // Handle specific error messages
-          const errorMessage =
-            error instanceof Error
-              ? error.message
-              : t("resetFailed");
+          const errorMessage = userErrorMessage(error, tc, t("resetFailed"));
 
           // Parse error message format: "field: message" or just "message"
           const errorMatch = errorMessage.match(

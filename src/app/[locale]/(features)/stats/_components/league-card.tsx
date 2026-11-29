@@ -27,7 +27,7 @@ export default function LeagueCard({
 
   const CardContent = (
     <div
-      className={`bg-card  rounded-lg px-4 py-3 md:p-4 hover:shadow-lg transition-shadow ${
+      className={`bg-card  rounded-2xl px-4 py-3 md:p-4 hover:shadow-lg transition-shadow ${
         hasStandings ? "cursor-pointer" : "opacity-75"
       }`}
     >

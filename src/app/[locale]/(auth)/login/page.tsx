@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { userErrorMessage } from "@/lib/http-error";
 import { loginSchema, type LoginFormData } from "@/lib/validations/auth";
 import { ZodError } from "zod";
 import { initiateGoogleLogin } from "@/services/fastapi/oauth";
@@ -68,6 +69,8 @@ const GoogleIcon = ({ className }: { className?: string }) => (
 
 function LoginForm() {
   const t = useTranslations("auth");
+  const tv = useTranslations("auth.validation");
+  const tc = useTranslations("common");
   const router = useRouter();
   const searchParams = useSearchParams();
   const loginMutation = useLogin();
@@ -112,8 +115,10 @@ function LoginForm() {
         const newErrors: Partial<Record<keyof LoginFormData, string>> = {};
         error.issues.forEach((issue) => {
           const field = issue.path[0] as keyof LoginFormData;
-          if (field) {
-            newErrors[field] = issue.message;
+          // First problem per field wins: an empty field should read "required", not
+          // the last rule it also happens to break ("must contain a special character").
+          if (field && !newErrors[field]) {
+            newErrors[field] = tv(issue.message);
           }
         });
         setErrors(newErrors);
@@ -151,15 +156,20 @@ function LoginForm() {
         },
         onError: (error) => {
           console.error("Login error:", error);
-          const errorMessage =
-            error instanceof Error
-              ? error.message
-              : "Invalid email or password. Please try again.";
+          const errorMessage = userErrorMessage(
+            error,
+            tc,
+            tc("somethingWentWrong"),
+          );
 
-          // Check if error is about unverified email - redirect to verify page
+          // Check if error is about unverified email - redirect to verify page.
+          // Decided from the server's own sentence: the text we show may be translated.
+          const serverMessage = (
+            error instanceof Error ? error.message : ""
+          ).toLowerCase();
           if (
-            errorMessage.toLowerCase().includes("email not verified") ||
-            errorMessage.toLowerCase().includes("verify your account")
+            serverMessage.includes("email not verified") ||
+            serverMessage.includes("verify your account")
           ) {
             // Use router.replace for Next.js client-side navigation
             router.replace(

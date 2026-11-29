@@ -18,7 +18,7 @@ export default function HomeDiscuss() {
         <div className="px-2 mb-2">
           <Skeleton className="h-7 w-44" />
         </div>
-        <div className="bg-card border border-border rounded-lg overflow-hidden shadow-sm">
+        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
           <div className="divide-y divide-border">
             {Array.from({ length: 8 }).map((_, idx) => (
               <div key={idx} className="px-4 py-3">
@@ -43,7 +43,7 @@ export default function HomeDiscuss() {
         >
           <h2 className="text-lg md:text-xl font-bold">{t("latestDiscussions")}</h2>
         </Link>
-        <div className="bg-card border border-border rounded-lg overflow-hidden shadow-sm">
+        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
           <HomeFailToLoad message={t("failedToLoadDiscussions")} />
         </div>
       </div>
@@ -59,7 +59,7 @@ export default function HomeDiscuss() {
         >
 <h2 className="text-lg md:text-xl font-bold">{t("latestDiscussions")}</h2>
         </Link>
-        <div className="bg-card border border-border rounded-lg overflow-hidden shadow-sm">
+        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
           <div className="p-4 text-center">
             <p className="text-sm text-muted-foreground">{t("noPostsAvailable")}</p>
           </div>
@@ -78,7 +78,7 @@ export default function HomeDiscuss() {
       >
         <h2 className="text-lg md:text-xl font-bold">{t("latestDiscussions")}</h2>
       </Link>
-      <div className="bg-card border border-border rounded-lg overflow-hidden shadow-sm">
+      <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
         <div className="divide-y divide-border">
           {posts.map((post) => (
             <Link key={post.id} href={`/discuss/${post.id}`} className="block">

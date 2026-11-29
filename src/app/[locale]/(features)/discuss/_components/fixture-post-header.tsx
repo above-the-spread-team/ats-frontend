@@ -26,15 +26,17 @@ import type { FixtureVotesResult, VoteChoice } from "@/type/fastapi/vote";
 import { isVotingOpen } from "@/data/fixture-status";
 const VOTE_SEGMENTS: VoteChoice[] = ["home", "draw", "away"];
 
+// `fg`: white is unreadable on the yellow (1.6:1), so "Draw" uses the navy ink (9.2:1)
 const VOTE_BUTTONS: {
   key: VoteChoice;
   label: string;
   bg: string;
+  fg: string;
   ring: string;
 }[] = [
-  { key: "home", label: "1", bg: "bg-vote-blue", ring: "ring-vote-blue" },
-  { key: "draw", label: "X", bg: "bg-vote-yellow", ring: "ring-vote-yellow" },
-  { key: "away", label: "2", bg: "bg-vote-red", ring: "ring-vote-red" },
+  { key: "home", label: "1", bg: "bg-vote-blue", fg: "text-white", ring: "ring-vote-blue" },
+  { key: "draw", label: "X", bg: "bg-vote-yellow", fg: "text-vote-ink", ring: "ring-vote-yellow" },
+  { key: "away", label: "2", bg: "bg-vote-red", fg: "text-white", ring: "ring-vote-red" },
 ];
 
 function pct(fixture: FixtureVotesResult, key: VoteChoice) {
@@ -254,8 +256,9 @@ function FixtureVoteButton({
                   disabled={isPending}
                   onClick={() => handleVote(v.key)}
                   className={[
-                    "rounded-lg py-2.5 text-sm font-extrabold text-white transition-all",
+                    "rounded-lg py-2.5 text-sm font-extrabold transition-all",
                     v.bg,
+                    v.fg,
                     "hover:brightness-110 active:scale-95",
                     isPending ? "opacity-60 cursor-not-allowed" : "",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background",

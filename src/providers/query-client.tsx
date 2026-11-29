@@ -11,9 +11,8 @@ import { toast } from "react-toastify";
 import { markAppHydrated } from "@/hooks/use-url-state";
 import {
   isAuthError,
-  isGenericFailureMessage,
-  isRateLimitError,
   isRetryableError,
+  userErrorMessage,
 } from "@/lib/http-error";
 
 declare module "@tanstack/react-query" {
@@ -74,11 +73,7 @@ function MutationErrorToasts({ queryClient }: { queryClient: QueryClient }) {
       // Signed out: the caller sends the user to the login page instead
       if (isAuthError(error)) return;
 
-      const message = isRateLimitError(error)
-        ? t("errors.rateLimited")
-        : isGenericFailureMessage(error)
-          ? t("somethingWentWrong")
-          : error.message;
+      const message = userErrorMessage(error, t, t("somethingWentWrong"));
 
       // Same failure repeated (double click, retry) replaces the toast instead of stacking
       toast.error(message, { toastId: `mutation-error:${message}` });

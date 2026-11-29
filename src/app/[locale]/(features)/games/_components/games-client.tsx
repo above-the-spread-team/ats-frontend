@@ -83,6 +83,7 @@ function FixturesContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const t = useTranslations("games");
+  const tc = useTranslations("common");
   const locale = useLocale();
   const today = useMemo(() => new Date(), []);
 
@@ -125,7 +126,7 @@ function FixturesContent() {
     : {};
   const error =
     queryError instanceof Error
-      ? queryError.message
+      ? tc("somethingWentWrong")
       : fixturesData?.errors && fixturesData.errors.length > 0
         ? fixturesData.errors.join("\n")
         : null;
@@ -201,7 +202,7 @@ function FixturesContent() {
               checked={hideScores}
               onCheckedChange={setHideScores}
               aria-label={hideScores ? t("showScores") : t("hideScores")}
-              className="data-[state=unchecked]:bg-primary-font/50 data-[state=checked]:bg-primary-font"
+              className="data-[state=unchecked]:bg-primary-solid/50 data-[state=checked]:bg-primary-solid"
             />
           </div>
         </div>
@@ -257,13 +258,13 @@ function FixturesContent() {
                     fixture.fixture.timezone,
                   );
 
-                  const borderClass = isInPlay
-                    ? "border-l-[6px] border-transparent"
-                    : `border-l-[6px] ${
-                        statusInfo.type === "Finished"
-                          ? "border-primary/80"
-                          : "border-mygray dark:border-mygray/50"
-                      }`;
+                  // Status stripe on the row's left edge: live = pulsing, finished = navy,
+                  // not started = grey. Drawn inside the row so the rounded corners clip it.
+                  const stripeClass = isInPlay
+                    ? "animate-pulse bg-gradient-to-b from-primary-font via-primary-font/80 to-primary-font/30"
+                    : statusInfo.type === "Finished"
+                      ? "bg-primary/80"
+                      : "bg-mygray dark:bg-mygray/50";
 
                   // Preserve date parameter when linking to detail page
                   const currentDateStr = formatDateParam(selectedDate);
@@ -277,16 +278,18 @@ function FixturesContent() {
                     <Link
                       key={fixture.fixture.id}
                       href={detailUrl}
-                      className={`relative  flex flex-col items-center rounded-sm ${borderClass} bg-card py-2 hover:bg-card/80 transition-colors cursor-pointer`}
+                      className="relative flex flex-col items-center overflow-hidden rounded-2xl bg-card py-2 pl-[6px] hover:bg-card/80 transition-colors cursor-pointer"
                     >
+                      <span
+                        aria-hidden
+                        className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-[6px] ${stripeClass}`}
+                      />
                       {isInPlay && (
-                        <>
-                          <span className="pointer-events-none rounded-l-sm absolute inset-y-0 -left-[6px] z-10 w-[6px] animate-pulse bg-gradient-to-b from-primary-font via-primary-font/80 to-primary-font/30"></span>
-                          <span
-                            className="pointer-events-none absolute inset-y-0 -left-[6px] z-10 w-[6px] bg-primary/50 blur-sm opacity-70 animate-pulse"
-                            style={{ animationDelay: "0.4s" }}
-                          ></span>
-                        </>
+                        <span
+                          aria-hidden
+                          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[6px] bg-primary/50 blur-sm opacity-70 animate-pulse"
+                          style={{ animationDelay: "0.4s" }}
+                        />
                       )}
                       <div className="w-[90vw]  md:w-[700px] lg:w-[750px]  grid grid-cols-7">
                         <TeamInfo

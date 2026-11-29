@@ -18,6 +18,7 @@ export default function HomeRanking() {
   const [leagueName, setLeagueName] = useState<string>("");
   const t = useTranslations("home");
   const st = useTranslations("stats");
+  const tc = useTranslations("common");
 
   const leagueId = 39;
   const season = calculateSeason(leagueId);
@@ -36,7 +37,7 @@ export default function HomeRanking() {
         );
 
         if (!response.ok) {
-          throw new Error(`Failed to load standings (${response.status})`);
+          throw new Error(st("standings.loadFailed", { status: response.status }));
         }
 
         const data = (await response.json()) as StandingsApiResponse;
@@ -57,7 +58,7 @@ export default function HomeRanking() {
         }
       } catch (err) {
         if (controller.signal.aborted) return;
-        setError(err instanceof Error ? err.message : "Unknown error");
+        setError(err instanceof Error ? err.message : tc("unknown"));
         setStandings([]);
       } finally {
         if (!controller.signal.aborted) {
@@ -108,7 +109,7 @@ export default function HomeRanking() {
       >
         <h2 className="text-lg md:text-xl font-bold">{leagueName}</h2>
       </Link>
-      <div className="bg-card border border-border rounded-lg overflow-hidden shadow-sm">
+      <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
         {/* Header */}
         <div className="grid grid-cols-12 gap-2 px-3 py-2 bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground">
           <div className="col-span-1 text-center">{st("position")}</div>

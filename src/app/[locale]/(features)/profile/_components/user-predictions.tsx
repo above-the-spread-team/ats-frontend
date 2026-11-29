@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatShortDate } from "@/lib/format";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -60,18 +61,6 @@ function TeamLogo({ src, name }: { src: string | null; name: string }) {
       {name.slice(0, 2).toUpperCase()}
     </span>
   );
-}
-
-function formatMatchDate(iso: string) {
-  try {
-    return new Date(iso).toLocaleDateString(undefined, {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-  } catch {
-    return iso;
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -242,6 +231,8 @@ function voteChoiceLabel(choice: PredictionHistoryItem["vote_choice"], tc: (key:
 }
 
 function HistoryRow({ item, tc }: { item: PredictionHistoryItem; tc: (key: string) => string }) {
+  const t = useTranslations("profile");
+  const locale = useLocale();
   const choiceLabel =
     item.vote_choice === "home"
       ? item.home_team
@@ -257,7 +248,11 @@ function HistoryRow({ item, tc }: { item: PredictionHistoryItem; tc: (key: strin
         away: item.away_team,
       })}
       className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0 -mx-1 px-1 rounded-md transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
-      aria-label={`View match: ${item.home_team} vs ${item.away_team}, pick ${voteChoiceLabel(item.vote_choice, tc)}`}
+      aria-label={t("viewMatch", {
+        home: item.home_team,
+        away: item.away_team,
+        pick: voteChoiceLabel(item.vote_choice, tc),
+      })}
     >
       {/* Result icon */}
       {item.is_correct ? (
@@ -296,7 +291,7 @@ function HistoryRow({ item, tc }: { item: PredictionHistoryItem; tc: (key: strin
           {choiceLabel}
         </span>
         <span className="text-[11px] text-muted-foreground">
-          {formatMatchDate(item.match_date)}
+          {formatShortDate(item.match_date, locale)}
         </span>
       </div>
     </Link>
@@ -378,6 +373,7 @@ function HistoryCard() {
               <PaginationContent>
                 <PaginationItem>
                   <PaginationPrevious
+                    aria-label={tc("previousPage")}
                     href="#"
                     onClick={(e) => {
                       e.preventDefault();
@@ -397,6 +393,7 @@ function HistoryCard() {
                 </PaginationItem>
                 <PaginationItem>
                   <PaginationNext
+                    aria-label={tc("nextPage")}
                     href="#"
                     onClick={(e) => {
                       e.preventDefault();
@@ -540,7 +537,10 @@ function PublicStatsCard({ userId }: { userId: number }) {
             {t("predictionStats")}
           </p>
           <span className="text-[11px] text-muted-foreground/70">
-            {data.correct_predictions}/{data.total_predictions} correct
+            {t("correctOfTotal", {
+              correct: data.correct_predictions,
+              total: data.total_predictions,
+            })}
           </span>
         </div>
         <div className="space-y-2">

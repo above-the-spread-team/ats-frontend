@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { useRouter, usePathname } from "@/i18n/navigation";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Globe } from "lucide-react";
 import {
   DropdownMenu,
@@ -20,6 +20,7 @@ const LOCALE_LABELS: Record<string, string> = {
 
 export default function LocaleSwitcher() {
   const locale = useLocale();
+  const t = useTranslations("header");
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
@@ -36,7 +37,7 @@ export default function LocaleSwitcher() {
       <DropdownMenuTrigger asChild>
         <button
           className="text-mygray hover:text-white/80 transition-colors p-1 rounded-full hover:bg-white/10"
-          aria-label="Switch language"
+          aria-label={t("switchLanguage")}
         >
           <Globe className="h-5 w-5" />
         </button>

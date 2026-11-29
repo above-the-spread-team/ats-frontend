@@ -203,7 +203,7 @@ export default function Squad({ teamId, leagueId }: SquadProps) {
               {Array.from({ length: 6 }).map((_, playerIdx) => (
                 <div
                   key={playerIdx}
-                  className="flex flex-col items-center gap-2 py-1 md:py-2 px-2 bg-card rounded-xl"
+                  className="flex flex-col items-center gap-2 py-1 md:py-2 px-2 bg-card rounded-2xl"
                 >
                   <Skeleton className="w-12 h-12 md:w-14 md:h-14 rounded-full" />
                   <div className="w-full text-center space-y-1.5">

@@ -31,7 +31,8 @@
     "leaguesIndexTitle": "足球联赛:依赛事浏览新闻与赛前分析",
     "leaguesIndexDescription": "浏览各足球联赛与杯赛,查看每日新闻报导、赛前分析与专家预测。",
     "feedTitle": "Above The Spread — 足球新闻、赛前分析与专家选边",
-    "feedDescription": "每日足球新闻报导、赛前分析与专家选边。"
+    "feedDescription": "每日足球新闻报导、赛前分析与专家选边。",
+    "gameNotFoundTitle": "未找到比赛"
   },
   "nav": {
     "home": "首页",
@@ -98,8 +99,21 @@
     "breadcrumb": "导航路径",
     "minutesAgo": "{minutes}分钟前",
     "errors": {
-      "rateLimited": "操作太频繁，请稍后再试。"
-    }
+      "rateLimited": "操作太频繁，请稍后再试。",
+      "fileMustBeImage": "文件必须是图片",
+      "fileTooLarge": "文件大小必须小于 5MB",
+      "mustFollowToPost": "你必须关注该群组才能发帖",
+      "bannedCannotPost": "你已被该群组封禁，无法发帖",
+      "invalidCredentials": "邮箱或密码不正确。",
+      "emailTaken": "该邮箱已注册。",
+      "usernameTaken": "该用户名已被使用。",
+      "accountInactive": "该账号已被停用。",
+      "resetLinkInvalid": "重置链接无效或已过期，请重新申请。"
+    },
+    "previousPage": "上一页",
+    "nextPage": "下一页",
+    "previousSlide": "上一张",
+    "nextSlide": "下一张"
   },
   "articles": {
     "title": "新闻",
@@ -198,7 +212,10 @@
       "expertPicks": "专家选边"
     },
     "kickoff": "开赛时间",
-    "matchCentre": "{home} vs {away}:即时比分、先发阵容与数据"
+    "matchCentre": "{home} vs {away}:即时比分、先发阵容与数据",
+    "homeTeam": "主队",
+    "awayTeam": "客队",
+    "perspectiveLabel": "观点"
   },
   "auth": {
     "login": "登录",
@@ -211,8 +228,8 @@
     "emailPlaceholder": "name@example.com",
     "passwordLabel": "密码",
     "passwordPlaceholder": "请输入密码",
-    "nameLabel": "姓名",
-    "namePlaceholder": "张三",
+    "nameLabel": "用户名",
+    "namePlaceholder": "john_doe",
     "confirmPasswordLabel": "确认密码",
     "confirmPasswordPlaceholder": "请再次输入密码",
     "hidePassword": "隐藏密码",
@@ -272,7 +289,29 @@
     "authFailedMsg": "无法完成身份验证",
     "pleaseWait": "请稍候，正在完成登录…",
     "redirecting": "正在跳转到首页…",
-    "returnToLogin": "返回登录页面"
+    "returnToLogin": "返回登录页面",
+    "validation": {
+      "emailRequired": "请输入邮箱",
+      "emailInvalid": "请输入有效的邮箱地址",
+      "passwordRequired": "请输入密码",
+      "passwordMin": "密码至少需要 8 个字符",
+      "passwordMax": "密码最多 128 个字符",
+      "passwordLowercase": "密码必须包含至少一个小写字母",
+      "passwordUppercase": "密码必须包含至少一个大写字母",
+      "passwordNumber": "密码必须包含至少一个数字",
+      "passwordSpecial": "密码必须包含至少一个特殊字符",
+      "nameRequired": "请输入用户名",
+      "nameMin": "用户名至少需要 3 个字符",
+      "nameMax": "用户名最多 30 个字符",
+      "nameChars": "用户名只能包含英文字母、数字、下划线和连字符",
+      "confirmPasswordRequired": "请确认密码",
+      "passwordsMismatch": "两次输入的密码不一致",
+      "resetTokenRequired": "缺少重置令牌"
+    },
+    "registrationFailed": "注册失败，请重试。",
+    "sendResetFailed": "重置邮件发送失败，请稍后再试。",
+    "alreadyVerifiedSignIn": "该邮箱已验证，请直接登录。",
+    "resendFailed": "重新发送验证邮件失败，请重试。"
   },
   "header": {
     "logoAlt": "Above The Spread",
@@ -282,7 +321,8 @@
     "login": "登录",
     "signOutTitle": "退出登录",
     "signOutDesc": "确定要退出登录吗？您需要重新登录才能访问账号。",
-    "signOutConfirm": "退出登录"
+    "signOutConfirm": "退出登录",
+    "switchLanguage": "切换语言"
   },
   "footer": {
     "tagline": "为现代体育迷打造的智能平台",
@@ -495,7 +535,14 @@
     "noFixtures": "暂无比赛",
     "trySwitchingTabs": "试试切换其他标签页。",
     "groupNotFoundDesc": "该群组不存在，或您没有查看权限。",
-    "editPendingModeration": "你的修改正在审核中，通过后帖子会重新显示。"
+    "editPendingModeration": "你的修改正在审核中，通过后帖子会重新显示。",
+    "wantToSaySomething": "想说点什么？",
+    "clickToJoin": "点击加入讨论",
+    "couldNotLoadVotes": "无法加载投票结果。",
+    "membersLabel": "{count, plural, other {位成员}}",
+    "groupsShowing": "本页显示 {shown} / {total} 个群组",
+    "filteredByTags": "（{count, plural, other {按 # 个标签筛选}}）",
+    "groupsPageSummary": "第 {page} / {totalPages} 页（共 {total} 个群组）"
   },
   "profile": {
     "myProfile": "我的资料",
@@ -568,7 +615,8 @@
     "scoreMinGames": "分数 · 至少15场比赛",
     "noQualifiedPlayers": "尚无入围玩家。",
     "yourRank": "你的排名",
-    "needMorePredictions": "还需要 {count} 条已结算预测才能上榜。"
+    "needMorePredictions": "还需要 {count} 条已结算预测才能上榜。",
+    "correctOfTotal": "{correct}/{total} 次正确"
   },
   "games": {
     "scores": "比分",
@@ -589,7 +637,8 @@
       "halftime": "半场",
       "fulltime": "全场",
       "extraTime": "加时赛",
-      "penalties": "点球大战"
+      "penalties": "点球大战",
+      "loadFailed": "无法加载这场比赛"
     },
     "error": {
       "unableToLoad": "无法加载赛程"
@@ -601,7 +650,8 @@
       "helpText": "比赛事件通常在比赛开始后不久提供。",
       "recorded": "{count, plural, other {共记录 # 个事件}}",
       "assist": "助攻：{name}",
-      "none": "无事件"
+      "none": "无事件",
+      "loadFailed": "加载比赛事件失败"
     },
     "stats": {
       "title": "比赛数据",
@@ -627,7 +677,8 @@
         "passesPercent": "传球成功率",
         "expectedGoals": "预期进球（xG）",
         "goalsPrevented": "避免失球"
-      }
+      },
+      "loadFailed": "加载比赛数据失败"
     },
     "lineups": {
       "noData": "没有阵容数据",
@@ -646,7 +697,8 @@
         "DEF": "后卫",
         "MID": "中场",
         "FWD": "前锋"
-      }
+      },
+      "loadFailed": "加载阵容失败"
     },
     "players": {
       "noData": "没有球员数据",
@@ -672,7 +724,8 @@
         "goalsConceded": "失球",
         "saves": "扑救",
         "penalties": "点球"
-      }
+      },
+      "loadFailed": "加载球员数据失败"
     },
     "h2h": {
       "title": "交锋记录",
@@ -928,6 +981,13 @@
       "national": "国家队",
       "founded": "成立于 {year} 年",
       "seats": "{count, number} 个座位"
+    },
+    "standings": {
+      "loadFailed": "加载积分榜失败（{status}）",
+      "invalidLeague": "无效的联赛 ID",
+      "invalidLeagueHelp": "提供的联赛 ID 无效。",
+      "errorHelp": "无法加载积分榜，请稍后再试。",
+      "emptyHelp": "该联赛和赛季暂无积分榜数据。"
     }
   },
   "maintenance": {
@@ -979,7 +1039,10 @@
     "utcNotice": "🕐 所有赛程时间均以 UTC 显示",
     "tomorrowPreload": "明天的赛程在 UTC 00:20 预加载",
     "allFinished": "所有比赛已结束或无赛程安排——明天再来看看",
-    "matches": "{count} 场比赛"
+    "matches": "{count} 场比赛",
+    "cardTitle": "今天 {count} 场比赛",
+    "cardSubtitle": "预测赛果，冲上排行榜",
+    "cardCta": "去预测"
   },
   "askLogin": {
     "membersOnly": "仅限会员",

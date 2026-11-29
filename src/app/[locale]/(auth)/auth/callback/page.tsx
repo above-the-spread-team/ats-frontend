@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { userErrorMessage } from "@/lib/http-error";
 import { useCurrentUser } from "@/services/fastapi/oauth";
 import { exchangeOAuthCode } from "@/services/fastapi/oauth";
 import { resetSessionQueries } from "@/lib/session-queries";
@@ -16,6 +17,7 @@ import { Suspense } from "react";
 
 function AuthCallbackContent() {
   const t = useTranslations("auth");
+  const tc = useTranslations("common");
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
@@ -60,11 +62,7 @@ function AuthCallbackContent() {
       })
       .catch((err) => {
         setStatus("error");
-        setErrorMessage(
-          err instanceof Error
-            ? err.message
-            : t("authFailedMsg")
-        );
+        setErrorMessage(userErrorMessage(err, tc, t("authFailedMsg")));
       });
   }, [searchParams, router, queryClient]);
 
@@ -81,11 +79,7 @@ function AuthCallbackContent() {
 
     if (error) {
       setStatus("error");
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : t("authFailedMsg")
-      );
+      setErrorMessage(userErrorMessage(error, tc, t("authFailedMsg")));
       return;
     }
 

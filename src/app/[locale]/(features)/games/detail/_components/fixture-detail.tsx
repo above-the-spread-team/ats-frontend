@@ -6,6 +6,7 @@ import { getFixtureStatus } from "@/data/fixture-status";
 import TeamInfo from "../../_components/team";
 import { useUserTimezone } from "@/hooks/use-user-timezone";
 import { useLocale, useTranslations } from "next-intl";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 function formatGoals(value: number | null): string {
   if (value === null || Number.isNaN(value)) {
@@ -52,14 +53,7 @@ interface FixtureDetailProps {
 export default function FixtureDetail({ fixture }: FixtureDetailProps) {
   const t = useTranslations("games");
   const locale = useLocale();
-  const dateLocale =
-    locale === "ja"
-      ? "ja-JP"
-      : locale === "zh-TW"
-        ? "zh-TW"
-        : locale === "zh-CN"
-          ? "zh-CN"
-          : "en-US";
+  const dateLocale = toIntlLocale(locale);
   const statusInfo = getFixtureStatus(fixture.fixture.status.short);
   const isInPlay = statusInfo.type === "In Play";
   const isFinished = statusInfo.type === "Finished";

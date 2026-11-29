@@ -7,6 +7,7 @@ import { useOdds } from "@/services/football-api/odds";
 import { TrendingUp, Clock, BookOpen } from "lucide-react";
 import type { OddsBet } from "@/type/footballapi/odds";
 import { useLocale, useTranslations } from "next-intl";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 interface OddsProps {
   fixtureId: number;
@@ -73,15 +74,9 @@ function BetSection({ bet }: { bet: OddsBet }) {
 
 export default function Odds({ fixtureId }: OddsProps) {
   const t = useTranslations("games");
+  const tc = useTranslations("common");
   const locale = useLocale();
-  const dateLocale =
-    locale === "ja"
-      ? "ja-JP"
-      : locale === "zh-TW"
-        ? "zh-TW"
-        : locale === "zh-CN"
-          ? "zh-CN"
-          : "en-US";
+  const dateLocale = toIntlLocale(locale);
   const { data: oddsData, isLoading, error } = useOdds(fixtureId, 4);
 
   // Handle loading state
@@ -137,7 +132,7 @@ export default function Odds({ fixtureId }: OddsProps) {
   // Handle error state
   const errorMessage =
     error instanceof Error
-      ? error.message
+      ? tc("somethingWentWrong")
       : oddsData?.errors && oddsData.errors.length > 0
       ? oddsData.errors.join("\n")
       : null;

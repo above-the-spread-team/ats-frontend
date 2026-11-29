@@ -103,8 +103,9 @@ function MePageContent() {
 }
 
 export default function MePage() {
+  const t = useTranslations("profile");
   return (
-    <Suspense fallback={<ProfilePageSkeleton title="My Profile" />}>
+    <Suspense fallback={<ProfilePageSkeleton title={t("myProfile")} />}>
       <MePageContent />
     </Suspense>
   );

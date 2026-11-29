@@ -48,11 +48,12 @@ export async function buildHubMetadata({
   page,
 }: HubParams): Promise<Metadata> {
   const tagId = parseHubId(slugParam);
-  if (tagId === null) return { title: "Not Found" };
+  const tNotFound = await getTranslations({ locale, namespace: "notFound" });
+  if (tagId === null) return { title: tNotFound("title") };
 
   const { data: tag } = await serverFetchTag(tagId, backendLang(locale));
   const path = tag ? hubPath(tag) : undefined;
-  if (!tag || tag.type !== hubType || !path) return { title: "Not Found" };
+  if (!tag || tag.type !== hubType || !path) return { title: tNotFound("title") };
 
   const t = await getTranslations({ locale, namespace: "metadata" });
   const name = tag.translated_name ?? tag.name;
@@ -198,7 +199,7 @@ export default async function HubPage({
           </div>
 
           {articles.length === 0 ? (
-            <p className="rounded-xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground">
+            <p className="rounded-2xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground">
               {t("empty")}
             </p>
           ) : (

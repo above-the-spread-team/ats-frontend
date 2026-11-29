@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useRef, useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { userErrorMessage } from "@/lib/http-error";
 import {
   Dialog,
   DialogContent,
@@ -527,9 +528,11 @@ export default function CreatePost({
             </div>
             {createPostMutation.isError && (
               <p role="alert" className="text-sm px-1 py-1 text-red-500">
-                {createPostMutation.error instanceof Error
-                  ? createPostMutation.error.message
-                  : t("createFailed")}
+                {userErrorMessage(
+                  createPostMutation.error,
+                  tc,
+                  t("createFailed"),
+                )}
               </p>
             )}
 

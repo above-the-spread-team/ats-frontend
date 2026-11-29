@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { userErrorMessage } from "@/lib/http-error";
 import { useNews, resolveArticleType } from "@/services/fastapi/news";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -54,8 +55,9 @@ function ArticleGrid({
 }) {
   const t = useTranslations("articles");
   const c = useTranslations("common");
+  const tg = useTranslations("games");
   const getFirstTag = (news: NewsResponse) => {
-    return news.tags && news.tags.length > 0 ? news.tags[0].name : "News";
+    return news.tags && news.tags.length > 0 ? news.tags[0].name : t("title");
   };
 
   const isMatchPreview = (news: NewsResponse) => {
@@ -71,7 +73,7 @@ function ArticleGrid({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {articles.map((article) => (
           <Link key={article.id} href={articlePath(article)}>
-            <article className="h-full bg-card border border-border rounded-xl overflow-hidden hover:shadow-md hover:border-primary-font/30 transition-all duration-200 cursor-pointer group">
+            <article className="h-full bg-card border border-border rounded-2xl overflow-hidden hover:shadow-md hover:border-primary-font/30 transition-all duration-200 cursor-pointer group">
               <div className="flex h-full flex-col">
                 <div className="relative h-44 bg-muted">
                   {isMatchPreview(article) ? (
@@ -101,7 +103,7 @@ function ArticleGrid({
                   ) : (
                     <Image
                       src="https://images.unsplash.com/photo-1430232324554-8f4aebd06683?w=800&q=70&auto=format&fit=crop"
-                      alt="Soccer stadium"
+                      alt={tg("detail.stadiumAlt")}
                       width={400}
                       height={400}
                       className="object-cover w-full h-full"
@@ -171,6 +173,7 @@ function ArticleGrid({
             <PaginationContent>
               <PaginationItem>
                 <PaginationPrevious
+                  aria-label={c("previousPage")}
                   href="#"
                   onClick={(e) => {
                     e.preventDefault();
@@ -266,6 +269,7 @@ function ArticleGrid({
 
               <PaginationItem>
                 <PaginationNext
+                  aria-label={c("nextPage")}
                   href="#"
                   onClick={(e) => {
                     e.preventDefault();
@@ -414,7 +418,7 @@ function NewsContent() {
                 <div className="text-center">
                   <p className="text-destructive mb-2">{t("loadError")}</p>
                   <p className="text-sm text-muted-foreground">
-                    {error instanceof Error ? error.message : c("unknown")}
+                    {userErrorMessage(error, c, c("somethingWentWrong"))}
                   </p>
                 </div>
               </div>
@@ -451,7 +455,7 @@ function NewsContent() {
                     {t("loadError")}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    {error instanceof Error ? error.message : c("unknown")}
+                    {userErrorMessage(error, c, c("somethingWentWrong"))}
                   </p>
                 </div>
               </div>

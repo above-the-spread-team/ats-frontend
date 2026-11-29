@@ -166,7 +166,7 @@ function TabBar({
               className={cn(
                 "px-3 py-1 rounded-2xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1 whitespace-nowrap",
                 isActive
-                  ? "bg-primary-font text-white shadow-sm"
+                  ? "bg-primary-solid text-white shadow-sm"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -201,7 +201,7 @@ export default function Leaderboard() {
         <TabBar active={timeRange} onChange={setTimeRange} />
       </div>
 
-      <div className="bg-card border border-border/50 rounded-xl shadow-sm overflow-hidden">
+      <div className="bg-card border border-border/50 rounded-2xl shadow-sm overflow-hidden">
         <div className="py-2 md:py-3 px-2 md:px-3">
           <LeaderboardTable timeRange={timeRange} />
         </div>

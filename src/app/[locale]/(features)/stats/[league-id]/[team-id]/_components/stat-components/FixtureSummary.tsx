@@ -64,7 +64,7 @@ export default function FixtureSummary({
   ];
 
   return (
-    <div className="bg-card border border-border/50 rounded-lg md:rounded-xl p-3 md:p-4 shadow-md">
+    <div className="bg-card border border-border/50 rounded-2xl p-3 md:p-4 shadow-md">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
         {stats.map((stat) => {
           const Icon = stat.icon;

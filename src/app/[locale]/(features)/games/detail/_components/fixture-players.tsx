@@ -133,7 +133,7 @@ export default function FixturePlayers({
   // Handle error state
   const error =
     queryError instanceof Error
-      ? queryError.message
+      ? t("players.loadFailed")
       : playersData?.errors && playersData.errors.length > 0
       ? playersData.errors.join("\n")
       : null;

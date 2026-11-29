@@ -31,7 +31,8 @@
     "leaguesIndexTitle": "Football Leagues: News & Match Previews by Competition",
     "leaguesIndexDescription": "Browse football leagues and competitions to find daily news reports, match previews and expert predictions.",
     "feedTitle": "Above The Spread — Football News, Previews & Expert Picks",
-    "feedDescription": "Daily football news reports, match previews and expert picks."
+    "feedDescription": "Daily football news reports, match previews and expert picks.",
+    "gameNotFoundTitle": "Match Not Found"
   },
   "nav": {
     "home": "Home",
@@ -98,8 +99,21 @@
     "breadcrumb": "Breadcrumb",
     "minutesAgo": "{minutes}m ago",
     "errors": {
-      "rateLimited": "You're doing that too fast. Please wait a moment and try again."
-    }
+      "rateLimited": "You're doing that too fast. Please wait a moment and try again.",
+      "fileMustBeImage": "File must be an image",
+      "fileTooLarge": "File size must be less than 5MB",
+      "mustFollowToPost": "You must be an active follower to post in this group",
+      "bannedCannotPost": "You are banned from this group and cannot post",
+      "invalidCredentials": "Incorrect email or password.",
+      "emailTaken": "This email is already registered.",
+      "usernameTaken": "This username is already taken.",
+      "accountInactive": "This account has been deactivated.",
+      "resetLinkInvalid": "This reset link is invalid or has expired. Please request a new one."
+    },
+    "previousPage": "Go to previous page",
+    "nextPage": "Go to next page",
+    "previousSlide": "Previous slide",
+    "nextSlide": "Next slide"
   },
   "articles": {
     "title": "News",
@@ -198,7 +212,10 @@
       "expertPicks": "Expert Picks"
     },
     "kickoff": "Kick-off",
-    "matchCentre": "{home} vs {away}: live score, lineups & stats"
+    "matchCentre": "{home} vs {away}: live score, lineups & stats",
+    "homeTeam": "Home team",
+    "awayTeam": "Away team",
+    "perspectiveLabel": "Perspective"
   },
   "auth": {
     "login": "Login",
@@ -211,8 +228,8 @@
     "emailPlaceholder": "name@example.com",
     "passwordLabel": "Password",
     "passwordPlaceholder": "Enter your password",
-    "nameLabel": "Name",
-    "namePlaceholder": "John Doe",
+    "nameLabel": "Username",
+    "namePlaceholder": "john_doe",
     "confirmPasswordLabel": "Confirm Password",
     "confirmPasswordPlaceholder": "Confirm your password",
     "hidePassword": "Hide password",
@@ -272,7 +289,29 @@
     "authFailedMsg": "Failed to complete authentication",
     "pleaseWait": "Please wait while we complete your login...",
     "redirecting": "Redirecting you to the home page...",
-    "returnToLogin": "Return to login page"
+    "returnToLogin": "Return to login page",
+    "validation": {
+      "emailRequired": "Email is required",
+      "emailInvalid": "Please enter a valid email address",
+      "passwordRequired": "Password is required",
+      "passwordMin": "Password must be at least 8 characters",
+      "passwordMax": "Password must be at most 128 characters",
+      "passwordLowercase": "Password must contain at least one lowercase letter",
+      "passwordUppercase": "Password must contain at least one uppercase letter",
+      "passwordNumber": "Password must contain at least one number",
+      "passwordSpecial": "Password must contain at least one special character",
+      "nameRequired": "Username is required",
+      "nameMin": "Username must be at least 3 characters",
+      "nameMax": "Username must be at most 30 characters",
+      "nameChars": "Username can only contain letters, numbers, underscores, and hyphens",
+      "confirmPasswordRequired": "Please confirm your password",
+      "passwordsMismatch": "Passwords do not match",
+      "resetTokenRequired": "Reset token is required"
+    },
+    "registrationFailed": "Registration failed. Please try again.",
+    "sendResetFailed": "Failed to send reset email. Please try again later.",
+    "alreadyVerifiedSignIn": "Email already verified. Please sign in.",
+    "resendFailed": "Failed to resend verification email. Please try again."
   },
   "header": {
     "logoAlt": "Above The Spread",
@@ -282,7 +321,8 @@
     "login": "Login",
     "signOutTitle": "Sign Out",
     "signOutDesc": "Are you sure you want to sign out? You will need to log in again to access your account.",
-    "signOutConfirm": "Sign out"
+    "signOutConfirm": "Sign out",
+    "switchLanguage": "Switch language"
   },
   "footer": {
     "tagline": "Intelligence for the modern sports fan",
@@ -495,7 +535,14 @@
     "noFixtures": "No fixtures",
     "trySwitchingTabs": "Try switching tabs.",
     "groupNotFoundDesc": "The group doesn't exist or you don't have permission to view it.",
-    "editPendingModeration": "Your edit is being reviewed. The post will be visible again once it is approved."
+    "editPendingModeration": "Your edit is being reviewed. The post will be visible again once it is approved.",
+    "wantToSaySomething": "Want to say something?",
+    "clickToJoin": "Click to join the discussion",
+    "couldNotLoadVotes": "Could not load voting results.",
+    "membersLabel": "{count, plural, one {member} other {members}}",
+    "groupsShowing": "Showing {shown} of {total} groups on this page",
+    "filteredByTags": "(filtered by {count, plural, one {# tag} other {# tags}})",
+    "groupsPageSummary": "Page {page} of {totalPages} ({total} total groups)"
   },
   "profile": {
     "myProfile": "My Profile",
@@ -568,7 +615,8 @@
     "scoreMinGames": "Score · min 15 games",
     "noQualifiedPlayers": "No qualified players yet.",
     "yourRank": "Your rank",
-    "needMorePredictions": "You need {count} more resolved prediction(s) to appear on the leaderboard."
+    "needMorePredictions": "You need {count} more resolved prediction(s) to appear on the leaderboard.",
+    "correctOfTotal": "{correct}/{total} correct"
   },
   "games": {
     "scores": "Scores",
@@ -589,7 +637,8 @@
       "halftime": "Halftime",
       "fulltime": "Fulltime",
       "extraTime": "Extra Time",
-      "penalties": "Penalties"
+      "penalties": "Penalties",
+      "loadFailed": "Unable to load this match"
     },
     "error": {
       "unableToLoad": "Unable to load fixtures"
@@ -601,7 +650,8 @@
       "helpText": "Events are usually available once the match starts or shortly after.",
       "recorded": "{count, plural, one {# event recorded} other {# events recorded}}",
       "assist": "Assist: {name}",
-      "none": "No events"
+      "none": "No events",
+      "loadFailed": "Failed to load match events"
     },
     "stats": {
       "title": "Match Statistics",
@@ -627,7 +677,8 @@
         "passesPercent": "Passes %",
         "expectedGoals": "Expected Goals (xG)",
         "goalsPrevented": "Goals Prevented"
-      }
+      },
+      "loadFailed": "Failed to load match statistics"
     },
     "lineups": {
       "noData": "No lineups data available",
@@ -646,7 +697,8 @@
         "DEF": "DEF",
         "MID": "MID",
         "FWD": "FWD"
-      }
+      },
+      "loadFailed": "Failed to load lineups"
     },
     "players": {
       "noData": "No players data available",
@@ -672,7 +724,8 @@
         "goalsConceded": "GC",
         "saves": "Saves",
         "penalties": "Pen"
-      }
+      },
+      "loadFailed": "Failed to load player statistics"
     },
     "h2h": {
       "title": "Head to Head",
@@ -928,6 +981,13 @@
       "national": "National",
       "founded": "Founded {year}",
       "seats": "{count, number} seats"
+    },
+    "standings": {
+      "loadFailed": "Failed to load standings ({status})",
+      "invalidLeague": "Invalid league ID",
+      "invalidLeagueHelp": "The league ID provided is not valid.",
+      "errorHelp": "Unable to load standings. Please try again later.",
+      "emptyHelp": "No standings data available for this league and season."
     }
   },
   "maintenance": {
@@ -979,7 +1039,10 @@
     "utcNotice": "🕐 All fixture times are displayed in UTC",
     "tomorrowPreload": "Tomorrow's fixtures are pre-loaded at 00:20 UTC",
     "allFinished": "All matches have finished or none were scheduled — check back tomorrow",
-    "matches": "{count, plural, one {# match} other {# matches}}"
+    "matches": "{count, plural, one {# match} other {# matches}}",
+    "cardTitle": "{count, plural, one {# match today} other {# matches today}}",
+    "cardSubtitle": "Predict the results and climb the leaderboard",
+    "cardCta": "Predict"
   },
   "askLogin": {
     "membersOnly": "Members Only",

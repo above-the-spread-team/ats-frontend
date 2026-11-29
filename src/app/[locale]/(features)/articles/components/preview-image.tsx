@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { getOptimizedLogo } from "@/lib/cloudinary";
 import { getTagColor } from "@/data/league-theme";
 
@@ -57,6 +58,8 @@ export default function PreviewImage({
   className = "",
   tagName,
 }: PreviewImageProps) {
+  const t = useTranslations("articles");
+
   if (!homeTeamLogo || !awayTeamLogo) {
     return null;
   }
@@ -94,7 +97,7 @@ export default function PreviewImage({
         <div className="relative w-16 h-16 md:w-20 md:h-20 z-10">
           <Image
             src={getOptimizedLogo(homeTeamLogo, 64)}
-            alt="Home team"
+            alt={t("homeTeam")}
             fill
             className="object-contain"
             unoptimized
@@ -104,7 +107,7 @@ export default function PreviewImage({
         <div className="relative w-16 h-16 md:w-20 md:h-20 z-10">
           <Image
             src={getOptimizedLogo(awayTeamLogo, 64)}
-            alt="Away team"
+            alt={t("awayTeam")}
             fill
             className="object-contain"
             unoptimized
@@ -140,7 +143,7 @@ export default function PreviewImage({
         <div className="relative w-28 h-28 md:w-32 md:h-32 ">
           <Image
             src={getOptimizedLogo(homeTeamLogo, 96)}
-            alt="Home team"
+            alt={t("homeTeam")}
             fill
             className="object-contain"
             unoptimized
@@ -150,7 +153,7 @@ export default function PreviewImage({
         <div className="relative w-28 h-28 md:w-32 md:h-32 ">
           <Image
             src={getOptimizedLogo(awayTeamLogo, 96)}
-            alt="Away team"
+            alt={t("awayTeam")}
             fill
             className="object-contain"
             unoptimized
@@ -185,7 +188,7 @@ export default function PreviewImage({
         <div className="relative w-20 h-20 md:w-28 md:h-28">
           <Image
             src={getOptimizedLogo(homeTeamLogo, 128)}
-            alt="Home team"
+            alt={t("homeTeam")}
             fill
             className="object-contain"
             unoptimized
@@ -196,7 +199,7 @@ export default function PreviewImage({
         <div className="relative w-20 h-20 md:w-28 md:h-28">
           <Image
             src={getOptimizedLogo(awayTeamLogo, 128)}
-            alt="Away team"
+            alt={t("awayTeam")}
             fill
             className="object-contain"
             unoptimized

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
+import { userErrorMessage } from "@/lib/http-error";
 import { toast } from "react-toastify";
 import {
   Dialog,
@@ -265,9 +266,11 @@ export default function EditPost({
           </div>
           {updatePostMutation.isError && (
             <p className="text-sm text-red-500 px-1 my-1">
-              {updatePostMutation.error instanceof Error
-                ? updatePostMutation.error.message
-                : t("updatePostFailed")}
+              {userErrorMessage(
+                updatePostMutation.error,
+                tc,
+                t("updatePostFailed"),
+              )}
             </p>
           )}
         </div>

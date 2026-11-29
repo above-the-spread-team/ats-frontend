@@ -14,9 +14,10 @@ export default function HomeNews() {
   const lang = locale === "en" ? undefined : locale;
   const { data: newsData, isLoading, error } = useNews(1, 16, undefined, undefined, lang);
   const t = useTranslations("home");
+  const ta = useTranslations("articles");
 
   const getFirstTag = (news: NewsResponse) => {
-    return news.tags && news.tags.length > 0 ? news.tags[0].name : "News";
+    return news.tags && news.tags.length > 0 ? news.tags[0].name : ta("title");
   };
 
   const isHomeNewsArticle = (news: NewsResponse) => {
@@ -33,7 +34,7 @@ export default function HomeNews() {
         >
           <h2 className="text-lg md:text-xl font-bold">{t("latestNews")}</h2>
         </Link>
-        <div className="bg-card border border-border rounded-lg overflow-hidden shadow-sm">
+        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
           <div className="divide-y divide-border">
             {Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="p-3">
@@ -57,7 +58,7 @@ export default function HomeNews() {
         >
           <h2 className="text-lg md:text-xl font-bold">{t("latestNews")}</h2>
         </Link>
-        <div className="bg-card border border-border rounded-lg overflow-hidden shadow-sm">
+        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
           <HomeFailToLoad message={t("failedToLoadNews")} />
         </div>
       </div>
@@ -78,7 +79,7 @@ export default function HomeNews() {
       >
         <h2 className="text-lg md:text-xl font-bold">{t("latestNews")}</h2>
       </Link>
-      <div className="bg-card border border-border rounded-lg overflow-hidden shadow-sm">
+      <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
         {publishedNews.length > 0 ? (
           <div className="divide-y divide-border">
             {publishedNews.map((article) => (
