@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import { Link, permanentRedirect } from "@/i18n/navigation";
 import { articleUrlSegment, parseArticleId } from "@/lib/article-url";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import FullPage from "@/components/common/full-page";
 import NewsContentRenderer from "../components/news-content-renderer";
@@ -38,6 +38,10 @@ import NewsBackButton from "./_components/news-back-button";
 import NewsCommentsLink from "./_components/news-comments-link";
 import NewsReactions from "./_components/news-reactions";
 import NewsCommentsSection from "./_components/news-comments-section";
+import {
+  LocalDateTime,
+  RelativeTime,
+} from "@/components/common/relative-time";
 import type { NewsResponse, ParsedNewsContent } from "@/type/fastapi/news";
 
 function resolveArticleType(news: NewsResponse): string {
@@ -54,51 +58,6 @@ function isMatchPreview(news: NewsResponse): boolean {
 function isExpertPerspective(news: NewsResponse): boolean {
   return resolveArticleType(news) === "expert_perspective";
 }
-
-function formatDate(dateString: string, locale: string): string {
-  const date = new Date(dateString);
-  return date.toLocaleDateString(
-    LOCALE_TAGS[locale] ?? "en-US",
-    {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    },
-  );
-}
-
-type RelativeTimeTranslator = (
-  key: "time.justNow" | "time.hoursAgo" | "time.yesterday",
-  values?: Record<string, number>,
-) => string;
-
-function formatRelativeDate(
-  dateString: string,
-  locale: string,
-  t: RelativeTimeTranslator,
-): string {
-  const date = new Date(dateString);
-  const now = new Date();
-  const diffInHours = Math.floor(
-    (now.getTime() - date.getTime()) / (1000 * 60 * 60),
-  );
-
-  if (diffInHours < 1) return t("time.justNow");
-  if (diffInHours < 24) return t("time.hoursAgo", { hours: diffInHours });
-  if (diffInHours < 48) return t("time.yesterday");
-  return date.toLocaleDateString(
-    LOCALE_TAGS[locale] ?? "en-US",
-    { month: "short", day: "numeric", year: "numeric" },
-  );
-}
-
-const LOCALE_TAGS: Record<string, string> = {
-  ja: "ja-JP",
-  "zh-TW": "zh-TW",
-  "zh-CN": "zh-CN",
-};
 
 function articleLanguages(news: NewsResponse): string[] {
   return news.available_languages?.length
@@ -139,6 +98,17 @@ function articleOgImage(news: NewsResponse) {
 interface PageProps {
   params: Promise<{ locale: string; "new-id": string }>;
 }
+
+// Rendered per request — deliberately NOT statically cached.
+//
+// `export const revalidate` + `generateStaticParams() { return [] }` (ISR) was tried twice in
+// Nov 2026: every article answered 500 on Vercel, while `next start`, minimal mode and runs
+// against the production API were all fine locally. The second time it was isolated on a
+// shadow route (same component, the route config being the only difference): the ISR
+// variant failed, the per-request variant worked. The article data itself is still cached
+// (60 s, see serverFetchNewsById), so a render costs no backend call most of the time.
+// Before trying static caching again: get the function log of the failing invocation, and
+// ship it on a shadow route first — never directly on this route.
 
 export async function generateMetadata({
   params,
@@ -193,6 +163,9 @@ export async function generateMetadata({
 export default async function NewsDetailPage({ params }: PageProps) {
   const { locale, "new-id": newId } = await params;
   const newsId = parseArticleId(newId);
+
+  // Lets next-intl take the locale from the URL instead of reading request headers
+  setRequestLocale(locale);
 
   if (newsId === null) {
     notFound();
@@ -392,9 +365,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
                   )}
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4" />
-                    <time dateTime={news.created_at}>
-                      {formatDate(news.created_at, locale)}
-                    </time>
+                    <LocalDateTime value={news.created_at} />
                   </div>
                 </div>
 
@@ -405,7 +376,6 @@ export default async function NewsDetailPage({ params }: PageProps) {
                     newsId={newsId}
                     initialLikes={news.likes}
                     initialDislikes={news.dislikes}
-                    initialUserReaction={news.user_reaction}
                   />
 
                   {matchPath && (
@@ -445,15 +415,15 @@ export default async function NewsDetailPage({ params }: PageProps) {
             <div className="mt-6 pt-4 border-t flex items-center justify-between">
               <div className="flex items-center gap-4 text-sm text-muted-foreground">
                 <span className="hidden md:block">
-                  {t("published", {
-                    time: formatRelativeDate(news.created_at, locale, t),
+                  {t.rich("published", {
+                    time: () => <RelativeTime value={news.created_at} />,
                   })}
                 </span>
                 {news.updated_at !== news.created_at && (
                   <span>
                     &bull;{" "}
-                    {t("updatedTime", {
-                      time: formatRelativeDate(news.updated_at, locale, t),
+                    {t.rich("updatedTime", {
+                      time: () => <RelativeTime value={news.updated_at} />,
                     })}
                   </span>
                 )}

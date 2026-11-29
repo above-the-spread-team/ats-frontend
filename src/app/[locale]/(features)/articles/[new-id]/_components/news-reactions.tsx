@@ -18,11 +18,6 @@ interface NewsReactionsProps {
   newsId: number;
   initialLikes: number;
   initialDislikes: number;
-  /**
-   * @deprecated Ignored. The server-rendered article comes from a shared anonymous cache, so
-   * this is always null there; the visitor's own reaction is fetched in the browser instead.
-   */
-  initialUserReaction?: boolean | null;
 }
 
 interface ReactionState {

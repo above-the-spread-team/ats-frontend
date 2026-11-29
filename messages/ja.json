@@ -162,8 +162,8 @@
     "removeDislike": "低評価を取り消す",
     "back": "戻る",
     "backToNews": "ニュース一覧に戻る",
-    "published": "{time}に公開",
-    "updatedTime": "{time}に更新",
+    "published": "<time></time>に公開",
+    "updatedTime": "<time></time>に更新",
     "time": {
       "justNow": "たった今",
       "hoursAgo": "{hours}時間前",
@@ -198,9 +198,7 @@
       "expertPicks": "専門家のピック"
     },
     "kickoff": "キックオフ",
-    "matchCentre": "{home} vs {away}:ライブスコア・スタメン・スタッツ",
-    "publishedRich": "<time></time>に公開",
-    "updatedRich": "<time></time>に更新"
+    "matchCentre": "{home} vs {away}:ライブスコア・スタメン・スタッツ"
   },
   "auth": {
     "login": "ログイン",

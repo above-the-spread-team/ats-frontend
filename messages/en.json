@@ -162,8 +162,8 @@
     "removeDislike": "Remove dislike",
     "back": "Back",
     "backToNews": "Back to News",
-    "published": "Published {time}",
-    "updatedTime": "Updated {time}",
+    "published": "Published <time></time>",
+    "updatedTime": "Updated <time></time>",
     "time": {
       "justNow": "Just now",
       "hoursAgo": "{hours}h ago",
@@ -198,9 +198,7 @@
       "expertPicks": "Expert Picks"
     },
     "kickoff": "Kick-off",
-    "matchCentre": "{home} vs {away}: live score, lineups & stats",
-    "publishedRich": "Published <time></time>",
-    "updatedRich": "Updated <time></time>"
+    "matchCentre": "{home} vs {away}: live score, lineups & stats"
   },
   "auth": {
     "login": "Login",

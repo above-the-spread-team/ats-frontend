@@ -215,6 +215,7 @@ For new API-Football data:
 - `messages/{en,zh-TW,zh-CN,ja}.json` must have identical key sets (all four are hand-maintained). A missing key renders its path (`profile.pageOf`) on the live site — after adding strings, diff the key sets.
 - No user-visible string literals in JSX, `aria-label`s, toasts or thrown-and-displayed errors.
 - Server pages that should be cached must call `setRequestLocale(locale)` before any next-intl API; without it next-intl reads request headers and the route silently becomes dynamic.
+- **Do not make `/articles/[new-id]` statically cached (ISR) without proving it on Vercel first.** `revalidate` + `generateStaticParams() { return [] }` passed every local check (`next start`, minimal mode, production API) and answered 500 for every article on Vercel (Nov 2026). Platform-specific rendering changes go live on an unlinked, noindex shadow route that re-exports the same component, are checked with `curl` on production, and only then replace the real route. After every deploy, check an article URL in each locale — not just the home page (from a JP address add `-L -H "Accept-Language: en" -H "Cookie: NEXT_LOCALE=en"`, otherwise the first-visit locale redirect answers 307).
 
 ## Docs
 
