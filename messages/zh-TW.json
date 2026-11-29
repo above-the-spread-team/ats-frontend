@@ -113,7 +113,12 @@
     "previousPage": "上一頁",
     "nextPage": "下一頁",
     "previousSlide": "上一張",
-    "nextSlide": "下一張"
+    "nextSlide": "下一張",
+    "share": "分享",
+    "report": "檢舉",
+    "moreActions": "更多操作",
+    "linkCopied": "已複製連結",
+    "copyFailed": "無法複製連結"
   },
   "articles": {
     "title": "新聞",
@@ -1074,7 +1079,17 @@
       "moderationApproved": "您的貼文已通過審核並發布！",
       "moderationRejected": "您的貼文未通過審核。",
       "moderationResult": "您的貼文審核結果已出爐。",
-      "generic": "您有一則新通知"
+      "generic": "您有一則新通知",
+      "contentReportPost": "{sender} 檢舉了一則貼文（{reason}）：「{excerpt}」",
+      "contentReportComment": "{sender} 檢舉了一則留言（{reason}）：「{excerpt}」",
+      "contentReportNote": "補充：{details}"
+    },
+    "reportReasons": {
+      "spam": "垃圾訊息或廣告",
+      "harassment": "騷擾或仇恨言論",
+      "misinformation": "不實或誤導資訊",
+      "inappropriate": "色情或暴力內容",
+      "other": "其他"
     }
   },
   "leaderboard": {
@@ -1120,5 +1135,17 @@
     "leagueIntro": "{name} 的每日報導、賽前分析與專家選邊。",
     "teamsIntro": "選擇球隊,查看最新新聞、賽前分析與專家預測。",
     "leaguesIntro": "選擇賽事,查看每日報導、賽前分析與專家預測。"
+  },
+  "report": {
+    "titlePost": "檢舉這則貼文",
+    "titleComment": "檢舉這則留言",
+    "intro": "告訴我們哪裡有問題。作者不會知道是誰檢舉的。",
+    "reasonLabel": "原因",
+    "detailsLabel": "還有什麼想補充的嗎？（選填）",
+    "submit": "送出檢舉",
+    "sending": "送出中…",
+    "thanks": "謝謝你，管理員會盡快查看。",
+    "alreadyReported": "你已經檢舉過了，管理員已經收到。",
+    "failed": "檢舉送出失敗，請再試一次。"
   }
 }

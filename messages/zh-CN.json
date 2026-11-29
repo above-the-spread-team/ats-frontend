@@ -113,7 +113,12 @@
     "previousPage": "上一页",
     "nextPage": "下一页",
     "previousSlide": "上一张",
-    "nextSlide": "下一张"
+    "nextSlide": "下一张",
+    "share": "分享",
+    "report": "举报",
+    "moreActions": "更多操作",
+    "linkCopied": "链接已复制",
+    "copyFailed": "无法复制链接"
   },
   "articles": {
     "title": "新闻",
@@ -1074,7 +1079,17 @@
       "moderationApproved": "你的帖子已通过审核并发布！",
       "moderationRejected": "你的帖子未通过审核。",
       "moderationResult": "你的帖子审核结果已出。",
-      "generic": "你有一条新通知"
+      "generic": "你有一条新通知",
+      "contentReportPost": "{sender} 举报了一条帖子（{reason}）：“{excerpt}”",
+      "contentReportComment": "{sender} 举报了一条评论（{reason}）：“{excerpt}”",
+      "contentReportNote": "补充：{details}"
+    },
+    "reportReasons": {
+      "spam": "垃圾信息或广告",
+      "harassment": "骚扰或仇恨言论",
+      "misinformation": "虚假或误导信息",
+      "inappropriate": "色情或暴力内容",
+      "other": "其他"
     }
   },
   "leaderboard": {
@@ -1120,5 +1135,17 @@
     "leagueIntro": "{name} 的每日报导、赛前分析与专家选边。",
     "teamsIntro": "选择球队,查看最新新闻、赛前分析与专家预测。",
     "leaguesIntro": "选择赛事,查看每日报导、赛前分析与专家预测。"
+  },
+  "report": {
+    "titlePost": "举报这条帖子",
+    "titleComment": "举报这条评论",
+    "intro": "告诉我们哪里有问题。作者不会知道是谁举报的。",
+    "reasonLabel": "原因",
+    "detailsLabel": "还有什么想补充的吗？（选填）",
+    "submit": "提交举报",
+    "sending": "提交中…",
+    "thanks": "谢谢，管理员会尽快查看。",
+    "alreadyReported": "你已经举报过了，管理员已收到。",
+    "failed": "举报提交失败，请重试。"
   }
 }

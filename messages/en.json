@@ -113,7 +113,12 @@
     "previousPage": "Go to previous page",
     "nextPage": "Go to next page",
     "previousSlide": "Previous slide",
-    "nextSlide": "Next slide"
+    "nextSlide": "Next slide",
+    "share": "Share",
+    "report": "Report",
+    "moreActions": "More actions",
+    "linkCopied": "Link copied",
+    "copyFailed": "Couldn't copy the link"
   },
   "articles": {
     "title": "News",
@@ -1074,7 +1079,17 @@
       "moderationApproved": "Your post was approved and is now live!",
       "moderationRejected": "Your post was rejected by moderation.",
       "moderationResult": "Your post moderation result is available.",
-      "generic": "You have a new notification"
+      "generic": "You have a new notification",
+      "contentReportPost": "{sender} reported a post — {reason}: “{excerpt}”",
+      "contentReportComment": "{sender} reported a comment — {reason}: “{excerpt}”",
+      "contentReportNote": "Note: {details}"
+    },
+    "reportReasons": {
+      "spam": "Spam or advertising",
+      "harassment": "Harassment or hate",
+      "misinformation": "False or misleading",
+      "inappropriate": "Sexual or violent content",
+      "other": "Something else"
     }
   },
   "leaderboard": {
@@ -1120,5 +1135,17 @@
     "leagueIntro": "{name}: daily reports, match previews and expert picks.",
     "teamsIntro": "Pick a team to see its latest news, match previews and expert predictions.",
     "leaguesIntro": "Pick a competition to see its daily reports, match previews and expert predictions."
+  },
+  "report": {
+    "titlePost": "Report this post",
+    "titleComment": "Report this comment",
+    "intro": "Tell us what's wrong. The author won't know who reported it.",
+    "reasonLabel": "Reason",
+    "detailsLabel": "Anything else we should know? (optional)",
+    "submit": "Send report",
+    "sending": "Sending…",
+    "thanks": "Thanks — our moderators will take a look.",
+    "alreadyReported": "You've already reported this — it's with our moderators.",
+    "failed": "Couldn't send the report. Please try again."
   }
 }

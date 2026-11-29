@@ -7,6 +7,14 @@ export type NotificationTranslator = (
   values?: Record<string, string | number>,
 ) => string;
 
+const REPORT_REASON_KEYS = new Set([
+  "spam",
+  "harassment",
+  "misinformation",
+  "inappropriate",
+  "other",
+]);
+
 /**
  * Human-readable message for a notification ("Alice liked your post"), in the reader's
  * language. Types mirror `NotificationType` in ats-backend/app/models/notification.py —
@@ -65,6 +73,28 @@ export function formatNotificationMessage(
       if (result === "rejected") return t("messages.moderationRejected");
       return t("messages.moderationResult");
     }
+    case "content_report": {
+      // Sent to moderators only. Reasons mirror `ReportReason` in the backend; an unknown
+      // one (newer backend) reads as "something else" rather than a raw key.
+      const reason =
+        meta && typeof meta.reason === "string" && REPORT_REASON_KEYS.has(meta.reason)
+          ? meta.reason
+          : "other";
+      const values = {
+        sender,
+        reason: t(`reportReasons.${reason}`),
+        excerpt: meta && typeof meta.excerpt === "string" ? meta.excerpt : "",
+      };
+      const message =
+        meta?.target_type === "comment"
+          ? t("messages.contentReportComment", values)
+          : t("messages.contentReportPost", values);
+      const note =
+        meta && typeof meta.details === "string" && meta.details
+          ? ` ${t("messages.contentReportNote", { details: meta.details })}`
+          : "";
+      return message + note;
+    }
     default:
       return t("messages.generic");
   }
@@ -86,6 +116,8 @@ export function getNotificationLink(item: NotificationItem): string | null {
     return null;
   }
   if (typeof meta.post_id === "number") return `/discuss/${meta.post_id}`;
+  // A reported comment under an article (the bare id redirects to the article's slug)
+  if (typeof meta.news_id === "number") return `/articles/${meta.news_id}`;
   if (typeof meta.fixture_id === "number")
     return gamePath({ id: meta.fixture_id });
   if (typeof meta.group_id === "number") {

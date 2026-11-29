@@ -7,17 +7,8 @@ import UserIcon from "@/components/common/user-icon";
 import {
   ChevronDown,
   ChevronUp,
-  EllipsisVertical,
-  Edit,
-  Trash2,
 } from "lucide-react";
 import { BiLike, BiDislike, BiSolidLike, BiSolidDislike } from "react-icons/bi";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   useCommentReplies,
   useLikeComment,
@@ -28,6 +19,7 @@ import { useCurrentUser } from "@/services/fastapi/oauth";
 import CreateComment from "./create-comment";
 import EditComment from "./edit-comment";
 import ConfirmDialog from "@/components/common/popup";
+import ContentActionsMenu from "@/components/common/content-actions-menu";
 import type { CommentResponse } from "@/type/fastapi/comments";
 import type { PostComment } from "@/type/fastapi/posts";
 import { loginHref } from "@/lib/login-redirect";
@@ -375,31 +367,14 @@ export default function CommentItem({
                 {formatTimeAgo(comment.createdAt, t)}
               </span>
             </div>
-            {isAuthor && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="p-1 hover:bg-accent rounded-sm transition-colors">
-                    <EllipsisVertical className="w-4 h-4 text-muted-foreground" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem
-                    onClick={() => setIsEditing(true)}
-                    className="cursor-pointer"
-                  >
-                    <Edit className="w-4 h-4 mr-2" />
-                    {t("edit")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => setIsDeleteDialogOpen(true)}
-                    className="cursor-pointer text-destructive focus:text-destructive"
-                  >
-                    <Trash2 className="w-4 h-4 mr-2" />
-                    {t("delete")}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
+            <ContentActionsMenu
+              targetType="comment"
+              targetId={parseInt(comment.id)}
+              isAuthor={isAuthor}
+              onEdit={() => setIsEditing(true)}
+              onDelete={() => setIsDeleteDialogOpen(true)}
+              size="sm"
+            />
           </div>
           {isEditing ? (
             <div className="mb-2">

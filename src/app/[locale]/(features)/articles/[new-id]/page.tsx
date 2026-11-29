@@ -37,6 +37,7 @@ import { Tag } from "@/components/common/tag";
 import NewsBackButton from "./_components/news-back-button";
 import NewsCommentsLink from "./_components/news-comments-link";
 import NewsReactions from "./_components/news-reactions";
+import ShareButton from "@/components/common/share-button";
 import NewsCommentsSection from "./_components/news-comments-section";
 import {
   LocalDateTime,
@@ -378,6 +379,8 @@ export default async function NewsDetailPage({ params }: PageProps) {
                     initialLikes={news.likes}
                     initialDislikes={news.dislikes}
                   />
+
+                  <ShareButton title={news.title} className="-ml-2" />
 
                   {matchPath && (
                     <Link

@@ -113,7 +113,12 @@
     "previousPage": "前のページへ",
     "nextPage": "次のページへ",
     "previousSlide": "前のスライド",
-    "nextSlide": "次のスライド"
+    "nextSlide": "次のスライド",
+    "share": "共有",
+    "report": "報告",
+    "moreActions": "その他の操作",
+    "linkCopied": "リンクをコピーしました",
+    "copyFailed": "リンクをコピーできませんでした"
   },
   "articles": {
     "title": "ニュース",
@@ -1074,7 +1079,17 @@
       "moderationApproved": "投稿が承認され、公開されました！",
       "moderationRejected": "投稿は審査で承認されませんでした。",
       "moderationResult": "投稿の審査結果が出ました。",
-      "generic": "新しいお知らせがあります"
+      "generic": "新しいお知らせがあります",
+      "contentReportPost": "{sender}さんが投稿を報告しました（{reason}）：「{excerpt}」",
+      "contentReportComment": "{sender}さんがコメントを報告しました（{reason}）：「{excerpt}」",
+      "contentReportNote": "補足：{details}"
+    },
+    "reportReasons": {
+      "spam": "スパム・宣伝",
+      "harassment": "嫌がらせ・ヘイト",
+      "misinformation": "虚偽・誤解を招く内容",
+      "inappropriate": "性的・暴力的な内容",
+      "other": "その他"
     }
   },
   "leaderboard": {
@@ -1120,5 +1135,17 @@
     "leagueIntro": "{name} のデイリーレポート、試合プレビュー、専門家のピック。",
     "teamsIntro": "チームを選んで最新ニュース、試合プレビュー、専門家の予想をチェック。",
     "leaguesIntro": "大会を選んでデイリーレポート、試合プレビュー、専門家の予想をチェック。"
+  },
+  "report": {
+    "titlePost": "この投稿を報告",
+    "titleComment": "このコメントを報告",
+    "intro": "問題の内容を教えてください。誰が報告したかは投稿者に伝わりません。",
+    "reasonLabel": "理由",
+    "detailsLabel": "補足があればご記入ください（任意）",
+    "submit": "報告を送信",
+    "sending": "送信中…",
+    "thanks": "ご報告ありがとうございます。モデレーターが確認します。",
+    "alreadyReported": "すでに報告済みです。モデレーターが確認中です。",
+    "failed": "報告を送信できませんでした。もう一度お試しください。"
   }
 }

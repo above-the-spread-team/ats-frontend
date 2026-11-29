@@ -6,19 +6,9 @@ import { useTranslations } from "next-intl";
 import { FixtureDualTeamIcon } from "@/components/common/fixture-dual-team-icon";
 import UserIcon from "@/components/common/user-icon";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   MessageCircle,
-  MoreVertical,
   User,
-  Edit,
-  Trash2,
   Forward,
   Users,
 } from "lucide-react";
@@ -32,6 +22,7 @@ import {
 import { useComments } from "@/services/fastapi/comments";
 import { useCurrentUser } from "@/services/fastapi/oauth";
 import ConfirmDialog from "@/components/common/popup";
+import ContentActionsMenu from "@/components/common/content-actions-menu";
 import CreateComment from "./create-comment";
 import EditPost from "./edit-post";
 import CommentItem, { mapCommentResponse, formatTimeAgo } from "./comment-item";
@@ -377,33 +368,16 @@ export default function PostCard({
               </>
             )}
           </div>
-          {isAuthor && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="flex-shrink-0 rounded-full"
-                >
-                  <MoreVertical className="w-4 h-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={handleEdit}>
-                  <Edit className="w-4 h-4 mr-2" />
-                  {t("edit")}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={handleDeleteClick}
-                  disabled={deletePostMutation.isPending}
-                  className="text-destructive focus:text-destructive"
-                >
-                  <Trash2 className="w-4 h-4 mr-2" />
-                  {t("delete")}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
+          <ContentActionsMenu
+            targetType="post"
+            targetId={postId}
+            isAuthor={!!isAuthor}
+            onEdit={handleEdit}
+            onDelete={handleDeleteClick}
+            deleteDisabled={deletePostMutation.isPending}
+            sharePath={`/discuss/${post.id}`}
+            shareTitle={post.groupName || undefined}
+          />
         </div>
       </CardHeader>
       <CardContent className="space-y-2 p-0">
