@@ -1,10 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import type {
   FixturesApiResponse,
   FixtureResponseItem,
 } from "@/type/footballapi/fixture";
 import { getFixtureStatus } from "@/data/fixture-status";
+import { fixturePollInterval, type FixtureStatusType } from "./polling";
 
 // Format date in a specific timezone (YYYY-MM-DD)
 function formatDateParam(date: Date, timezone?: string): string {
@@ -57,13 +58,18 @@ async function fetchFixturesLive(): Promise<FixturesApiResponse> {
 }
 
 export function useFixturesByDate(dateStr: string, timezone: string | null) {
+  // Only today's list changes while you watch it (kick-offs, final scores). Other days
+  // were re-requested every 5 minutes for nothing.
+  const isToday =
+    !!timezone && dateStr === formatDateParam(new Date(), timezone);
   return useQuery({
     queryKey: ["fixtures-by-date", dateStr, timezone],
     queryFn: () => fetchFixturesByDate(dateStr, timezone!),
     enabled: !!dateStr && !!timezone,
-    staleTime: 5 * 60 * 1000,
-    refetchInterval: 5 * 60 * 1000,
+    staleTime: isToday ? 5 * 60 * 1000 : 60 * 60 * 1000,
+    refetchInterval: isToday ? 5 * 60 * 1000 : false,
     refetchOnWindowFocus: false,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -71,8 +77,11 @@ export function useFixturesLive(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ["fixtures-live"],
     queryFn: fetchFixturesLive,
-    staleTime: 2 * 60 * 1000,
-    refetchInterval: 2 * 60 * 1000,
+    staleTime: 30 * 1000,
+    // A minute while something is live (the route itself refreshes every 60s); otherwise
+    // just check now and then whether a match has started
+    refetchInterval: (query) =>
+      (query.state.data?.response?.length ?? 0) > 0 ? 60 * 1000 : 5 * 60 * 1000,
     refetchOnWindowFocus: true,
     enabled: options?.enabled ?? true,
   });
@@ -268,37 +277,15 @@ export function useFixture(
     initialDataUpdatedAt: options?.initialData
       ? options.initialDataUpdatedAt
       : undefined,
-    // Stale time: 30 seconds - matches In Play refetch interval
-    // Data is considered fresh for 30 seconds, then refetchInterval handles background updates
-    // For Finished/Scheduled fixtures, refetchInterval is longer but staleTime ensures
-    // data is still considered fresh for quick navigation/refocus
     staleTime: 60 * 1000,
+    // Shared policy (see polling.ts): every minute while live or about to start, slower
+    // before that, and never once the match is over
     refetchInterval: (query) => {
-      // Get the fixture data to determine status
-      const data = query.state.data;
-      if (!data || !data.response || data.response.length === 0) {
-        return 60 * 1000; // Default: refetch every minute if no data
-      }
-
-      const fixture: FixtureResponseItem = data.response[0];
-      const statusShort = fixture.fixture.status.short;
-      const statusInfo = getFixtureStatus(statusShort);
-      const statusType = statusInfo.type;
-
-      // Refetch intervals based on fixture status:
-      // - In Play: every 30 seconds (live matches need frequent updates)
-      // - Finished: every 30 minutes (data rarely changes after match ends)
-      // - Scheduled: every 10 minutes (might get updates before kickoff, but less frequent)
-      // - Other: every 1 minute (default)
-      if (statusType === "In Play") {
-        return 60 * 1000; // 60 seconds for live matches
-      } else if (statusType === "Finished") {
-        return 30 * 60 * 1000; // 30 minutes for finished matches
-      } else if (statusType === "Scheduled") {
-        return 10 * 60 * 1000; // 10 minutes for scheduled matches
-      } else {
-        return 60 * 1000; // 1 minute default
-      }
+      const fixture = query.state.data?.response?.[0];
+      if (!fixture) return 60 * 1000;
+      const statusType = getFixtureStatus(fixture.fixture.status.short)
+        .type as FixtureStatusType;
+      return fixturePollInterval(statusType, fixture.fixture.date);
     },
     // Keep previous data while refetching
     placeholderData: (previousData) => previousData,

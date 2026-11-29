@@ -1,18 +1,20 @@
 "use client";
 
-import { Suspense, useState, useEffect } from "react";
+import { Suspense } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useNews } from "@/services/fastapi/news";
 import { ArticleListView, ArticleGridSkeleton } from "@/app/[locale]/(features)/articles/components/article-list-view";
 import NewsFilter from "@/app/[locale]/(features)/articles/components/news-filter";
 import FullPage from "@/components/common/full-page";
 import { NEWS_LIST_PAGE_SIZE } from "@/lib/news-query";
+import { idListCodec, pageCodec, useUrlState } from "@/hooks/use-url-state";
 
 function OurPicksContent() {
   const locale = useLocale();
   const t = useTranslations("articles");
-  const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
-  const [page, setPage] = useState(1);
+  // In the URL (?page=…&tags=…) so Back from an article returns to the same list
+  const [selectedTagIds, setSelectedTagIds] = useUrlState("tags", idListCodec);
+  const [page, setPage] = useUrlState("page", pageCodec);
   const pageSize = NEWS_LIST_PAGE_SIZE;
 
   const sortedTagIds =
@@ -22,17 +24,13 @@ function OurPicksContent() {
 
   const lang = locale === "en" ? undefined : locale;
 
-  const { data, isLoading, error } = useNews(
+  const { data, isLoading, error, refetch } = useNews(
     page,
     pageSize,
     sortedTagIds,
     "expert_perspective",
     lang,
   );
-
-  useEffect(() => {
-    setPage(1);
-  }, [selectedTagIds]);
 
   const publishedNews = data?.items?.filter((item) => item.is_published) || [];
 
@@ -41,7 +39,11 @@ function OurPicksContent() {
       <div className="container mx-auto max-w-5xl space-y-4 px-4 py-4 mb-8">
         <NewsFilter
           selectedTagIds={selectedTagIds}
-          onTagIdsChange={setSelectedTagIds}
+          onTagIdsChange={(ids) => {
+            setSelectedTagIds(ids);
+            // A new filter starts at its first page
+            setPage(1);
+          }}
         />
         <ArticleListView
           articles={publishedNews}
@@ -53,7 +55,7 @@ function OurPicksContent() {
           emptyMessage={t("empty.filtered")}
           emptyHelpText={t("empty.tryAdjusting")}
           errorLabel={t("loadError")}
-          locale={locale}
+          onRetry={() => refetch()}
         />
       </div>
     </FullPage>

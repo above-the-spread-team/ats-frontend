@@ -12,10 +12,11 @@ import { useCreateNewsComment } from "@/services/fastapi/news";
 import { useCurrentUser } from "@/services/fastapi/oauth";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { Loader2, Smile } from "lucide-react";
+import { Loader2, Smile, User } from "lucide-react";
 import UserIcon from "@/components/common/user-icon";
 import EmojiPicker from "@/components/common/emoji-picker";
 import type { EmojiClickData } from "emoji-picker-react";
+import { loginHref } from "@/lib/login-redirect";
 
 interface CreateNewsCommentProps {
   newsId: number;
@@ -182,7 +183,7 @@ export default function CreateNewsComment({
     e.preventDefault();
 
     if (!currentUser) {
-      router.push("/login");
+      router.push(loginHref());
       return;
     }
 
@@ -217,7 +218,23 @@ export default function CreateNewsComment({
   };
 
   if (!currentUser) {
-    return null;
+    // A reply form is only ever opened by a signed-in user; the top-level box, however,
+    // used to vanish for visitors, so an article gave no hint that it can be discussed.
+    if (parentCommentId) return null;
+    return (
+      <button
+        type="button"
+        onClick={() => router.push(loginHref())}
+        className="flex w-full items-center gap-3 text-left"
+      >
+        <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-mygray">
+          <User className="h-4 w-4 text-background" aria-hidden />
+        </span>
+        <span className="flex h-9 w-full items-center border-b border-primary-font/50 bg-muted/50 pl-2 text-sm text-muted-foreground">
+          {t("comments.signInToComment")}
+        </span>
+      </button>
+    );
   }
 
   return (

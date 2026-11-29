@@ -70,6 +70,11 @@ export interface GroupResponse extends GroupBase {
   pending_count: number | null; // Number of pending followers (owner/admin only, null for regular users)
   tags: TagSummary[]; // Associated tags
   fixture_meta: FixtureMeta | null;
+  /**
+   * The viewer's own membership (group detail endpoints only): null when signed out or not a
+   * member; absent on backends that predate the field — fall back to the group list then.
+   */
+  follower_status?: "active" | "pending" | "banned" | null;
 }
 
 export interface GroupListItem extends GroupBase {

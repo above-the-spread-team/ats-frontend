@@ -426,6 +426,7 @@ function LeaderboardCard() {
   const { data: stats } = useMyStats();
   const { data, isLoading, error } = useLeaderboard();
   const t = useTranslations("profile");
+  const tl = useTranslations("leaderboard");
 
   if (isLoading) {
     return (
@@ -455,7 +456,7 @@ function LeaderboardCard() {
       <CardContent className="p-4">
         <div className="flex items-center justify-between mb-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            {t("leaderboard")}
+            {tl("title")}
           </p>
           <span className="text-xs text-muted-foreground">
             {t("scoreMinGames")}

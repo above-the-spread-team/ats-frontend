@@ -95,7 +95,11 @@
     "accuracy": "精度",
     "player": "プレイヤー",
     "team": "チーム",
-    "breadcrumb": "パンくずリスト"
+    "breadcrumb": "パンくずリスト",
+    "minutesAgo": "{minutes}分前",
+    "errors": {
+      "rateLimited": "操作が多すぎます。少し時間をおいてからもう一度お試しください。"
+    }
   },
   "articles": {
     "title": "ニュース",
@@ -134,7 +138,10 @@
         "monthsAgo": "{count}か月前",
         "yearsAgo": "{count}年前",
         "recently": "最近"
-      }
+      },
+      "signInToComment": "ログインしてコメントする",
+      "loadMore": "コメントをもっと見る",
+      "loadMoreReplies": "返信をもっと見る"
     },
     "sources": "出典",
     "bettingTips": "ベッティングのヒント",
@@ -155,8 +162,8 @@
     "removeDislike": "低評価を取り消す",
     "back": "戻る",
     "backToNews": "ニュース一覧に戻る",
-    "published": "{time}に公開",
-    "updatedTime": "{time}に更新",
+    "published": "<time></time>に公開",
+    "updatedTime": "<time></time>に更新",
     "time": {
       "justNow": "たった今",
       "hoursAgo": "{hours}時間前",
@@ -487,7 +494,8 @@
     "checkBackLater": "新しいグループを後でチェックしてください",
     "noFixtures": "試合はありません",
     "trySwitchingTabs": "タブを切り替えてみてください。",
-    "groupNotFoundDesc": "このグループは存在しないか、表示する権限がありません。"
+    "groupNotFoundDesc": "このグループは存在しないか、表示する権限がありません。",
+    "editPendingModeration": "編集内容を審査しています。承認されると投稿が再び表示されます。"
   },
   "profile": {
     "myProfile": "マイプロフィール",
@@ -970,7 +978,8 @@
     "noFixturesToday": "今日の試合はありません",
     "utcNotice": "🕐 すべての試合時間はUTCで表示されています",
     "tomorrowPreload": "明日の試合は00:20 UTCに事前読込されます",
-    "allFinished": "すべての試合が終了したか予定がありません — 明日またお越しください"
+    "allFinished": "すべての試合が終了したか予定がありません — 明日またお越しください",
+    "matches": "{count}試合"
   },
   "askLogin": {
     "membersOnly": "メンバー限定",
@@ -984,7 +993,26 @@
     "viewAll": "すべて見る",
     "noNotifications": "通知はありません",
     "group": "グループ",
-    "someone": "誰か"
+    "someone": "誰か",
+    "messages": {
+      "like": "{sender}さんがあなたの投稿に「いいね」しました",
+      "likeComment": "{sender}さんがあなたのコメントに「いいね」しました",
+      "comment": "{sender}さんがあなたの投稿にコメントしました",
+      "replyToComment": "{sender}さんがあなたのコメントに返信しました",
+      "newFollower": "{sender}さんがあなたのグループをフォローしました",
+      "followRequest": "{sender}さんがグループのフォローをリクエストしました",
+      "followApproved": "グループへの参加が承認されました",
+      "banned": "グループから追放されました",
+      "unbanned": "グループからの追放が解除されました",
+      "removedFromGroup": "グループから削除されました",
+      "groupDeleted": "参加していたグループが削除されました",
+      "predictionCorrectMatch": "{home} vs {away} の予想が的中しました！",
+      "predictionCorrect": "試合予想が的中しました！",
+      "moderationApproved": "投稿が承認され、公開されました！",
+      "moderationRejected": "投稿は審査で承認されませんでした。",
+      "moderationResult": "投稿の審査結果が出ました。",
+      "generic": "新しいお知らせがあります"
+    }
   },
   "leaderboard": {
     "tabOverall": "総合",

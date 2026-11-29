@@ -27,6 +27,7 @@ import NewsFilter from "../components/news-filter";
 import FullPage from "@/components/common/full-page";
 import { NEWS_LIST_PAGE_SIZE } from "@/lib/news-query";
 import { Tag } from "@/components/common/tag";
+import { RelativeTime } from "@/components/common/relative-time";
 import { articlePath } from "@/lib/article-url";
 
 enum TabKey {
@@ -45,32 +46,14 @@ function ArticleGrid({
   data,
   page,
   onPageChange,
-  locale,
 }: {
   articles: NewsResponse[];
   data: { total_pages: number } | undefined;
   page: number;
   onPageChange: (p: number) => void;
-  locale: string;
 }) {
   const t = useTranslations("articles");
   const c = useTranslations("common");
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffInHours = Math.floor(
-      (now.getTime() - date.getTime()) / (1000 * 60 * 60),
-    );
-
-    if (diffInHours < 1) return t("time.justNow");
-    if (diffInHours < 24) return t("time.hoursAgo", { hours: diffInHours });
-    if (diffInHours < 48) return t("time.yesterday");
-    return date.toLocaleDateString(
-      locale === "ja" ? "ja-JP" : locale === "zh-TW" ? "zh-TW" : locale === "zh-CN" ? "zh-CN" : "en-US",
-      { month: "short", day: "numeric", year: "numeric" },
-    );
-  };
-
   const getFirstTag = (news: NewsResponse) => {
     return news.tags && news.tags.length > 0 ? news.tags[0].name : "News";
   };
@@ -154,7 +137,7 @@ function ArticleGrid({
                     )}
                     {/* Relative to "now" and the viewer's timezone, so server and browser text can differ */}
                     <span className="flex-shrink-0" suppressHydrationWarning>
-                      {formatDate(article.created_at)}
+                      <RelativeTime value={article.created_at} />
                     </span>
                   </div>
 
@@ -454,7 +437,6 @@ function NewsContent() {
                 data={data}
                 page={currentPage}
                 onPageChange={setNewsPage}
-                locale={locale}
               />
             )}
           </TabsContent>
@@ -484,7 +466,6 @@ function NewsContent() {
                 data={data}
                 page={currentPage}
                 onPageChange={setExpertPage}
-                locale={locale}
               />
             )}
           </TabsContent>

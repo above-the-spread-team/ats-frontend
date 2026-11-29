@@ -202,7 +202,7 @@ export default function HeadtoHead({
           <p className="text-xs md:text-sm text-muted-foreground mb-1">
             {homeTeam.name}
           </p>
-          <p className="text-2xl md:text-3xl font-bold text-primary">
+          <p className="text-2xl md:text-3xl font-bold text-primary-font">
             {homeWins}
           </p>
         </div>
@@ -216,7 +216,7 @@ export default function HeadtoHead({
           <p className="text-xs md:text-sm text-muted-foreground mb-1">
             {awayTeam.name}
           </p>
-          <p className="text-2xl md:text-3xl font-bold text-primary">
+          <p className="text-2xl md:text-3xl font-bold text-primary-font">
             {awayWins}
           </p>
         </div>

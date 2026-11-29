@@ -11,7 +11,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { MyQueryClientProvider } from "@/providers/query-client";
-import { ToastContainer } from "react-toastify";
+import AppToasts from "@/components/common/app-toasts";
 import PlausibleProvider from "next-plausible";
 import type { Metadata } from "next";
 import {
@@ -164,16 +164,7 @@ export default async function LocaleLayout({
             >
               <MyQueryClientProvider>
                 {children}
-                <ToastContainer
-                  position="bottom-right"
-                  autoClose={5000}
-                  hideProgressBar={false}
-                  newestOnTop
-                  closeOnClick
-                  rtl={false}
-                  theme="light"
-                  toastClassName="rounded-lg border border-border shadow-lg"
-                />
+                <AppToasts />
               </MyQueryClientProvider>
             </ThemeProvider>
           </PlausibleProvider>

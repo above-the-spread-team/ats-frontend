@@ -36,6 +36,50 @@ import CreateComment from "./create-comment";
 import EditPost from "./edit-post";
 import CommentItem, { mapCommentResponse, formatTimeAgo } from "./comment-item";
 import type { Post, PostResponse } from "@/type/fastapi/posts";
+import { loginHref } from "@/lib/login-redirect";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  CommentListSkeleton,
+  MorePages,
+} from "@/components/common/more-pages";
+
+const COMMENTS_PAGE_SIZE = 20;
+// Long posts are cut after this many lines. Tailwind needs the literal class name.
+const POST_CLAMP_LINES = 14;
+const POST_CLAMP_CLASS = "line-clamp-[14]";
+
+/** Comments 21+ of a post: one further page, loaded on demand (see MorePages). */
+function PostCommentsPage({
+  postId,
+  page,
+  onChanged,
+}: {
+  postId: number;
+  page: number;
+  onChanged: () => void;
+}) {
+  const { data, isLoading } = useComments(
+    postId,
+    page,
+    COMMENTS_PAGE_SIZE,
+    false,
+  );
+
+  if (isLoading) return <CommentListSkeleton />;
+
+  return (
+    <>
+      {data?.items.map((comment) => (
+        <CommentItem
+          key={comment.id}
+          comment={mapCommentResponse(comment)}
+          postId={postId}
+          onReply={onChanged}
+        />
+      ))}
+    </>
+  );
+}
 
 interface PostCardProps {
   post: Post;
@@ -51,6 +95,9 @@ export default function PostCard({
   hideGroupInfo = false,
 }: PostCardProps) {
   const t = useTranslations("discuss");
+  // Comment-thread copy is shared with article comments (one wording for one UI)
+  const ta = useTranslations("articles");
+  const queryClient = useQueryClient();
   const router = useRouter();
   const { data: currentUser } = useCurrentUser();
   const [isExpanded, setIsExpanded] = useState(initialExpanded);
@@ -75,16 +122,16 @@ export default function PostCard({
   const postId = parseInt(post.id);
 
   // Fetch comments when expanded
-  const {
-    data: commentsData,
-    isLoading: commentsLoading,
-    refetch: refetchComments,
-  } = useComments(
+  const { data: commentsData, isLoading: commentsLoading } = useComments(
     isExpanded ? postId : null,
     1,
-    20,
+    COMMENTS_PAGE_SIZE,
     false, // Only fetch top-level comments, replies loaded separately
   );
+
+  // Every loaded page, not just the first: a new or deleted comment shifts all of them
+  const refreshComments = () =>
+    queryClient.invalidateQueries({ queryKey: ["comments", postId] });
 
   const [optimistic, setOptimistic] = useState<{
     liked: boolean;
@@ -102,29 +149,32 @@ export default function PostCard({
   const likeCount = optimistic?.likeCount ?? post.likeCount ?? 0;
   const dislikeCount = optimistic?.dislikeCount ?? post.dislikeCount ?? 0;
 
-  // Check if content exceeds 10 lines
+  // "View more" only when the text is actually cut. The threshold must be the clamp that is
+  // applied below (POST_CLAMP_CLASS): it used to measure 10 lines while clamping at 14, so
+  // posts of 11–14 lines got a "View more" button that changed nothing.
   useEffect(() => {
     if (contentRef.current && !isContentExpanded) {
-      // Temporarily remove line-clamp to measure actual height
+      // Temporarily remove the clamp to measure the full height
       const element = contentRef.current;
-      const hadLineClamp = element.classList.contains("line-clamp-10");
+      const hadLineClamp = element.classList.contains(POST_CLAMP_CLASS);
       if (hadLineClamp) {
-        element.classList.remove("line-clamp-10");
+        element.classList.remove(POST_CLAMP_CLASS);
       }
 
       const lineHeight = parseFloat(
         window.getComputedStyle(element).lineHeight,
       );
-      const maxHeight = lineHeight * 10; // 10 lines
+      const maxHeight = lineHeight * POST_CLAMP_LINES;
       const actualHeight = element.scrollHeight;
 
       if (hadLineClamp) {
-        element.classList.add("line-clamp-10");
+        element.classList.add(POST_CLAMP_CLASS);
       }
 
-      setShowViewMore(actualHeight > maxHeight);
+      // +1: sub-pixel rounding must not turn "exactly fits" into "cut"
+      setShowViewMore(actualHeight > maxHeight + 1);
     } else if (isContentExpanded) {
-      // If expanded, we know it exceeded 10 lines
+      // If expanded, we know it exceeded the clamp
       setShowViewMore(true);
     }
   }, [post.content, isContentExpanded]);
@@ -138,7 +188,7 @@ export default function PostCard({
 
   const handleLike = async () => {
     if (!currentUser) {
-      router.push("/login");
+      router.push(loginHref());
       return;
     }
 
@@ -174,14 +224,14 @@ export default function PostCard({
       setOptimistic(null);
       console.error("Error liking post:", error);
       if (error instanceof Error && error.message.includes("401")) {
-        router.push("/login");
+        router.push(loginHref());
       }
     }
   };
 
   const handleDislike = async () => {
     if (!currentUser) {
-      router.push("/login");
+      router.push(loginHref());
       return;
     }
 
@@ -217,7 +267,7 @@ export default function PostCard({
       setOptimistic(null);
       console.error("Error disliking post:", error);
       if (error instanceof Error && error.message.includes("401")) {
-        router.push("/login");
+        router.push(loginHref());
       }
     }
   };
@@ -292,7 +342,7 @@ export default function PostCard({
                     </div>
                   ) : (
                     <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/15 to-primary/5 flex items-center justify-center ring-2 ring-border/50 ring-offset-2 ring-offset-background">
-                      <Users className="w-5 h-5 text-primary" />
+                      <Users className="w-5 h-5 text-primary-font" />
                     </div>
                   )}
                   {/* User icon at bottom-right corner */}
@@ -366,7 +416,7 @@ export default function PostCard({
           <p
             ref={contentRef}
             className={`text-sm md:text-base text-foreground whitespace-pre-wrap break-words ${
-              !isContentExpanded && showViewMore ? "line-clamp-[14]" : ""
+              !isContentExpanded && showViewMore ? POST_CLAMP_CLASS : ""
             }`}
           >
             {post.content}
@@ -458,7 +508,7 @@ export default function PostCard({
                     if (currentUser) {
                       setShowCommentForm(true);
                     } else {
-                      router.push("/login");
+                      router.push(loginHref());
                     }
                   }}
                   className="flex items-center gap-3 cursor-pointer"
@@ -487,7 +537,7 @@ export default function PostCard({
                   postId={postId}
                   onSuccess={() => {
                     setShowCommentForm(false);
-                    refetchComments();
+                    refreshComments();
                   }}
                   onCancel={() => setShowCommentForm(false)}
                   autoFocus={true}
@@ -504,17 +554,7 @@ export default function PostCard({
               }`}
             >
               {commentsLoading ? (
-                <div className="space-y-4">
-                  {[...Array(2)].map((_, i) => (
-                    <div key={i} className="flex gap-3">
-                      <div className="w-8 h-8 rounded-full bg-muted animate-pulse" />
-                      <div className="flex-1 space-y-2">
-                        <div className="h-4 w-24 bg-muted animate-pulse rounded" />
-                        <div className="h-4 w-full bg-muted animate-pulse rounded" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <CommentListSkeleton />
               ) : commentsData && commentsData.items.length > 0 ? (
                 <div className="space-y-5 md:space-y-5 pt-3 md:pt-4">
                   {commentsData.items.map((comment) => (
@@ -522,9 +562,20 @@ export default function PostCard({
                       key={comment.id}
                       comment={mapCommentResponse(comment)}
                       postId={postId}
-                      onReply={() => refetchComments()}
+                      onReply={refreshComments}
                     />
                   ))}
+                  <MorePages
+                    totalPages={commentsData.total_pages}
+                    label={ta("comments.loadMore")}
+                    renderPage={(page) => (
+                      <PostCommentsPage
+                        postId={postId}
+                        page={page}
+                        onChanged={refreshComments}
+                      />
+                    )}
+                  />
                 </div>
               ) : (
                 <p className="text-sm text-muted-foreground text-center py-4">

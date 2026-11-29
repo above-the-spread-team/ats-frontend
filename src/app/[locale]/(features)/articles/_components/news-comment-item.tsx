@@ -29,6 +29,12 @@ import CreateNewsComment from "./create-news-comment";
 import EditNewsComment from "./edit-news-comment";
 import ConfirmDialog from "@/components/common/popup";
 import type { CommentResponse } from "@/type/fastapi/comments";
+import { loginHref } from "@/lib/login-redirect";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  CommentListSkeleton,
+  MorePages,
+} from "@/components/common/more-pages";
 
 // Comment interface (shared with page.tsx)
 export interface NewsComment {
@@ -147,6 +153,7 @@ export default function NewsCommentItem({
   onReply,
 }: NewsCommentItemProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const t = useTranslations("articles");
   const c = useTranslations("common");
   const { data: currentUser } = useCurrentUser();
@@ -183,11 +190,19 @@ export default function NewsCommentItem({
 
   // Only fetch replies for top-level comments (level === 0) when expanded
   const commentId = level === 0 ? parseInt(comment.id) : null;
-  const {
-    data: repliesData,
-    isLoading: repliesLoading,
-    refetch: refetchReplies,
-  } = useNewsCommentReplies(isExpanded && commentId ? commentId : null, 1, 20);
+  const { data: repliesData, isLoading: repliesLoading } =
+    useNewsCommentReplies(isExpanded && commentId ? commentId : null, 1, 20);
+  const [revealAllReplies, setRevealAllReplies] = useState(false);
+
+  // Every loaded page of this thread's replies, then whatever the parent refreshes
+  const refreshThread = () => {
+    if (commentId) {
+      queryClient.invalidateQueries({
+        queryKey: ["newsCommentReplies", commentId],
+      });
+    }
+    onReply?.();
+  };
 
 
   // Check if content exceeds 4 lines
@@ -219,7 +234,7 @@ export default function NewsCommentItem({
 
   const handleLike = async () => {
     if (!currentUser) {
-      router.push("/login");
+      router.push(loginHref());
       return;
     }
 
@@ -240,14 +255,14 @@ export default function NewsCommentItem({
       setOptimistic(null);
       console.error("Error liking comment:", error);
       if (error instanceof Error && error.message.includes("401")) {
-        router.push("/login");
+        router.push(loginHref());
       }
     }
   };
 
   const handleDislike = async () => {
     if (!currentUser) {
-      router.push("/login");
+      router.push(loginHref());
       return;
     }
 
@@ -268,14 +283,14 @@ export default function NewsCommentItem({
       setOptimistic(null);
       console.error("Error disliking comment:", error);
       if (error instanceof Error && error.message.includes("401")) {
-        router.push("/login");
+        router.push(loginHref());
       }
     }
   };
 
   const handleReplyClick = () => {
     if (!currentUser) {
-      router.push("/login");
+      router.push(loginHref());
       return;
     }
     // Expand replies section when replying (only for top-level comments)
@@ -458,10 +473,10 @@ export default function NewsCommentItem({
                 autoFocus={true}
                 onSuccess={() => {
                   handleReplySuccess();
-                  // Refetch replies if expanded
-                  if (isExpanded && level === 0) {
-                    refetchReplies();
-                  }
+                  // Replies are oldest-first, so a new one lands on the last page: load
+                  // them all, otherwise the author would not see what they just posted
+                  if (level === 0) setRevealAllReplies(true);
+                  refreshThread();
                 }}
                 onCancel={() => setShowReplyForm(false)}
               />
@@ -471,30 +486,34 @@ export default function NewsCommentItem({
           {level === 0 && isExpanded && (
             <div className="mt-1 space-y-2">
               {repliesLoading ? (
-                <div className="space-y-2 pl-3">
-                  {[...Array(2)].map((_, i) => (
-                    <div key={i} className="flex gap-3">
-                      <div className="w-6 h-6 rounded-full bg-muted animate-pulse" />
-                      <div className="flex-1 space-y-2">
-                        <div className="h-3 w-24 bg-muted animate-pulse rounded" />
-                        <div className="h-4 w-full bg-muted animate-pulse rounded" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <CommentListSkeleton compact />
               ) : repliesData && repliesData.items.length > 0 ? (
-                repliesData.items.map((reply) => (
-                  <NewsCommentItem
-                    key={reply.id}
-                    comment={mapNewsCommentResponse(reply)}
-                    newsId={newsId}
-                    level={level + 1}
-                    onReply={() => {
-                      refetchReplies();
-                      onReply?.();
-                    }}
+                <>
+                  {repliesData.items.map((reply) => (
+                    <NewsCommentItem
+                      key={reply.id}
+                      comment={mapNewsCommentResponse(reply)}
+                      newsId={newsId}
+                      level={level + 1}
+                      onReply={refreshThread}
+                    />
+                  ))}
+                  <MorePages
+                    totalPages={repliesData.total_pages}
+                    minPages={revealAllReplies ? Number.MAX_SAFE_INTEGER : 1}
+                    label={t("comments.loadMoreReplies")}
+                    className="pl-3"
+                    renderPage={(page) => (
+                      <NewsRepliesPage
+                        commentId={parseInt(comment.id)}
+                        newsId={newsId}
+                        page={page}
+                        level={level + 1}
+                        onReply={refreshThread}
+                      />
+                    )}
                   />
-                ))
+                </>
               ) : comment.replyCount > 0 ? (
                 <p className="text-xs text-muted-foreground pl-4">
                   {t("comments.noRepliesYet")}
@@ -517,5 +536,38 @@ export default function NewsCommentItem({
         variant="destructive"
       />
     </div>
+  );
+}
+
+/** Replies 21+ of a thread: one further page, loaded on demand (see MorePages). */
+function NewsRepliesPage({
+  commentId,
+  newsId,
+  page,
+  level,
+  onReply,
+}: {
+  commentId: number;
+  newsId: number;
+  page: number;
+  level: number;
+  onReply: () => void;
+}) {
+  const { data, isLoading } = useNewsCommentReplies(commentId, page, 20);
+
+  if (isLoading) return <CommentListSkeleton compact />;
+
+  return (
+    <>
+      {data?.items.map((reply) => (
+        <NewsCommentItem
+          key={reply.id}
+          comment={mapNewsCommentResponse(reply)}
+          newsId={newsId}
+          level={level}
+          onReply={onReply}
+        />
+      ))}
+    </>
   );
 }

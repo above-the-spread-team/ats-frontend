@@ -7,6 +7,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useCurrentUser } from "@/services/fastapi/oauth";
 import { exchangeOAuthCode } from "@/services/fastapi/oauth";
+import { resetSessionQueries } from "@/lib/session-queries";
+import { consumeRememberedNextPath } from "@/lib/login-redirect";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle2, XCircle } from "lucide-react";
 import Loading from "@/components/common/loading";
@@ -51,12 +53,10 @@ function AuthCallbackContent() {
       .then((data) => {
         // Seed the React Query cache so useCurrentUser returns immediately
         queryClient.setQueryData(["currentUser"], data.user);
-        // Remove all user-specific caches so the new account's data is fetched
-        // fresh with no stale anonymous data shown in between.
-        queryClient.removeQueries({ queryKey: ["votes"] });
-        queryClient.removeQueries({ queryKey: ["popup", "vote-today"] });
+        // New identity: forget everything fetched while signed out or as another account
+        resetSessionQueries(queryClient, { keepCurrentUser: true });
         setStatus("success");
-        setTimeout(() => router.push("/"), 1500);
+        setTimeout(() => router.push(consumeRememberedNextPath()), 1500);
       })
       .catch((err) => {
         setStatus("error");
@@ -90,10 +90,9 @@ function AuthCallbackContent() {
     }
 
     if (user) {
-      queryClient.removeQueries({ queryKey: ["votes"] });
-      queryClient.removeQueries({ queryKey: ["popup", "vote-today"] });
+      resetSessionQueries(queryClient, { keepCurrentUser: true });
       setStatus("success");
-      setTimeout(() => router.push("/"), 1500);
+      setTimeout(() => router.push(consumeRememberedNextPath()), 1500);
     }
   }, [user, isLoading, error, status, router, queryClient]);
 
@@ -135,7 +134,7 @@ function AuthCallbackContent() {
                 </p>
                 <button
                   onClick={() => router.push("/login")}
-                  className="text-primary hover:underline"
+                  className="text-primary-font hover:underline"
                 >
                   {t("returnToLogin")}
                 </button>

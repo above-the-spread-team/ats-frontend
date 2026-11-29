@@ -95,7 +95,11 @@
     "accuracy": "Accuracy",
     "player": "Player",
     "team": "Team",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "minutesAgo": "{minutes}m ago",
+    "errors": {
+      "rateLimited": "You're doing that too fast. Please wait a moment and try again."
+    }
   },
   "articles": {
     "title": "News",
@@ -127,14 +131,17 @@
       "deleteDescription": "Are you sure you want to delete this comment? This action cannot be undone.",
       "timeAgo": {
         "justNow": "just now",
-        "minutesAgo": "{count, plural, one {# minute ago} other {# minutes ago}}",
+        "minutesAgo": "{count, plural, one {# min ago} other {# mins ago}}",
         "hoursAgo": "{count, plural, one {# hour ago} other {# hours ago}}",
         "daysAgo": "{count, plural, one {# day ago} other {# days ago}}",
         "weeksAgo": "{count, plural, one {# week ago} other {# weeks ago}}",
         "monthsAgo": "{count, plural, one {# month ago} other {# months ago}}",
         "yearsAgo": "{count, plural, one {# year ago} other {# years ago}}",
         "recently": "recently"
-      }
+      },
+      "signInToComment": "Sign in to join the discussion",
+      "loadMore": "Load more comments",
+      "loadMoreReplies": "Load more replies"
     },
     "sources": "Sources",
     "bettingTips": "Betting Tips",
@@ -155,8 +162,8 @@
     "removeDislike": "Remove dislike",
     "back": "Back",
     "backToNews": "Back to News",
-    "published": "Published {time}",
-    "updatedTime": "Updated {time}",
+    "published": "Published <time></time>",
+    "updatedTime": "Updated <time></time>",
     "time": {
       "justNow": "Just now",
       "hoursAgo": "{hours}h ago",
@@ -487,7 +494,8 @@
     "checkBackLater": "Check back later for new groups",
     "noFixtures": "No fixtures",
     "trySwitchingTabs": "Try switching tabs.",
-    "groupNotFoundDesc": "The group doesn't exist or you don't have permission to view it."
+    "groupNotFoundDesc": "The group doesn't exist or you don't have permission to view it.",
+    "editPendingModeration": "Your edit is being reviewed. The post will be visible again once it is approved."
   },
   "profile": {
     "myProfile": "My Profile",
@@ -970,7 +978,8 @@
     "noFixturesToday": "No fixtures available today",
     "utcNotice": "🕐 All fixture times are displayed in UTC",
     "tomorrowPreload": "Tomorrow's fixtures are pre-loaded at 00:20 UTC",
-    "allFinished": "All matches have finished or none were scheduled — check back tomorrow"
+    "allFinished": "All matches have finished or none were scheduled — check back tomorrow",
+    "matches": "{count, plural, one {# match} other {# matches}}"
   },
   "askLogin": {
     "membersOnly": "Members Only",
@@ -984,7 +993,26 @@
     "viewAll": "View all",
     "noNotifications": "No notifications",
     "group": "Group",
-    "someone": "Someone"
+    "someone": "Someone",
+    "messages": {
+      "like": "{sender} liked your post",
+      "likeComment": "{sender} liked your comment",
+      "comment": "{sender} commented on your post",
+      "replyToComment": "{sender} replied to your comment",
+      "newFollower": "{sender} followed your group",
+      "followRequest": "{sender} requested to follow a group",
+      "followApproved": "You were approved to join a group",
+      "banned": "You were banned from a group",
+      "unbanned": "Your ban from a group was lifted",
+      "removedFromGroup": "You were removed from a group",
+      "groupDeleted": "A group you were in was deleted",
+      "predictionCorrectMatch": "Your prediction for {home} vs {away} was correct!",
+      "predictionCorrect": "Your fixture prediction was correct!",
+      "moderationApproved": "Your post was approved and is now live!",
+      "moderationRejected": "Your post was rejected by moderation.",
+      "moderationResult": "Your post moderation result is available.",
+      "generic": "You have a new notification"
+    }
   },
   "leaderboard": {
     "tabOverall": "Overall",

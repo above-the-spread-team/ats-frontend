@@ -774,7 +774,9 @@ export function useAddTagsToPost() {
       queryClient.invalidateQueries({
         queryKey: ["tags", "posts", variables.postId],
       });
-      queryClient.invalidateQueries({ queryKey: ["posts", variables.postId] });
+      queryClient.invalidateQueries({ queryKey: ["post", variables.postId] });
+      queryClient.invalidateQueries({ queryKey: ["groupPosts"] });
+      queryClient.invalidateQueries({ queryKey: ["userPosts"] });
       queryClient.invalidateQueries({ queryKey: ["posts"] });
     },
   });
@@ -795,7 +797,9 @@ export function useUpdatePostTags() {
       queryClient.invalidateQueries({
         queryKey: ["tags", "posts", variables.postId],
       });
-      queryClient.invalidateQueries({ queryKey: ["posts", variables.postId] });
+      queryClient.invalidateQueries({ queryKey: ["post", variables.postId] });
+      queryClient.invalidateQueries({ queryKey: ["groupPosts"] });
+      queryClient.invalidateQueries({ queryKey: ["userPosts"] });
       queryClient.invalidateQueries({ queryKey: ["posts"] });
     },
   });
@@ -812,7 +816,9 @@ export function useRemoveTagsFromPost() {
       queryClient.invalidateQueries({
         queryKey: ["tags", "posts", variables.postId],
       });
-      queryClient.invalidateQueries({ queryKey: ["posts", variables.postId] });
+      queryClient.invalidateQueries({ queryKey: ["post", variables.postId] });
+      queryClient.invalidateQueries({ queryKey: ["groupPosts"] });
+      queryClient.invalidateQueries({ queryKey: ["userPosts"] });
       queryClient.invalidateQueries({ queryKey: ["posts"] });
     },
   });

@@ -48,6 +48,8 @@ function NotificationRow({
   isDeletePending?: boolean;
 }) {
   const t = useTranslations("profile");
+  const tn = useTranslations("notification");
+  const td = useTranslations("discuss");
   const link = getNotificationLink(item);
   const isPrediction = item.notification_type === "prediction_result";
   const isModeration = item.notification_type === "moderation_report";
@@ -117,10 +119,10 @@ function NotificationRow({
 
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-foreground">
-          {formatNotificationMessage(item)}
+          {formatNotificationMessage(item, tn)}
         </p>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          {formatTimeAgo(item.created_at)}
+          {formatTimeAgo(item.created_at, td)}
         </p>
       </div>
     </>
@@ -132,7 +134,7 @@ function NotificationRow({
         <Link
           href={link}
           className="flex min-w-0 flex-1 items-center gap-3 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
-          aria-label={formatNotificationMessage(item)}
+          aria-label={formatNotificationMessage(item, tn)}
         >
           {leftContent}
         </Link>

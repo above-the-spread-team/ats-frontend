@@ -2,11 +2,11 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useRouter } from "@/i18n/navigation";
+import { getPathname, useRouter } from "@/i18n/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
 import { CheckCircle2, XCircle, Mail, Loader2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ZodError } from "zod";
 import Loading from "@/components/common/loading";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ import { resendVerificationSchema } from "@/lib/validations/auth";
 function EmailVerifyForm() {
   const t = useTranslations("auth");
   const tc = useTranslations("common");
+  const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
@@ -105,8 +106,9 @@ function EmailVerifyForm() {
               setIsRedirecting(true);
               // Invalidate query to refetch user data with the new cookie
               queryClient.invalidateQueries({ queryKey: ["currentUser"] });
-              // Redirect to home page after showing success UI
-              window.location.href = "/";
+              // Redirect to home page after showing success UI. A full load (fresh state),
+              // but to the home page of the language the visitor is reading in.
+              window.location.href = getPathname({ href: "/", locale });
             }, 2000);
             return;
           }
@@ -146,6 +148,7 @@ function EmailVerifyForm() {
     }
   }, [
     searchParams,
+    locale,
     router,
     queryClient,
     verifyMutation,

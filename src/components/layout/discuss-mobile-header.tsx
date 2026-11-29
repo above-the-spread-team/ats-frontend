@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { NotificationBell } from "@/components/common/notification";
@@ -24,15 +23,12 @@ import { useSidebar } from "@/app/[locale]/(features)/discuss/_contexts/sidebar-
 
 export default function Header() {
   const router = useRouter();
-  const queryClient = useQueryClient();
   const t = useTranslations("header");
 
   // Use React Query to check authentication status
   // If user data exists, user is authenticated (HttpOnly cookie is present)
-  const { data: user, error } = useCurrentUser();
-  // User is authenticated if we have user data and no 401 error
-  const authenticated =
-    !!user && !(error instanceof Error && error.message.includes("401"));
+  const { data: user } = useCurrentUser();
+  const authenticated = !!user;
 
   // Use logout mutation hook from service
   const logoutMutation = useLogout();
@@ -55,40 +51,6 @@ export default function Header() {
   const handleLogoutClick = () => {
     setShowLogoutDialog(true);
   };
-
-  // Listen for logout event to clear user data immediately
-  useEffect(() => {
-    const handleLogout = () => {
-      // Cancel any ongoing queries first
-      queryClient.cancelQueries({ queryKey: ["currentUser"] });
-
-      // Reset query state completely - this clears data and resets status
-      // This ensures components see the change immediately
-      queryClient.resetQueries({
-        queryKey: ["currentUser"],
-        exact: true,
-      });
-
-      // Set data to undefined to ensure UI updates
-      queryClient.setQueryData(["currentUser"], undefined);
-
-      // Invalidate to mark as stale and trigger refetch
-      // The refetch will get 401 and properly update the error state
-      queryClient.invalidateQueries({
-        queryKey: ["currentUser"],
-        refetchType: "active",
-      });
-
-      // Clear all user-specific cached data on logout / account switch
-      queryClient.removeQueries({ queryKey: ["userGroups"] });
-      queryClient.removeQueries({ queryKey: ["notifications"] });
-    };
-
-    window.addEventListener("logout", handleLogout);
-    return () => {
-      window.removeEventListener("logout", handleLogout);
-    };
-  }, [queryClient]);
 
   return (
     <div className="flex justify-between  items-center px-4 md:px-6 h-12 md:h-14  bg-primary">
