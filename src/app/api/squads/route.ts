@@ -1,87 +1,119 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import type { SquadsApiResponse } from "@/type/footballapi/squads";
-import {
-  apiFootball,
-  cachedJson,
-  errorMessage,
-  hasApiFootballKey,
-  intParam,
-  MISSING_API_KEY_MESSAGE,
-  uncachedJson,
-} from "@/lib/api-football";
 
-// Squads change with transfers; upstream refreshes them several times a week.
-const REVALIDATE_SECONDS = 86400;
-const CDN_SECONDS = 86400;
+const DEFAULT_API_URL = "https://v3.football.api-sports.io";
 
-/** GET /api/squads?team=…|player=… (at least one) */
+const API_URL =
+  (process.env.FOOTBALL_API_URL ||
+    process.env.NEXT_PUBLIC_FOOTBALL_API_URL ||
+    DEFAULT_API_URL) + "/players/squads";
+
+const API_KEY =
+  process.env.API_SPORTS_KEY ||
+  process.env.FOOTBALL_API_KEY ||
+  process.env.NEXT_PUBLIC_FOOTBALL_API_KEY ||
+  "";
+
 export async function GET(req: NextRequest) {
-  if (!hasApiFootballKey()) {
-    return uncachedJson({ error: MISSING_API_KEY_MESSAGE }, 500);
+  if (!API_KEY) {
+    return NextResponse.json(
+      {
+        error:
+          "Missing API key. Please set API_SPORTS_KEY or FOOTBALL_API_KEY.",
+      },
+      { status: 500 }
+    );
   }
 
-  const search = req.nextUrl.searchParams;
-  const teamParam = search.get("team");
-  const playerParam = search.get("player");
+  // Get team or player parameter (at least one is required)
+  const teamParam = req.nextUrl.searchParams.get("team");
+  const playerParam = req.nextUrl.searchParams.get("player");
 
   if (!teamParam && !playerParam) {
-    return uncachedJson(
-      { error: "Missing required parameter: team or player" },
-      400
+    return NextResponse.json(
+      {
+        error: "Missing required parameter: team or player",
+      },
+      { status: 400 }
     );
   }
 
-  const teamId = teamParam ? intParam(teamParam) : null;
-  if (teamParam && teamId === null) {
-    return uncachedJson(
-      { error: "Invalid team parameter. Must be a number." },
-      400
-    );
+  const params = new URLSearchParams();
+
+  if (teamParam) {
+    const teamId = parseInt(teamParam, 10);
+    if (Number.isNaN(teamId)) {
+      return NextResponse.json(
+        {
+          error: "Invalid team parameter. Must be a number.",
+        },
+        { status: 400 }
+      );
+    }
+    params.append("team", teamId.toString());
   }
 
-  const playerId = playerParam ? intParam(playerParam) : null;
-  if (playerParam && playerId === null) {
-    return uncachedJson(
-      { error: "Invalid player parameter. Must be a number." },
-      400
-    );
+  if (playerParam) {
+    const playerId = parseInt(playerParam, 10);
+    if (Number.isNaN(playerId)) {
+      return NextResponse.json(
+        {
+          error: "Invalid player parameter. Must be a number.",
+        },
+        { status: 400 }
+      );
+    }
+    params.append("player", playerId.toString());
   }
-
-  const parameters = {
-    team: teamId ?? undefined,
-    player: playerId ?? undefined,
-  };
 
   try {
-    const data = await apiFootball<SquadsApiResponse["response"]>(
-      "/players/squads",
-      { team: teamId, player: playerId },
-      { revalidate: REVALIDATE_SECONDS }
-    );
-
-    return cachedJson(
-      {
-        get: "players/squads",
-        parameters,
-        results: data.results,
-        errors: [],
-        paging: data.paging,
-        response: data.response,
+    const response = await fetch(`${API_URL}?${params.toString()}`, {
+      headers: {
+        "x-apisports-key": API_KEY,
       },
-      CDN_SECONDS,
-      CDN_SECONDS
-    );
+      next: { revalidate: 604800 }, // 7 days revalidation (1 week as recommended)
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        `Fetch failed with status ${response.status} ${response.statusText}`
+      );
+    }
+
+    const data = (await response.json()) as SquadsApiResponse;
+
+    if (!data || !data.response) {
+      throw new Error("Unexpected payload structure");
+    }
+
+    return NextResponse.json({
+      get: "players/squads",
+      parameters: {
+        team: teamParam ? parseInt(teamParam, 10) : undefined,
+        player: playerParam ? parseInt(playerParam, 10) : undefined,
+      },
+      results: data.results,
+      errors: data.errors || [],
+      paging: data.paging,
+      response: data.response,
+    });
   } catch (error) {
-    return uncachedJson(
+    return NextResponse.json(
       {
         get: "players/squads",
-        parameters,
+        parameters: {
+          team: teamParam ? parseInt(teamParam, 10) : undefined,
+          player: playerParam ? parseInt(playerParam, 10) : undefined,
+        },
         results: 0,
-        errors: [errorMessage(error)],
-        paging: { current: 1, total: 1 },
+        errors: [error instanceof Error ? error.message : "Unknown error"],
+        paging: {
+          current: 1,
+          total: 1,
+        },
         response: [],
       },
-      500
+      { status: 500 }
     );
   }
 }

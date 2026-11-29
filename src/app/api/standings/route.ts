@@ -1,78 +1,121 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import type { StandingsApiResponse } from "@/type/footballapi/standing";
 import { calculateSeason } from "@/lib/utils";
-import {
-  apiFootball,
-  cachedJson,
-  errorMessage,
-  hasApiFootballKey,
-  intParam,
-  MISSING_API_KEY_MESSAGE,
-  uncachedJson,
-} from "@/lib/api-football";
 
-// Standings move only when matches finish; upstream refreshes them hourly.
-const REVALIDATE_SECONDS = 1800;
+const DEFAULT_API_URL = "https://v3.football.api-sports.io";
 
-/** GET /api/standings?league=39[&season=2026][&team=33] */
+const API_URL =
+  (process.env.FOOTBALL_API_URL ||
+    process.env.NEXT_PUBLIC_FOOTBALL_API_URL ||
+    DEFAULT_API_URL) + "/standings";
+
+const API_KEY =
+  process.env.API_SPORTS_KEY ||
+  process.env.FOOTBALL_API_KEY ||
+  process.env.NEXT_PUBLIC_FOOTBALL_API_KEY ||
+  "";
+
 export async function GET(req: NextRequest) {
-  if (!hasApiFootballKey()) {
-    return uncachedJson({ error: MISSING_API_KEY_MESSAGE }, 500);
-  }
-
-  const search = req.nextUrl.searchParams;
-
-  if (!search.get("league")) {
-    return uncachedJson({ error: "Missing required parameter: league" }, 400);
-  }
-  const leagueId = intParam(search.get("league"));
-  if (leagueId === null) {
-    return uncachedJson(
-      { error: "Invalid league parameter. Must be a number." },
-      400
+  if (!API_KEY) {
+    return NextResponse.json(
+      {
+        error:
+          "Missing API key. Please set API_SPORTS_KEY or FOOTBALL_API_KEY.",
+      },
+      { status: 500 }
     );
   }
 
-  // Defaults to the league's configured season
-  const season = intParam(search.get("season")) ?? calculateSeason(leagueId);
-  const teamId = intParam(search.get("team"));
+  // Get required league parameter
+  const leagueParam = req.nextUrl.searchParams.get("league");
+  if (!leagueParam) {
+    return NextResponse.json(
+      {
+        error: "Missing required parameter: league",
+      },
+      { status: 400 }
+    );
+  }
 
-  const parameters = { league: leagueId, season, team: teamId ?? undefined };
+  const leagueId = parseInt(leagueParam, 10);
+  if (Number.isNaN(leagueId)) {
+    return NextResponse.json(
+      {
+        error: "Invalid league parameter. Must be a number.",
+      },
+      { status: 400 }
+    );
+  }
+
+  // Get required season parameter, default to the league's configured season
+  const seasonParam = req.nextUrl.searchParams.get("season");
+  const season = seasonParam
+    ? parseInt(seasonParam, 10)
+    : calculateSeason(leagueId);
+
+  // Get optional team parameter
+  const teamParam = req.nextUrl.searchParams.get("team");
+  const teamId = teamParam ? parseInt(teamParam, 10) : null;
+
+  const params = new URLSearchParams({
+    league: leagueId.toString(),
+    season: season.toString(),
+  });
+
+  // Add team parameter if provided
+  if (teamId) {
+    params.append("team", teamId.toString());
+  }
 
   try {
-    const data = await apiFootball<StandingsApiResponse["response"]>(
-      "/standings",
-      { league: leagueId, season, team: teamId },
-      { revalidate: REVALIDATE_SECONDS }
-    );
+    const response = await fetch(`${API_URL}?${params.toString()}`, {
+      headers: {
+        "x-apisports-key": API_KEY,
+      },
+      next: { revalidate: 3600 }, // 1 hour revalidation as recommended
+    });
+    if (!response.ok) {
+      throw new Error(
+        `Fetch failed with status ${response.status} ${response.statusText}`
+      );
+    }
 
-    if (!Array.isArray(data.response)) {
+    const data = (await response.json()) as StandingsApiResponse;
+
+    if (!data || !Array.isArray(data.response)) {
       throw new Error("Unexpected payload structure");
     }
 
-    return cachedJson(
-      {
-        get: "standings",
-        parameters,
-        results: data.results,
-        errors: [],
-        paging: data.paging,
-        response: data.response,
+    return NextResponse.json({
+      get: "standings",
+      parameters: {
+        league: leagueId,
+        season,
+        team: teamId || undefined,
       },
-      REVALIDATE_SECONDS,
-      REVALIDATE_SECONDS * 2
-    );
+      results: data.results,
+      errors: data.errors || [],
+      paging: data.paging,
+      response: data.response,
+    });
   } catch (error) {
-    return uncachedJson(
+    return NextResponse.json(
       {
         get: "standings",
-        parameters,
+        parameters: {
+          league: leagueId,
+          season,
+          team: teamId || undefined,
+        },
         results: 0,
-        errors: [errorMessage(error)],
-        paging: { current: 1, total: 1 },
+        errors: [error instanceof Error ? error.message : "Unknown error"],
+        paging: {
+          current: 1,
+          total: 1,
+        },
         response: [],
       },
-      500
+      { status: 500 }
     );
   }
 }

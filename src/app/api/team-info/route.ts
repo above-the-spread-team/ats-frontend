@@ -1,65 +1,102 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { TeamsApiResponse } from "@/type/footballapi/teams-info";
-import {
-  apiFootball,
-  cachedJson,
-  errorMessage,
-  hasApiFootballKey,
-  MISSING_API_KEY_MESSAGE,
-  requiredIntParam,
-  uncachedJson,
-} from "@/lib/api-football";
 
-// Team details (name, logo, venue) rarely change; upstream refreshes them daily.
-const REVALIDATE_SECONDS = 86400;
-const CDN_SECONDS = 86400;
+const DEFAULT_API_URL = "https://v3.football.api-sports.io";
 
-/** GET /api/team-info?id=… — `response` is the single team (or null). */
+const API_URL =
+  (process.env.FOOTBALL_API_URL ||
+    process.env.NEXT_PUBLIC_FOOTBALL_API_URL ||
+    DEFAULT_API_URL) + "/teams";
+
+const API_KEY =
+  process.env.API_SPORTS_KEY ||
+  process.env.FOOTBALL_API_KEY ||
+  process.env.NEXT_PUBLIC_FOOTBALL_API_KEY ||
+  "";
+
 export async function GET(req: NextRequest) {
-  if (!hasApiFootballKey()) {
-    return uncachedJson({ error: MISSING_API_KEY_MESSAGE }, 500);
+  if (!API_KEY) {
+    return NextResponse.json(
+      {
+        error:
+          "Missing API key. Please set API_SPORTS_KEY or FOOTBALL_API_KEY.",
+      },
+      { status: 500 }
+    );
   }
 
-  const teamId = requiredIntParam(req.nextUrl.searchParams, "id");
-  if (teamId instanceof NextResponse) return teamId;
+  // Get required id parameter
+  const idParam = req.nextUrl.searchParams.get("id");
+  if (!idParam) {
+    return NextResponse.json(
+      {
+        error: "Missing required parameter: id",
+      },
+      { status: 400 }
+    );
+  }
 
-  const parameters = { id: teamId };
+  const teamId = parseInt(idParam, 10);
+  if (Number.isNaN(teamId)) {
+    return NextResponse.json(
+      {
+        error: "Invalid id parameter. Must be a number.",
+      },
+      { status: 400 }
+    );
+  }
+
+  const params = new URLSearchParams({
+    id: teamId.toString(),
+  });
 
   try {
-    const data = await apiFootball<TeamsApiResponse["response"]>(
-      "/teams",
-      { id: teamId },
-      { revalidate: REVALIDATE_SECONDS }
-    );
+    const response = await fetch(`${API_URL}?${params.toString()}`, {
+      headers: {
+        "x-apisports-key": API_KEY,
+      },
+      next: { revalidate: 86400 }, // 1 day revalidation as recommended
+    });
 
-    if (!Array.isArray(data.response)) {
+    if (!response.ok) {
+      throw new Error(
+        `Fetch failed with status ${response.status} ${response.statusText}`
+      );
+    }
+
+    const data = (await response.json()) as TeamsApiResponse;
+
+    if (!data || !Array.isArray(data.response)) {
       throw new Error("Unexpected payload structure");
     }
 
-    // Querying by id, so there is at most one team
-    return cachedJson(
-      {
-        get: "teams",
-        parameters,
-        results: data.results,
-        errors: [],
-        paging: data.paging,
-        response: data.response[0] || null,
+    // Return the first team from the response (since we're querying by id, there should be only one)
+    return NextResponse.json({
+      get: "teams",
+      parameters: {
+        id: teamId,
       },
-      CDN_SECONDS,
-      CDN_SECONDS
-    );
+      results: data.results,
+      errors: data.errors || [],
+      paging: data.paging,
+      response: data.response[0] || null,
+    });
   } catch (error) {
-    return uncachedJson(
+    return NextResponse.json(
       {
         get: "teams",
-        parameters,
+        parameters: {
+          id: teamId,
+        },
         results: 0,
-        errors: [errorMessage(error)],
-        paging: { current: 1, total: 1 },
+        errors: [error instanceof Error ? error.message : "Unknown error"],
+        paging: {
+          current: 1,
+          total: 1,
+        },
         response: null,
       },
-      500
+      { status: 500 }
     );
   }
 }

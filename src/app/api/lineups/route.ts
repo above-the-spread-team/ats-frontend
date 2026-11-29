@@ -1,47 +1,98 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { LineupsApiResponse } from "@/type/footballapi/lineups";
-import {
-  apiFootball,
-  cachedJson,
-  errorMessage,
-  hasApiFootballKey,
-  MISSING_API_KEY_MESSAGE,
-  requiredIntParam,
-  uncachedJson,
-} from "@/lib/api-football";
 
-// Lineups appear 20-40 minutes before kick-off and rarely change after that.
-const REVALIDATE_SECONDS = 600;
-const CDN_SECONDS = 300;
-const CDN_STALE_SECONDS = 600;
+const DEFAULT_API_URL = "https://v3.football.api-sports.io";
 
-/** GET /api/lineups?fixture=… */
+const API_URL =
+  (process.env.FOOTBALL_API_URL ||
+    process.env.NEXT_PUBLIC_FOOTBALL_API_URL ||
+    DEFAULT_API_URL) + "/fixtures/lineups";
+
+const API_KEY =
+  process.env.API_SPORTS_KEY ||
+  process.env.FOOTBALL_API_KEY ||
+  process.env.NEXT_PUBLIC_FOOTBALL_API_KEY ||
+  "";
+
 export async function GET(req: NextRequest) {
-  if (!hasApiFootballKey()) {
-    return uncachedJson({ error: MISSING_API_KEY_MESSAGE }, 500);
+  if (!API_KEY) {
+    return NextResponse.json(
+      {
+        error:
+          "Missing API key. Please set API_SPORTS_KEY or FOOTBALL_API_KEY.",
+      },
+      { status: 500 }
+    );
   }
 
-  const fixtureId = requiredIntParam(req.nextUrl.searchParams, "fixture");
-  if (fixtureId instanceof NextResponse) return fixtureId;
+  // Get required fixture parameter
+  const fixtureParam = req.nextUrl.searchParams.get("fixture");
+  if (!fixtureParam) {
+    return NextResponse.json(
+      {
+        error: "Missing required parameter: fixture",
+      },
+      { status: 400 }
+    );
+  }
+
+  const fixtureId = parseInt(fixtureParam, 10);
+  if (Number.isNaN(fixtureId)) {
+    return NextResponse.json(
+      {
+        error: "Invalid fixture parameter. Must be a number.",
+      },
+      { status: 400 }
+    );
+  }
+
+  // Build query parameters
+  const params = new URLSearchParams({
+    fixture: fixtureId.toString(),
+  });
+
+  // Optional parameters
+  const team = req.nextUrl.searchParams.get("team");
+  const player = req.nextUrl.searchParams.get("player");
+  const type = req.nextUrl.searchParams.get("type");
+
+  if (team) params.append("team", team);
+  if (player) params.append("player", player);
+  if (type) params.append("type", type);
 
   try {
-    const data = await apiFootball<LineupsApiResponse["response"]>(
-      "/fixtures/lineups",
-      { fixture: fixtureId },
-      { revalidate: REVALIDATE_SECONDS }
-    );
+    const response = await fetch(`${API_URL}?${params.toString()}`, {
+      headers: {
+        "x-apisports-key": API_KEY,
+      },
+      // Recommended: 1 call every 20 minutes for fixtures in progress, 1 call per day otherwise
+      next: { revalidate: 1200 }, // 20 minutes
+    });
 
-    return cachedJson({ ...data, errors: [] }, CDN_SECONDS, CDN_STALE_SECONDS);
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Lineups API Error:", errorText);
+      return NextResponse.json(
+        {
+          error: `Failed to fetch lineups data: ${response.statusText}`,
+        },
+        { status: response.status }
+      );
+    }
+
+    const data = (await response.json()) as LineupsApiResponse;
+
+    return NextResponse.json(data);
   } catch (error) {
     console.error("Lineups API Error:", error);
-    return uncachedJson(
+    return NextResponse.json(
       {
-        error: errorMessage(
-          error,
-          "Unknown error occurred while fetching lineups data"
-        ),
+        error:
+          error instanceof Error
+            ? error.message
+            : "Unknown error occurred while fetching lineups data",
       },
-      500
+      { status: 500 }
     );
   }
 }
