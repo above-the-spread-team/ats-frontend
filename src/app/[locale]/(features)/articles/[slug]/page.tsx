@@ -100,16 +100,22 @@ interface PageProps {
   params: Promise<{ locale: string; slug: string }>;
 }
 
-// Rendered per request — deliberately NOT statically cached.
+// Statically cached on demand (ISR): the first request for an article renders it; after that
+// Vercel serves the stored page and re-renders it in the background at most once a minute.
+// Nothing here may depend on who is asking — reactions and comments load in the browser.
 //
-// `export const revalidate` + `generateStaticParams() { return [] }` (ISR) was tried twice in
-// Nov 2026: every article answered 500 on Vercel, while `next start`, minimal mode and runs
-// against the production API were all fine locally. The second time it was isolated on a
-// shadow route (same component, the route config being the only difference): the ISR
-// variant failed, the per-request variant worked. The article data itself is still cached
-// (60 s, see serverFetchNewsById), so a render costs no backend call most of the time.
-// Before trying static caching again: get the function log of the failing invocation, and
-// ship it on a shadow route first — never directly on this route.
+// It took three attempts in Nov 2026 to get this working on Vercel (every local check passed
+// each time). Two rules came out of it — details in AGENTS.md, "Static caching (ISR)":
+//   1. The param folder is `[slug]`, not `[new-id]`: with a hyphen in the name, Vercel drops
+//      the param when it invokes the cached render, and every article answers 500.
+//   2. `not-found.tsx` must not use next-intl's server API, or a missing article answers 500
+//      instead of 404.
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  // No article is rendered at build time; each one is cached on its first visit
+  return [];
+}
 
 export async function generateMetadata({
   params,

@@ -176,7 +176,7 @@ src/
 │   │   │   └── detail/page.tsx    # Match detail (tabs: tips, odds, stats, lineups, events, h2h)
 │   │   ├── news/
 │   │   │   ├── page.tsx
-│   │   │   └── [new-id]/page.tsx
+│   │   │   └── [slug]/page.tsx
 │   │   ├── discuss/
 │   │   │   ├── page.tsx
 │   │   │   ├── [post-id]/page.tsx
