@@ -1,127 +1,96 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { LEAGUE_IDS } from "@/data/league-ids";
-import type { FixturesApiResponse } from "@/type/footballapi/fixture";
+import type { FixtureResponseItem } from "@/type/footballapi/fixture";
+import {
+  apiFootball,
+  ApiFootballError,
+  cachedJson,
+  dateParam,
+  errorMessage,
+  hasApiFootballKey,
+  MISSING_API_KEY_MESSAGE,
+  timeZoneParam,
+  uncachedJson,
+} from "@/lib/api-football";
 
-const DEFAULT_API_URL = "https://v3.football.api-sports.io";
 const DEFAULT_TIMEZONE = "Europe/London";
-const CACHE_SECONDS = 300; // 5 minutes
-
-const API_URL =
-  (process.env.FOOTBALL_API_URL ||
-    process.env.NEXT_PUBLIC_FOOTBALL_API_URL ||
-    DEFAULT_API_URL) + "/fixtures";
-
-const API_KEY =
-  process.env.API_SPORTS_KEY ||
-  process.env.FOOTBALL_API_KEY ||
-  process.env.NEXT_PUBLIC_FOOTBALL_API_KEY ||
-  "";
-
-const FETCH_TIMEOUT = 30000;
-
-async function fetchWithTimeout(
-  url: string,
-  options: RequestInit = {},
-  timeout: number = FETCH_TIMEOUT
-): Promise<Response> {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeout);
-  try {
-    const response = await fetch(url, { ...options, signal: controller.signal });
-    clearTimeout(timeoutId);
-    return response;
-  } catch (error) {
-    clearTimeout(timeoutId);
-    if (
-      error instanceof Error &&
-      (error.name === "AbortError" ||
-        error.name === "TimeoutError" ||
-        error.message.includes("aborted") ||
-        error.message.includes("timeout"))
-    ) {
-      throw new Error(`Request timeout after ${timeout}ms`);
-    }
-    throw error;
-  }
-}
+const REVALIDATE_SECONDS = 300;
+const CDN_SECONDS = 300;
+// A worldwide fixture day is large; give upstream more time than the default
+const TIMEOUT_MS = 30_000;
 
 const TRACKED_LEAGUE_IDS = new Set<number>(LEAGUE_IDS);
 
 /**
- * GET /api/fixture-by-date?date=2020-01-30&timezone=Europe/London
- * Single upstream call (fixtures?date=YYYY-MM-DD&timezone=…) returning the
- * whole day worldwide, filtered server-side to LEAGUE_IDS. Data cache is
- * bucketed per (date, timezone).
- * Cache: 5 minutes.
+ * GET /api/fixture-by-date?date=2020-01-30[&timezone=Europe/London]
+ * Single upstream call (fixtures?date=YYYY-MM-DD&timezone=…) returning the whole day
+ * worldwide, filtered server-side to LEAGUE_IDS before it is cached (one entry per
+ * date + timezone). An unknown timezone falls back to Europe/London.
+ * On an upstream failure it still answers 200 with an empty list (and the reason in `errors`)
+ * so the UI shows "no matches" instead of an error.
  */
 export async function GET(req: NextRequest) {
-  if (!API_KEY) {
-    return NextResponse.json(
-      { error: "Missing API key. Set API_SPORTS_KEY or FOOTBALL_API_KEY." },
-      { status: 500 }
-    );
+  if (!hasApiFootballKey()) {
+    return uncachedJson({ error: MISSING_API_KEY_MESSAGE }, 500);
   }
 
-  const dateParam = req.nextUrl.searchParams.get("date");
-  const timezone =
-    req.nextUrl.searchParams.get("timezone") ?? DEFAULT_TIMEZONE;
-
-  if (!dateParam || !/^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
-    return NextResponse.json(
+  const search = req.nextUrl.searchParams;
+  const date = dateParam(search.get("date"));
+  if (!date) {
+    return uncachedJson(
       { error: "Invalid or missing date. Use YYYY-MM-DD." },
-      { status: 400 }
+      400
     );
   }
+  const timezone = timeZoneParam(search.get("timezone")) ?? DEFAULT_TIMEZONE;
 
-  const params = new URLSearchParams({ date: dateParam, timezone });
+  const parameters = { date, timezone, leagues: [...LEAGUE_IDS] };
 
   try {
-    const response = await fetchWithTimeout(`${API_URL}?${params.toString()}`, {
-      headers: { "x-apisports-key": API_KEY },
-      next: { revalidate: CACHE_SECONDS },
-    });
-    if (!response.ok)
-      throw new Error(`Fetch failed ${response.status} ${response.statusText}`);
-    const data = (await response.json()) as FixturesApiResponse;
-    if (!data || !Array.isArray(data.response))
-      throw new Error("Unexpected payload structure");
-
-    const filtered = data.response.filter((f) =>
-      TRACKED_LEAGUE_IDS.has(f.league.id)
+    const fixtures = await apiFootball<FixtureResponseItem[], FixtureResponseItem[]>(
+      "/fixtures",
+      { date, timezone },
+      {
+        revalidate: REVALIDATE_SECONDS,
+        timeoutMs: TIMEOUT_MS,
+        transform: {
+          key: `tracked:${LEAGUE_IDS.join("-")}`,
+          fn: (data) => {
+            if (!Array.isArray(data.response)) {
+              throw new ApiFootballError("Unexpected payload structure");
+            }
+            return data.response.filter((f) =>
+              TRACKED_LEAGUE_IDS.has(f.league.id)
+            );
+          },
+        },
+      }
     );
 
-    const headers = new Headers();
-    headers.set(
-      "Cache-Control",
-      `public, s-maxage=${CACHE_SECONDS}, stale-while-revalidate=${CACHE_SECONDS * 2}`
-    );
-
-    return NextResponse.json(
+    return cachedJson(
       {
         get: "fixtures",
-        parameters: { date: dateParam, timezone, leagues: [...LEAGUE_IDS] },
-        results: filtered.length,
+        parameters,
+        results: fixtures.length,
         errors: [],
         paging: { current: 1, total: 1 },
-        response: filtered,
+        response: fixtures,
       },
-      { headers }
+      CDN_SECONDS,
+      CDN_SECONDS * 2
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
-    const headers = new Headers();
-    // Don't let a transient upstream failure get CDN-cached for 5 minutes
-    headers.set("Cache-Control", "no-store");
-    return NextResponse.json(
+    // Don't let a transient upstream failure get CDN-cached
+    return uncachedJson(
       {
         get: "fixtures",
-        parameters: { date: dateParam, timezone, leagues: [...LEAGUE_IDS] },
+        parameters,
         results: 0,
-        errors: [message],
+        errors: [errorMessage(error)],
         paging: { current: 1, total: 1 },
         response: [],
       },
-      { headers }
+      200
     );
   }
 }

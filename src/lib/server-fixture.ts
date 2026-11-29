@@ -1,55 +1,39 @@
-import type {
-  FixtureResponseItem,
-  FixturesApiResponse,
-} from "@/type/footballapi/fixture";
+import type { FixtureResponseItem } from "@/type/footballapi/fixture";
+import {
+  apiFootball,
+  ApiFootballError,
+  hasApiFootballKey,
+} from "@/lib/api-football";
 
 const BACKEND_URL =
   process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
 
-const DEFAULT_API_URL = "https://v3.football.api-sports.io";
-
-const API_URL =
-  (process.env.FOOTBALL_API_URL ||
-    process.env.NEXT_PUBLIC_FOOTBALL_API_URL ||
-    DEFAULT_API_URL) + "/fixtures";
-
-const API_KEY =
-  process.env.API_SPORTS_KEY ||
-  process.env.FOOTBALL_API_KEY ||
-  process.env.NEXT_PUBLIC_FOOTBALL_API_KEY ||
-  "";
-
 /**
- * Fixture by API-Football id, for server-rendered match pages. Same URL, header and
- * revalidate window as src/app/api/fixture-by-id/route.ts, so both share one Data Cache
- * entry — all locales and the client hook cost one upstream call per minute.
+ * Fixture by API-Football id, for server-rendered match pages. Same path, params and options
+ * as src/app/api/fixture-by-id/route.ts, so both share one data-cache entry — all locales and
+ * the client hook cost one upstream call per minute.
  *
- * `status`: 200 found · 404 no such fixture · 0/5xx upstream problem (don't 404 on those).
+ * `status`: 200 found · 404 no such fixture (upstream answered with an empty list) ·
+ * 502/504 upstream problem (quota, bad key, timeout) · 0 missing key or unexpected error.
+ * Don't 404 on anything but 404.
  */
 export async function serverFetchFixture(
   fixtureId: number
 ): Promise<{ fixture: FixtureResponseItem | null; status: number }> {
-  if (!API_KEY) return { fixture: null, status: 0 };
+  if (!hasApiFootballKey()) return { fixture: null, status: 0 };
 
   try {
-    const params = new URLSearchParams({ id: fixtureId.toString() });
-    const response = await fetch(`${API_URL}?${params.toString()}`, {
-      headers: { "x-apisports-key": API_KEY },
-      next: { revalidate: 60 },
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!response.ok) return { fixture: null, status: response.status };
-
-    const data = (await response.json()) as FixturesApiResponse;
-    const fixture = data.response?.[0] ?? null;
-    if (fixture) return { fixture, status: 200 };
-
-    // An empty response with API errors (quota, bad key) is an outage, not a missing match.
-    const hasErrors = Array.isArray(data.errors)
-      ? data.errors.length > 0
-      : Object.keys(data.errors ?? {}).length > 0;
-    return { fixture: null, status: hasErrors ? 502 : 404 };
-  } catch {
+    const data = await apiFootball<FixtureResponseItem[]>(
+      "/fixtures",
+      { id: fixtureId },
+      { revalidate: 60 }
+    );
+    const fixture = Array.isArray(data.response) ? (data.response[0] ?? null) : null;
+    return fixture ? { fixture, status: 200 } : { fixture: null, status: 404 };
+  } catch (error) {
+    if (error instanceof ApiFootballError) {
+      return { fixture: null, status: error.status };
+    }
     return { fixture: null, status: 0 };
   }
 }
