@@ -20,20 +20,13 @@ import { getOptimizedNewsImage } from "@/lib/cloudinary";
 import type { NewsResponse } from "@/type/fastapi/news";
 import { Tag } from "@/components/common/tag";
 import { articlePath } from "@/lib/article-url";
+import { RelativeTime } from "@/components/common/relative-time";
 
 export function ScrollNews() {
   const t = useTranslations("home");
   const ta = useTranslations("articles");
   const locale = useLocale();
   const lang = locale === "en" ? undefined : locale;
-  const dateLocale =
-    locale === "ja"
-      ? "ja-JP"
-      : locale === "zh-TW"
-        ? "zh-TW"
-        : locale === "zh-CN"
-          ? "zh-CN"
-          : "en-US";
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
   const { data: newsData, isLoading, error } = useNews(1, 5, undefined, undefined, lang);
@@ -208,11 +201,10 @@ export function ScrollNews() {
                         <div className="flex items-center gap-2 mt-2 text-white/80 text-sm">
                           {news.author && <span>{news.author.username}</span>}
                           {news.author && <span>•</span>}
-                          <span>
-                            {new Date(news.created_at).toLocaleDateString(
-                              dateLocale,
-                            )}
-                          </span>
+                          {/* Browser-side: this strip is prerendered, and a date formatted on
+                              the server (UTC) can be a day off from the reader's — which also
+                              broke hydration of the whole home page */}
+                          <RelativeTime value={news.created_at} />
                         </div>
                       </div>
                     </CardContent>

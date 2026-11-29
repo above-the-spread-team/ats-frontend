@@ -211,6 +211,10 @@ export function useCurrentUser(options?: { enabled?: boolean }) {
     // Refetch on window focus to catch logout from other tabs
     refetchOnWindowFocus: true,
     refetchOnMount: false,
+    // "Signed out" is stored as an error (401). Without this, every component that mounts
+    // later and asks who the user is (second header, comment box, popup) repeated the
+    // request and collected another 401. Sign-in resets the query explicitly.
+    retryOnMount: false,
   });
 }
 
