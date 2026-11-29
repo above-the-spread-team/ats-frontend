@@ -1,8 +1,10 @@
 import { backendFetch } from "@/lib/backend-fetch";
 import {
+  keepPreviousData,
   useQuery,
   useMutation,
   useQueryClient,
+  type QueryClient,
 } from "@tanstack/react-query";
 import type {
   GroupCreate,
@@ -20,6 +22,22 @@ import { getAuthHeader } from "./token-storage";
 
 const BACKEND_URL =
   process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+
+/**
+ * Every cached list a group can appear in. The mutations used to invalidate `["groups"]`,
+ * a key no query has — so a new, renamed or deleted group (and follow / unfollow) never
+ * refreshed the search page, the profile's group tab or a match's discussion group.
+ */
+function invalidateGroupLists(queryClient: QueryClient): void {
+  for (const root of [
+    "allGroups",
+    "userGroups",
+    "userGroupsByUserId",
+    "fixtureGroup",
+  ]) {
+    queryClient.invalidateQueries({ queryKey: [root] });
+  }
+}
 
 /**
  * Create a new group
@@ -768,7 +786,7 @@ export function useCreateGroup() {
     mutationFn: createGroup,
     onSuccess: () => {
       // Invalidate any group-related queries
-      queryClient.invalidateQueries({ queryKey: ["groups"] });
+      invalidateGroupLists(queryClient);
       queryClient.invalidateQueries({ queryKey: ["userGroups"] });
     },
   });
@@ -788,7 +806,7 @@ export function useUpdateGroup() {
     mutationFn: ({ groupId, data }) => updateGroup(groupId, data),
     onSuccess: (_, variables) => {
       // Invalidate any group-related queries
-      queryClient.invalidateQueries({ queryKey: ["groups"] });
+      invalidateGroupLists(queryClient);
       queryClient.invalidateQueries({ queryKey: ["userGroups"] });
       queryClient.invalidateQueries({ queryKey: ["group", variables.groupId] });
     },
@@ -805,7 +823,7 @@ export function useUploadGroupIcon() {
     mutationFn: ({ groupId, file }) => uploadGroupIcon(groupId, file),
     onSuccess: (_, variables) => {
       // Invalidate any group-related queries
-      queryClient.invalidateQueries({ queryKey: ["groups"] });
+      invalidateGroupLists(queryClient);
       queryClient.invalidateQueries({ queryKey: ["userGroups"] });
       queryClient.invalidateQueries({ queryKey: ["group", variables.groupId] });
     },
@@ -822,7 +840,7 @@ export function useDeleteGroup() {
     mutationFn: deleteGroup,
     onSuccess: () => {
       // Invalidate any group-related queries
-      queryClient.invalidateQueries({ queryKey: ["groups"] });
+      invalidateGroupLists(queryClient);
       queryClient.invalidateQueries({ queryKey: ["userGroups"] });
       queryClient.invalidateQueries({ queryKey: ["groupPosts"] });
     },
@@ -853,7 +871,7 @@ export function useFollowGroup() {
           };
         },
       );
-      queryClient.invalidateQueries({ queryKey: ["groups"] });
+      invalidateGroupLists(queryClient);
       queryClient.invalidateQueries({ queryKey: ["userGroups"] });
       queryClient.invalidateQueries({ queryKey: ["group", groupId] });
       queryClient.invalidateQueries({ queryKey: ["groupFollowers", groupId] });
@@ -883,7 +901,7 @@ export function useUnfollowGroup() {
           };
         },
       );
-      queryClient.invalidateQueries({ queryKey: ["groups"] });
+      invalidateGroupLists(queryClient);
       queryClient.invalidateQueries({ queryKey: ["userGroups"] });
       queryClient.invalidateQueries({ queryKey: ["group", groupId] });
       queryClient.invalidateQueries({ queryKey: ["groupFollowers", groupId] });
@@ -905,7 +923,7 @@ export function useAddGroupFollower() {
     mutationFn: ({ groupId, data }) => addGroupFollower(groupId, data),
     onSuccess: (_, variables) => {
       // Invalidate group queries to refetch with updated followers
-      queryClient.invalidateQueries({ queryKey: ["groups"] });
+      invalidateGroupLists(queryClient);
       queryClient.invalidateQueries({ queryKey: ["userGroups"] });
       queryClient.invalidateQueries({ queryKey: ["group", variables.groupId] });
       queryClient.invalidateQueries({ queryKey: ["groupFollowers", variables.groupId] });
@@ -923,7 +941,7 @@ export function useRemoveGroupFollower() {
     mutationFn: ({ groupId, userId }) => removeGroupFollower(groupId, userId),
     onSuccess: (_, variables) => {
       // Invalidate group queries to refetch with updated followers
-      queryClient.invalidateQueries({ queryKey: ["groups"] });
+      invalidateGroupLists(queryClient);
       queryClient.invalidateQueries({ queryKey: ["userGroups"] });
       queryClient.invalidateQueries({ queryKey: ["group", variables.groupId] });
       queryClient.invalidateQueries({ queryKey: ["groupFollowers", variables.groupId] });
@@ -946,6 +964,7 @@ export function useGroupPosts(
     enabled: !!groupId,
     staleTime: 30 * 1000, // Consider data fresh for 30 seconds
     refetchOnWindowFocus: false,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -1008,6 +1027,7 @@ export function useAllGroups(
     queryFn: () => listAllGroups(page, pageSize, tagIds),
     staleTime: 30 * 1000, // Consider data fresh for 30 seconds
     refetchOnWindowFocus: false,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -1189,7 +1209,7 @@ export function useApprovePendingFollower() {
       approvePendingFollower(groupId, userId),
     onSuccess: (_, variables) => {
       // Invalidate group queries to refetch with updated followers
-      queryClient.invalidateQueries({ queryKey: ["groups"] });
+      invalidateGroupLists(queryClient);
       queryClient.invalidateQueries({ queryKey: ["userGroups"] });
       queryClient.invalidateQueries({ queryKey: ["group", variables.groupId] });
       queryClient.invalidateQueries({
@@ -1212,7 +1232,7 @@ export function useRejectPendingFollower() {
     mutationFn: ({ groupId, userId }) => rejectPendingFollower(groupId, userId),
     onSuccess: (_, variables) => {
       // Invalidate group queries to refetch with updated followers
-      queryClient.invalidateQueries({ queryKey: ["groups"] });
+      invalidateGroupLists(queryClient);
       queryClient.invalidateQueries({ queryKey: ["userGroups"] });
       queryClient.invalidateQueries({ queryKey: ["group", variables.groupId] });
       queryClient.invalidateQueries({
@@ -1345,7 +1365,7 @@ export function useBanUser() {
     mutationFn: ({ groupId, userId }) => banUser(groupId, userId),
     onSuccess: (_, variables) => {
       // Invalidate group queries to refetch with updated followers
-      queryClient.invalidateQueries({ queryKey: ["groups"] });
+      invalidateGroupLists(queryClient);
       queryClient.invalidateQueries({ queryKey: ["userGroups"] });
       queryClient.invalidateQueries({ queryKey: ["allGroups"] });
       queryClient.invalidateQueries({ queryKey: ["group", variables.groupId] });
@@ -1376,7 +1396,7 @@ export function useUnbanUser() {
     mutationFn: ({ groupId, userId }) => unbanUser(groupId, userId),
     onSuccess: (_, variables) => {
       // Invalidate group queries to refetch with updated followers
-      queryClient.invalidateQueries({ queryKey: ["groups"] });
+      invalidateGroupLists(queryClient);
       queryClient.invalidateQueries({ queryKey: ["userGroups"] });
       queryClient.invalidateQueries({ queryKey: ["allGroups"] });
       queryClient.invalidateQueries({ queryKey: ["group", variables.groupId] });

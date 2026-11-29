@@ -283,7 +283,7 @@ export default function Statistic({
         <MinuteStatChart
           icon={Clock}
           iconBgColor="bg-primary/10"
-          iconColor="text-primary"
+          iconColor="text-primary-font"
           title={t("statistics.goalsForByMinute")}
           data={
             statistics.goals.for.minute as unknown as Record<
@@ -477,7 +477,7 @@ export default function Statistic({
           <div className="bg-card border border-border/50 rounded-lg md:rounded-xl p-2.5 md:p-4 shadow-md">
             <div className="flex items-center gap-1 mb-2">
               <div className="p-0 bg-primary/10 rounded-md">
-                <PersonStanding className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+                <PersonStanding className="w-4 h-4 md:w-5 md:h-5 text-primary-font" />
               </div>
               <h2 className="text-xs md:text-base font-bold text-foreground">
                 {t("statistics.formations")}

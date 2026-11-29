@@ -22,7 +22,7 @@ Backend must be running at `NEXT_PUBLIC_BACKEND_URL` (default `http://localhost:
 | `(features)` | Header + nav + footer | home, articles, discuss, games, stats, profile, news, our-picks |
 | `(test)` | — | Dev-only pages (not linked from prod nav) |
 
-Also: `src/app/api/` — 33 Next.js Route Handlers that proxy API-Football calls (no CORS, cache via `next: { revalidate: N }`, server-side API key never reaches browser).
+Also: `src/app/api/` — Route Handlers that proxy API-Football (no CORS, server-side API key never reaches the browser). They all go through `src/lib/api-football.ts` — see "API-Football proxy routes" below.
 
 ### Data Sources
 
@@ -32,14 +32,19 @@ Also: `src/app/api/` — 33 Next.js Route Handlers that proxy API-Football calls
 ### State Management
 
 - **React Query** owns all server-derived state. No Redux, no global store.
-- **URL params** own UI state (selected tab, page, tag filter) — makes URLs shareable and back/forward work.
-- Query key convention: `['resourceName', param1, param2, ...]` — all params that affect the response.
+- **URL params** own UI state (selected tab, page, tag filter) — makes URLs shareable and back/forward work. Tabs: derive the active tab from `useSearchParams()` in the render, never copy it into `useState` (the copy goes stale on Back). List page/filters on prerendered pages: `useUrlState("page", pageCodec)` from `src/hooks/use-url-state.ts` — NOT `useSearchParams`, which would drop the list from the cached HTML.
+- Query key convention: `['resourceName', param1, param2, ...]` — all params that affect the response. Article detail is `["news", "detail", id, lang]` (list keys are `["news", page, …]`).
+- **Defaults** live in `src/providers/query-client.tsx`: `staleTime` 60 s, `gcTime` 10 min, no refetch on window focus, and no retry for 4xx (`isRetryableError` in `src/lib/http-error.ts`). Override per hook only with a reason.
+- **Identity changes** (sign-in, sign-out, account switch) call `resetSessionQueries()` (`src/lib/session-queries.ts`). It resets every query whose first key segment is not listed in `SHARED_QUERY_ROOTS` — a new *public* query root must be added there, a new *personal* one needs nothing.
+- **Queries that need an account** (`useUnreadCount`, `useVoteTodayPopup`, `useUserGroups`, …) take an `enabled` flag — pass `!!currentUser`. An ungated one costs every signed-out page view a 401.
 
 ### Auth
 
 JWT in HttpOnly cookies (primary) + `localStorage` fallback for Safari. Token stored via helpers in `src/services/fastapi/token-storage.ts`:
 - `storeToken(token)` / `getStoredToken()` / `clearStoredToken()` / `getAuthHeader()`
-- `backendFetch()` (`src/lib/backend-fetch.ts`) adds maintenance-bypass header when `__ats_dev_pub` cookie exists.
+- `backendFetch()` (`src/lib/backend-fetch.ts`) adds maintenance-bypass header when `__ats_dev_pub` cookie exists. Use it for every backend call (raw `fetch` breaks the bypass).
+- "Signed in" means `useCurrentUser()` returned a user — never "a token exists". `getCurrentUser` clears the stored token on 401/403 and treats an unverified account as signed out.
+- Sending a visitor to sign in: `router.push(loginHref())` (`src/lib/login-redirect.ts`) — it carries `?next=` so they return to what they were doing (also across the Google round trip). Only `safeNextPath()`-validated in-app paths are followed.
 
 ### Maintenance Mode
 
@@ -106,15 +111,18 @@ src/
 ### Component style
 
 - Default export for pages and major components, named exports for utilities and hooks.
-- `"use client"` at the top of every file that uses hooks or browser APIs. Currently 34/36 pages are client components — the only server components are root `layout.tsx` and `maintenance/page.tsx`.
+- `"use client"` at the top of every file that uses hooks or browser APIs. The SEO surface (home, news, our-picks, article, match page, hubs) is server-rendered; most other pages are client components.
 - shadcn/ui components go in `src/components/ui/` — do not modify their internals.
 - New feature-specific shared components start in the feature's `components/` subfolder; promote to `src/components/common/` when reused across features.
 
 ### API & data fetching
 
 - Every API call is wrapped in a `useQuery` or `useMutation` hook inside `src/services/fastapi/`.
-- Mutations use `onSuccess` to invalidate or update cache — avoid full refetch unless necessary.
-- Optimistic updates pattern (see `articles/[new-id]/page.tsx`): local state for `liked`/`disliked`/counts, revert on error.
+- Mutations use `onSuccess` to invalidate or update cache — avoid full refetch unless necessary. Invalidate keys that exist (grep the `queryKey`): `["groups"]` and `["posts", id]` were silent no-ops for a long time.
+- **Failed mutations are reported by one global handler** (`MutationErrorToasts` in `src/providers/query-client.tsx`) as a toast. A hook whose caller renders the error itself sets `meta: { errorFeedback: "inline" }`; background bookkeeping sets `"none"`. Don't `console.error` and move on.
+- Reactions (see `articles/[new-id]/_components/news-reactions.tsx`): the mutation response is the truth for counts and `user_reaction`; when patching list caches copy only the reaction fields (the like endpoints answer in English without `content_preview`).
+- Server-rendered pages are anonymous and shared, so they can never know the visitor's own reaction/membership — fetch that client-side for signed-in users.
+- Paged threads (comments, replies): page 1 + `<MorePages>` (`src/components/common/more-pages.tsx`); every further page is its own query with the same cache shape.
 - All requests send `credentials: "include"` + `Authorization: Bearer` header (Safari fallback).
 - `fetchNewsById` and similar auth-dependent queries use `getAuthHeader()`.
 
@@ -132,13 +140,18 @@ src/
 
 ## Pitfalls
 
-- **Client vs server components**: Nearly all pages are `"use client"`. When adding server components, they must be at the page level or imported into client components — you cannot import a server component into a client component directly without losing server rendering.
-- **`router.back()` navigation**: Used throughout instead of hardcoded URLs. Be aware `back()` does nothing if there's no history — some pages provide a fallback `router.push("/news")` for error states.
-- **Optimistic updates**: Pattern is to `setOptimistic()` before mutate, revert on `catch(error)`. Must reset `optimistic` via `useEffect` when server data changes (see `articles/[new-id]/page.tsx:67-69`).
-- **Auth 401 handling**: Check for `error.message.includes("401")` in mutation `catch` blocks and redirect to `/login`.
-- **`toLocaleString("en-US", ...)`**: Hardcoded locale in 31 locations (dates, numbers, vote counts). These need to be updated when i18n is implemented — see the [ATS language plan](https://github.com/anomalyco/opencode/issues).
-- **No test suite**: Currently zero tests. The backend tests (`ats-backend/app/tests/`) follow a consistent pattern — when tests are added, match that.
-- **Middleware order** (future i18n): If locale routing is added, it must compose with the existing maintenance-mode middleware — locale routing must run AFTER maintenance check. Incorrect order = bypass cookie broken on prefixed paths.
+- **Client vs server components**: you cannot import a server component into a client component without losing server rendering — pass it as `children`.
+- **Back buttons**: `goBackOr(router, fallbackHref)` (`src/lib/navigation-back.ts`). A bare `router.back()` is a dead button for visitors who arrived from search or a shared link.
+- **Optimistic updates**: `setOptimistic()` before mutate, clear it in `finally`, and take the final state from the mutation response.
+- **Auth 401 handling**: `isAuthError(error)` from `src/lib/http-error.ts`, then `router.push(loginHref())`. Don't match `error.message.includes("401")` by hand.
+- **Dates, times, numbers**: only through `src/lib/format.ts` (`formatClockTime`, `formatShortDate`, `formatLongDateTime`, `formatCount`, `parseLocalDateParam` / `toLocalDateParam`) — they use the *app* locale. No `toLocaleString(undefined | "en-US", …)`, no `locale === "ja" ? …` ternaries, and never `new Date("YYYY-MM-DD")` (UTC midnight = the previous day west of Greenwich).
+- **Relative time and local time are browser-only**: `<RelativeTime>` / `<LocalDateTime>` (`src/components/common/relative-time.tsx`). Pages are prerendered and cached, so "5 minutes ago" computed on the server is frozen into the HTML and mismatches on hydration; server-formatted clock times are UTC.
+- **Hydration**: no `typeof window` / `window.innerWidth` / `localStorage` in a `useState` initializer or in render — start from the server value and apply the browser value in `useEffect`.
+- **Dark mode colours**: text uses `text-primary-font` (has a dark value). Bare `text-primary` is navy in both themes — fine for `bg-primary`, unreadable as text on the dark background.
+- **Errors shown to users**: `<LoadError onRetry={refetch} />` (`src/components/common/load-error.tsx`) with its translated copy — not `error.message`, which is raw English from the API.
+- **No test suite**: no unit tests. Verify with `npx tsc --noEmit`, `npm run lint`, `npm run build`, and click through the flow against a local backend.
+- **Middleware order**: locale routing runs AFTER the maintenance check (bypass cookie must work on prefixed paths).
+- **`(test)` route group**: developer playgrounds; its layout answers 404 outside `next dev`.
 - **`News.content` is JSON, not Markdown**: Parse with `parseNewsContent()` from `src/lib/news-content.ts`. Fallback handles legacy data and JSON parse failures.
 - **Image optimization**: News images from the backend go through Cloudinary. Use `getOptimizedNewsImage(url, width)` from `src/lib/cloudinary.ts` and set `unoptimized` on `<Image>` (Cloudinary handles optimization). User avatars and third-party logos (api-sports, Google) use Next.js Image with no `unoptimized`.
 
@@ -151,9 +164,17 @@ src/
 5. If top-level nav item, update `src/data/nav.ts`
 
 For new API-Football data:
-1. Create `src/app/(features)/api/[endpoint]/route.ts` with `next: { revalidate: N }`
-2. Add hook in `src/services/football-api/[resource].ts`
+1. Create `src/app/api/[endpoint]/route.ts` on top of `src/lib/api-football.ts` (copy `api/standings/route.ts`)
+2. Add hook in `src/services/football-api/[resource].ts` (polling: `matchPollInterval` / `fixturePollInterval` in `polling.ts`)
 3. Add types in `src/type/footballapi/[resource].d.ts`
+
+### API-Football proxy routes
+
+- **Never `fetch(url, { next: { revalidate } })` against API-Football.** It reports quota / rate-limit errors as HTTP 200 with a non-empty `errors` field, and Next caches every 200 — one bad minute upstream became "no squad" for the whole TTL. `apiFootball(path, params, { revalidate })` throws on those (nothing is cached, the last good entry keeps being served) and backs off for 20 s after a failure.
+- Success → `cachedJson(body, sMaxAge, swr)` (CDN cache); every failure / validation error → `uncachedJson(body, status)`.
+- The routes are public: accept only the query params the app sends, validated with `intParam` / `dateParam` / `timeZoneParam` / `enumParam` / `requiredIntParam`. Every extra pass-through param is another upstream request and cache entry.
+- Use `transform` to shrink the payload before it is cached (see `fixture-by-date`: a worldwide day → tracked leagues only).
+- TTLs follow how fast the data moves: live fixture/events 60 s (CDN 30 s) · statistics 2 min · lineups 10 min · fixture-by-date 5 min · standings 30 min · predictions 1 h · odds 3 h · team statistics / leaders / h2h 6 h · squads / team & league info 1 day.
 
 ## Key Files
 
@@ -169,28 +190,31 @@ For new API-Football data:
 | `src/lib/news-content.ts` | `parseNewsContent()`, `getNewsPreview()` — JSON content parsing |
 | `src/lib/cloudinary.ts` | `getOptimizedNewsImage()` — Cloudinary URL transforms |
 | `src/lib/backend-fetch.ts` | `backendFetch()` — adds maintenance-bypass header |
+| `src/lib/api-football.ts` | `apiFootball()` + route helpers — cached, error-safe access to API-Football |
+| `src/lib/format.ts` | Locale-aware date / time / count formatting and `YYYY-MM-DD` parsing |
+| `src/lib/http-error.ts` | `httpStatusOf`, `isAuthError`, `isRateLimitError`, `isRetryableError` |
+| `src/lib/session-queries.ts` | `resetSessionQueries()` — forget everything personal on identity change |
+| `src/lib/login-redirect.ts` | `loginHref()` / `safeNextPath()` — sign in and come back |
+| `src/providers/query-client.tsx` | React Query defaults + the global mutation-error toast |
+| `src/services/football-api/polling.ts` | One polling policy for match data (nothing polls a finished match) |
+| `src/components/common/relative-time.tsx` | `<RelativeTime>` / `<LocalDateTime>` — browser-side times |
+| `src/components/common/more-pages.tsx` | `<MorePages>` — "load more" for paged threads |
+| `src/components/common/load-error.tsx` | `<LoadError>` — the shared error block with retry |
 | `src/services/fastapi/news.ts` | All news/react/comment API hooks (largest service file, ~1450 lines) |
 | `src/services/fastapi/token-storage.ts` | Auth token localStorage helpers |
 | `src/services/fastapi/oauth.ts` | `useCurrentUser()`, `useLogout()` |
 | `src/data/league-ids.ts` | Tracked league ID constants |
 | `src/data/league-theme.ts` | League → gradient/color mappings |
-| `src/data/nav.ts` | Navigation structure |
+| `src/data/nav.ts` | Navigation structure + `isNavItemActive()` (`match` = extra path prefixes of a section) |
 | `src/app/(features)/articles/components/news-content-renderer.tsx` | Renders 3 article content shapes |
 | `src/app/globals.css` | All CSS custom properties (light + dark) |
 
-## Language Plan (Not Yet Implemented)
+## i18n
 
-The i18n specification is at `/Users/peter/Desktop/X-parse/docs/ats-language.md`. Key points relevant to frontend:
-
-- URL strategy: `/[locale]/` prefix for non-en languages; en stays at root (`/articles/123` = en, `/ja/articles/123` = ja)
-- Package: `next-intl` with `localePrefix: "as-needed"`
-- Middleware must compose with existing maintenance mode
-- Article pages must convert from client to server components for `generateMetadata` / hreflang / sitemap
-- ~300 UI strings need extraction into `src/i18n/messages/{en,zh-TW,zh-CN,ja}.json`
-- 31 `toLocaleString("en-US", ...)` call sites to update
-- `en.json` is source of truth; missing translations fall back to English
-- `zh-CN.json` is mechanically derived from `zh-TW.json` (never hand-edited)
-- **Do not start i18n work without reading the full spec** — it contains 10 assumptions, 8 settled decisions, and 6 known traps.
+- next-intl, `localePrefix: "as-needed"` (en unprefixed, `/zh-TW`, `/zh-CN`, `/ja`). Navigation APIs come from `@/i18n/navigation` (`Link`, `useRouter`, `usePathname`, `redirect`, `permanentRedirect`, `getPathname`) — `next/link` and `window.location.href = "/…"` drop the locale.
+- `messages/{en,zh-TW,zh-CN,ja}.json` must have identical key sets (all four are hand-maintained). A missing key renders its path (`profile.pageOf`) on the live site — after adding strings, diff the key sets.
+- No user-visible string literals in JSX, `aria-label`s, toasts or thrown-and-displayed errors.
+- Server pages that should be cached must call `setRequestLocale(locale)` before any next-intl API; without it next-intl reads request headers and the route silently becomes dynamic.
 
 ## Docs
 

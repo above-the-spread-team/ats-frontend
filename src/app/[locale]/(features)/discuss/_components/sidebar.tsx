@@ -115,10 +115,11 @@ export default function Sidebar() {
 
   // "Match chats" should be shown only when viewport is <= 960px.
   // On larger screens, the right sidebar handles voting-related browsing.
-  const [showMatchChatsInSidebar, setShowMatchChatsInSidebar] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return shouldShowDiscussMatchChatsInSidebar(window.innerWidth);
-  });
+  // Starts false on the server AND in the browser's first render; the effect below applies
+  // the real viewport. Reading window.innerWidth in the initializer made narrow screens
+  // render a section the server HTML did not contain — a hydration error on every mobile
+  // visit to /discuss, after which React threw the server markup away and re-rendered.
+  const [showMatchChatsInSidebar, setShowMatchChatsInSidebar] = useState(false);
 
   useEffect(() => {
     const update = () => {
@@ -440,7 +441,7 @@ export default function Sidebar() {
                   {t("myGroups")}
                 </h3>
                 {ownedGroups.length > 0 && (
-                  <span className="ml-auto px-2 py-0.5 text-xs font-semibold rounded-full bg-primary/10 text-primary border border-primary/20">
+                  <span className="ml-auto px-2 py-0.5 text-xs font-semibold rounded-full bg-primary/10 text-primary-font border border-primary/20">
                     {ownedGroups.length}
                   </span>
                 )}
@@ -522,7 +523,7 @@ export default function Sidebar() {
                               <Users
                                 className={cn(
                                   "w-4 h-4",
-                                  isActive ? "text-white" : "text-primary",
+                                  isActive ? "text-white" : "text-primary-font",
                                 )}
                               />
                             </div>
@@ -593,13 +594,13 @@ export default function Sidebar() {
             <Collapsible open={followingOpen} onOpenChange={setFollowingOpen}>
               <CollapsibleTrigger className="flex items-center gap-2.5 mb-4 px-1 w-full group/trigger">
                 <div className="p-1.5 rounded-lg bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20">
-                  <UserPlus className="w-4 h-4 text-primary" />
+                  <UserPlus className="w-4 h-4 text-primary-font" />
                 </div>
                 <h3 className="text-base font-bold text-foreground tracking-tight">
                   {t("following")}
                 </h3>
                 {followedGroups.length > 0 && (
-                  <span className="ml-auto px-2 py-0.5 text-xs font-semibold rounded-full bg-primary/10 text-primary border border-primary/20">
+                  <span className="ml-auto px-2 py-0.5 text-xs font-semibold rounded-full bg-primary/10 text-primary-font border border-primary/20">
                     {followedGroups.length}
                   </span>
                 )}
@@ -681,7 +682,7 @@ export default function Sidebar() {
                               <Users
                                 className={cn(
                                   "w-4 h-4",
-                                  isActive ? "text-white" : "text-primary",
+                                  isActive ? "text-white" : "text-primary-font",
                                 )}
                               />
                             </div>

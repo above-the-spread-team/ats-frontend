@@ -105,7 +105,7 @@ export default function Nav<T extends string = string>({
               <span
                 className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                   isActive
-                    ? "bg-primary/20 text-primary"
+                    ? "bg-primary/20 text-primary-font"
                     : "bg-muted text-muted-foreground"
                 }`}
               >

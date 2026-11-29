@@ -95,7 +95,11 @@
     "accuracy": "准确率",
     "player": "玩家",
     "team": "球队",
-    "breadcrumb": "导航路径"
+    "breadcrumb": "导航路径",
+    "minutesAgo": "{minutes}分钟前",
+    "errors": {
+      "rateLimited": "操作太频繁，请稍后再试。"
+    }
   },
   "articles": {
     "title": "新闻",
@@ -134,7 +138,10 @@
         "monthsAgo": "{count} 个月前",
         "yearsAgo": "{count} 年前",
         "recently": "最近"
-      }
+      },
+      "signInToComment": "登录后即可评论",
+      "loadMore": "加载更多评论",
+      "loadMoreReplies": "加载更多回复"
     },
     "sources": "来源",
     "bettingTips": "投注提示",
@@ -155,8 +162,8 @@
     "removeDislike": "取消点踩",
     "back": "返回",
     "backToNews": "返回新闻列表",
-    "published": "发布于 {time}",
-    "updatedTime": "更新于 {time}",
+    "published": "发布于 <time></time>",
+    "updatedTime": "更新于 <time></time>",
     "time": {
       "justNow": "刚刚",
       "hoursAgo": "{hours} 小时前",
@@ -487,7 +494,8 @@
     "checkBackLater": "稍后再来看看有没有新群组",
     "noFixtures": "暂无比赛",
     "trySwitchingTabs": "试试切换其他标签页。",
-    "groupNotFoundDesc": "该群组不存在，或您没有查看权限。"
+    "groupNotFoundDesc": "该群组不存在，或您没有查看权限。",
+    "editPendingModeration": "你的修改正在审核中，通过后帖子会重新显示。"
   },
   "profile": {
     "myProfile": "我的资料",
@@ -970,7 +978,8 @@
     "noFixturesToday": "今天没有赛程",
     "utcNotice": "🕐 所有赛程时间均以 UTC 显示",
     "tomorrowPreload": "明天的赛程在 UTC 00:20 预加载",
-    "allFinished": "所有比赛已结束或无赛程安排——明天再来看看"
+    "allFinished": "所有比赛已结束或无赛程安排——明天再来看看",
+    "matches": "{count} 场比赛"
   },
   "askLogin": {
     "membersOnly": "仅限会员",
@@ -984,7 +993,26 @@
     "viewAll": "查看全部",
     "noNotifications": "没有通知",
     "group": "群组",
-    "someone": "某人"
+    "someone": "某人",
+    "messages": {
+      "like": "{sender} 赞了你的帖子",
+      "likeComment": "{sender} 赞了你的评论",
+      "comment": "{sender} 评论了你的帖子",
+      "replyToComment": "{sender} 回复了你的评论",
+      "newFollower": "{sender} 关注了你的群组",
+      "followRequest": "{sender} 申请关注你的群组",
+      "followApproved": "你加入群组的申请已通过",
+      "banned": "你已被群组封禁",
+      "unbanned": "你在群组的封禁已解除",
+      "removedFromGroup": "你已被移出群组",
+      "groupDeleted": "你加入的群组已被删除",
+      "predictionCorrectMatch": "你对 {home} vs {away} 的预测命中了！",
+      "predictionCorrect": "你的赛事预测命中了！",
+      "moderationApproved": "你的帖子已通过审核并发布！",
+      "moderationRejected": "你的帖子未通过审核。",
+      "moderationResult": "你的帖子审核结果已出。",
+      "generic": "你有一条新通知"
+    }
   },
   "leaderboard": {
     "tabOverall": "总榜",

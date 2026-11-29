@@ -43,7 +43,7 @@ function GroupCard({ group }: { group: GroupListItemWithCounts }) {
               </div>
             ) : (
               <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 ring-2 ring-border/50">
-                <Users className="h-6 w-6 text-primary" />
+                <Users className="h-6 w-6 text-primary-font" />
               </div>
             )}
             <div className="min-w-0 flex-1">
@@ -114,6 +114,7 @@ function GroupSection({
 
 export default function UserGroups({ userId }: UserGroupsProps) {
   const t = useTranslations("profile");
+  const tc = useTranslations("common");
   const [page, setPage] = useState(1);
   const { data, isLoading } = useUserGroupsByUserId(userId, page, PAGE_SIZE);
 
@@ -205,7 +206,7 @@ export default function UserGroups({ userId }: UserGroupsProps) {
               </PaginationItem>
               <PaginationItem>
                 <span className="px-2 text-sm text-muted-foreground">
-                  {t("pageOf", { page, total: totalPages })}
+                  {tc("pageOf", { page, total: totalPages })}
                 </span>
               </PaginationItem>
               <PaginationItem>

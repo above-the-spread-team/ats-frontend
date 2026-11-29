@@ -191,7 +191,7 @@ export default function Teams({ leagueId, season }: TeamsProps) {
                     </div>
 
                     {/* Team Name */}
-                    <h3 className="text-xs md:text-sm font-bold text-foreground line-clamp-2 group-hover:text-primary transition-colors duration-300">
+                    <h3 className="text-xs md:text-sm font-bold text-foreground line-clamp-2 group-hover:text-primary-font transition-colors duration-300">
                       {item.team.name}
                     </h3>
                     {item.team.code && (

@@ -19,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import type { PlayerStatisticsApiResponse } from "@/type/footballapi/player-statistics";
 import { calculateSeason } from "@/lib/utils";
+import { goBackOr } from "@/lib/navigation-back";
 
 export default function PlayerPage() {
   const t = useTranslations("stats");
@@ -272,7 +273,7 @@ export default function PlayerPage() {
             if (teamId && leagueId) {
               router.push(`/stats/${leagueId}/${teamId}?tab=squad`);
             } else {
-              router.back();
+              goBackOr(router, "/stats");
             }
           }}
           className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors w-fit"
@@ -301,7 +302,7 @@ export default function PlayerPage() {
                   {player.name}
                 </h1>
                 {statistics.length > 0 && statistics[0].games.captain && (
-                  <span className="px-2 py-1 bg-primary/10 text-primary rounded-md text-xs font-semibold border border-primary/20">
+                  <span className="px-2 py-1 bg-primary/10 text-primary-font rounded-md text-xs font-semibold border border-primary/20">
                     {t("player.captain")}
                   </span>
                 )}

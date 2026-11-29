@@ -16,6 +16,7 @@ import { Loader2, Smile } from "lucide-react";
 import UserIcon from "@/components/common/user-icon";
 import EmojiPicker from "@/components/common/emoji-picker";
 import type { EmojiClickData } from "emoji-picker-react";
+import { loginHref } from "@/lib/login-redirect";
 
 interface CreateCommentProps {
   postId: number;
@@ -182,7 +183,7 @@ export default function CreateComment({
     e.preventDefault();
 
     if (!currentUser) {
-      router.push("/login");
+      router.push(loginHref());
       return;
     }
 

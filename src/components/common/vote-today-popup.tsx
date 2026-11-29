@@ -19,7 +19,7 @@ import {
   useDismissVoteTodayPopup,
   RateLimitError,
 } from "@/services/fastapi/vote";
-import { getStoredToken } from "@/services/fastapi/token-storage";
+import { useCurrentUser } from "@/services/fastapi/oauth";
 import type { FixtureSummary, VoteChoice } from "@/type/fastapi/vote";
 import { CheckCircle2, Vote as VoteIcon } from "lucide-react";
 
@@ -267,6 +267,7 @@ function LeagueGroup({
   votedMap: Record<number, VoteChoice>;
   onVoted: (fixtureId: number, choice: VoteChoice | null) => void;
 }) {
+  const t = useTranslations("votePopup");
   return (
     <div>
       {/* League header */}
@@ -285,7 +286,7 @@ function LeagueGroup({
           {leagueName}
         </span>
         <span className="text-xs text-muted-foreground flex-shrink-0">
-          {fixtures.length} match{fixtures.length !== 1 ? "es" : ""}
+          {t("matches", { count: fixtures.length })}
         </span>
       </div>
 
@@ -611,31 +612,35 @@ function msUntilNextCutoff(): number {
  */
 export function VoteTodayAutoPopup() {
   const queryClient = useQueryClient();
-  const { data: popupData } = useVoteTodayPopup();
+  // The session, not the mere presence of a stored token, decides which path applies: an
+  // expired token used to send every signed-out page view to the account-only popup endpoint
+  // (401 + retries) while also skipping the anonymous path.
+  const { data: user, isPending: isUserPending } = useCurrentUser();
+  const isLoggedIn = !!user;
+  const { data: popupData } = useVoteTodayPopup({ enabled: isLoggedIn });
   const { data: availableFixtures } = useAvailableFixtures("today");
   const { mutate: dismiss } = useDismissVoteTodayPopup();
   const [open, setOpen] = useState(false);
 
   // Logged-in path: backend decides show/dismiss
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (!getStoredToken()) return;
+    if (!isLoggedIn) return;
     if (popupData?.show) {
       dismiss();
       setOpen(true);
     }
-  }, [popupData?.show, dismiss]);
+  }, [isLoggedIn, popupData?.show, dismiss]);
 
   // Anonymous path: localStorage decides dismiss; fixtures decide availability
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (getStoredToken()) return;
+    if (isUserPending || isLoggedIn) return;
     if (isPopupDismissedLocally()) return;
     if (availableFixtures && availableFixtures.length > 0) {
       dismissPopupLocally();
       setOpen(true);
     }
-  }, [availableFixtures]);
+  }, [availableFixtures, isLoggedIn, isUserPending]);
 
   useEffect(() => {
     const timer = setTimeout(() => {

@@ -187,3 +187,20 @@ export function isFixtureNotStartedStatus(
   if (!code) return false;
   return code === "NS";
 }
+
+/**
+ * Whether a prediction can still be cast: the match has not started by status AND its
+ * kick-off time is still ahead. The backend refreshes the status only every 20 minutes and
+ * closes voting on the kick-off time as well, so offering the buttons after kick-off would
+ * only produce "voting is closed" errors.
+ */
+export function isVotingOpen(
+  statusShort: string | null | undefined,
+  kickoff: string | number | Date | null | undefined,
+  now: number = Date.now(),
+): boolean {
+  if (!isFixtureNotStartedStatus(statusShort)) return false;
+  if (kickoff == null) return true;
+  const kickoffMs = new Date(kickoff).getTime();
+  return Number.isNaN(kickoffMs) || kickoffMs > now;
+}

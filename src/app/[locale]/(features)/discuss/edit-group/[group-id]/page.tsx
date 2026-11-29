@@ -9,6 +9,7 @@ import BackToDiscussion from "@/components/common/back-to-discussion";
 import { useCurrentUser } from "@/services/fastapi/oauth";
 import { useGroup } from "@/services/fastapi/groups";
 import CreateEditGroup from "../../_components/create-edit-group";
+import { loginHref } from "@/lib/login-redirect";
 
 export default function EditGroupPage() {
   const t = useTranslations("discuss");
@@ -28,7 +29,7 @@ export default function EditGroupPage() {
   // Redirect to login if not authenticated
   useEffect(() => {
     if (!isLoadingUser && !currentUser) {
-      router.push("/login");
+      router.push(loginHref());
     }
   }, [currentUser, isLoadingUser, router]);
 

@@ -21,10 +21,12 @@ export const passwordSchema = z
     "Password must contain at least one special character"
   );
 
-// Login form schema
+// Login form schema. Only "not empty": strength rules belong to choosing a password, not to
+// typing an existing one — accounts created before the rules (or by the seed scripts, e.g.
+// "Admin123") were rejected by the form before any request was sent.
 export const loginSchema = z.object({
   email: emailSchema,
-  password: passwordSchema,
+  password: z.string().min(1, "Password is required"),
 });
 
 // Register form schema

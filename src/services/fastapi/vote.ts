@@ -43,7 +43,9 @@ export class RateLimitError extends Error {
   /** Seconds until the next request slot opens (from Retry-After header). */
   retryAfter: number;
   constructor(retryAfter: number) {
-    super("rate_limit");
+    // Never shown as is — callers check `instanceof RateLimitError` and show their own copy
+    super("429: Too many requests");
+    this.name = "RateLimitError";
     this.retryAfter = retryAfter;
   }
 }
@@ -109,7 +111,7 @@ export async function fetchFixtures(
     for (const status of statusFilters) params.append("status", status);
   }
 
-  const res = await fetch(
+  const res = await backendFetch(
     `${BACKEND_URL}/api/v1/votes/fixtures?${params.toString()}`,
     voteFetchInit(),
   );
@@ -153,7 +155,8 @@ export async function fetchFixtureVotes(
  * -1 => tomorrow
  *  0 => today
  *  1+ => yesterday (backend supports yesterday/today/tomorrow)
- * Refetches every 3 min for live status updates.
+ * Today refetches every 3 min for live status updates; yesterday and tomorrow don't change
+ * while you look at them, so they are not polled.
  */
 export function useFixtures(
   dateOffset: number = 0,
@@ -173,7 +176,7 @@ export function useFixtures(
           : undefined,
       ),
     staleTime: 3 * 60 * 1000,
-    refetchInterval: 3 * 60 * 1000,
+    refetchInterval: dateOffset === 0 ? 3 * 60 * 1000 : false,
     refetchOnWindowFocus: false,
   });
 }
@@ -221,6 +224,8 @@ export function useSubmitVote() {
   const queryClient = useQueryClient();
   return useMutation<FixtureVoteResponse, Error, FixtureVoteCreate>({
     mutationFn: submitVote,
+    // Every vote UI shows its own message next to the buttons (rate limit, voting closed)
+    meta: { errorFeedback: "inline" },
     onSuccess: (data) => {
       // Invalidate all date-offset variants of the fixtures results
       queryClient.invalidateQueries({ queryKey: ["votes", "fixtures"] });
@@ -255,7 +260,7 @@ export function useVote() {
  * dismissed the popup since the last 00:30 UTC daily reset.
  */
 export async function fetchVoteTodayPopup(): Promise<{ show: boolean }> {
-  const res = await fetch(
+  const res = await backendFetch(
     `${BACKEND_URL}/api/v1/popup/vote-today`,
     voteFetchInit(),
   );
@@ -274,10 +279,15 @@ export async function dismissVoteTodayPopup(): Promise<{ success: boolean }> {
   return handleResponse<{ success: boolean }>(res);
 }
 
-export function useVoteTodayPopup() {
+/**
+ * The endpoint needs an account (401 otherwise) — pass `enabled: false` for signed-out
+ * visitors, whose dismissal lives in localStorage instead.
+ */
+export function useVoteTodayPopup(options?: { enabled?: boolean }) {
   return useQuery<{ show: boolean }, VoteError>({
     queryKey: ["popup", "vote-today"],
     queryFn: fetchVoteTodayPopup,
+    enabled: options?.enabled ?? true,
     staleTime: Infinity, // backend is source of truth; invalidated manually at reset
     refetchOnWindowFocus: false,
     refetchOnMount: true,
@@ -288,6 +298,8 @@ export function useDismissVoteTodayPopup() {
   const queryClient = useQueryClient();
   return useMutation<{ success: boolean }, Error>({
     mutationFn: dismissVoteTodayPopup,
+    // Bookkeeping only: if it fails the popup simply shows again next visit
+    meta: { errorFeedback: "none" },
     onSuccess: () => {
       // Immediately reflect dismissal in the cache so other hooks see show: false
       queryClient.setQueryData(["popup", "vote-today"], { show: false });

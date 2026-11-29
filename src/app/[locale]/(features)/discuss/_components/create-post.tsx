@@ -96,7 +96,10 @@ export default function CreatePost({
     moderationPhase === "pending_moderation",
     (status) => {
       setModerationPhase(status === "published" ? "approved" : "rejected");
-      queryClient.invalidateQueries({ queryKey: ["posts"] });
+      // Every list the new post can appear in, not only the main feed
+      for (const root of ["posts", "groupPosts", "userPosts"]) {
+        queryClient.invalidateQueries({ queryKey: [root] });
+      }
     },
     () => setModerationPhase("timed_out"),
   );
@@ -121,12 +124,11 @@ export default function CreatePost({
     return grouped;
   }, [tagsData]);
 
+  // One league per post. The backend accepts a single sport tag (league / team / player) and
+  // answers 400 for more — but only after the post itself was created, which left an
+  // untagged post behind and an open dialog inviting a duplicate.
   const handleTagToggle = (tagId: number) => {
-    if (selectedTagIds.includes(tagId)) {
-      setSelectedTagIds(selectedTagIds.filter((id) => id !== tagId));
-    } else {
-      setSelectedTagIds([...selectedTagIds, tagId]);
-    }
+    setSelectedTagIds(selectedTagIds.includes(tagId) ? [] : [tagId]);
   };
 
   // Handle focus restoration after dropdown closes
@@ -263,12 +265,18 @@ export default function CreatePost({
         group_id: groupId || null,
       });
 
-      // Add tags if any are selected
+      // Add tags if any are selected. The post already exists at this point, so a tagging
+      // failure must not keep the dialog open (a second submit would post it twice); the
+      // failure is reported by the global mutation toast.
       if (selectedTagIds.length > 0) {
-        await addTagsMutation.mutateAsync({
-          postId: newPost.id,
-          data: { tag_ids: selectedTagIds },
-        });
+        try {
+          await addTagsMutation.mutateAsync({
+            postId: newPost.id,
+            data: { tag_ids: selectedTagIds },
+          });
+        } catch (tagError) {
+          console.error("Post created, but tagging failed:", tagError);
+        }
       }
 
       // Only close dialog and reset state if mutations succeeded
@@ -517,13 +525,11 @@ export default function CreatePost({
                 )}
               />
             </div>
-            {(createPostMutation.isError || addTagsMutation.isError) && (
-              <p className="text-sm px-1 py-1 text-red-500">
+            {createPostMutation.isError && (
+              <p role="alert" className="text-sm px-1 py-1 text-red-500">
                 {createPostMutation.error instanceof Error
                   ? createPostMutation.error.message
-                  : addTagsMutation.error instanceof Error
-                    ? addTagsMutation.error.message
-                    : t("createFailed")}
+                  : t("createFailed")}
               </p>
             )}
 

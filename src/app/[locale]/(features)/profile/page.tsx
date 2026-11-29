@@ -17,6 +17,9 @@ import UserPredictions from "@/app/[locale]/(features)/profile/_components/user-
 import ProfileShell, {
   ProfilePageSkeleton,
 } from "@/app/[locale]/(features)/profile/_components/profile-shell";
+import { loginHref } from "@/lib/login-redirect";
+import LoadError from "@/components/common/load-error";
+import { httpStatusOf } from "@/lib/http-error";
 
 const VALID_TABS: ProfileTabId[] = [
   "user-info",
@@ -40,7 +43,7 @@ function MePageContent() {
     return isValidTab(tab) ? tab : "user-info";
   }, [searchParams]);
 
-  const { data: user, isLoading, error } = useCurrentUser();
+  const { data: user, isLoading, error, refetch } = useCurrentUser();
   const { data: publicProfile } = useUser(user?.id ?? null);
 
   const setActiveTab = (tab: ProfileTabId) => {
@@ -49,11 +52,18 @@ function MePageContent() {
     router.push(`/profile?${params.toString()}`, { scroll: false });
   };
 
+  // 401 = signed out, 403 = account not usable (unverified / deactivated): both need the
+  // login screen. Anything else is an outage and gets a retry instead of an endless skeleton.
+  const needsSignIn =
+    !user && !!error && [401, 403].includes(httpStatusOf(error) ?? 0);
+
   useEffect(() => {
-    if (error && error instanceof Error && error.message.includes("401")) {
-      router.push("/login");
-    }
-  }, [error, router]);
+    if (needsSignIn) router.push(loginHref());
+  }, [needsSignIn, router]);
+
+  if (!user && error && !needsSignIn && !isLoading) {
+    return <LoadError onRetry={() => refetch()} className="min-h-[50vh]" />;
+  }
 
   if (isLoading || !user) {
     return <ProfilePageSkeleton title={t("myProfile")} />;

@@ -24,6 +24,9 @@ const nextConfig: NextConfig = {
     contentDispositionType: "attachment",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     qualities: [50, 75],
+    // Club / league crests and avatars sit at stable URLs. With the default (60s) the
+    // optimizer re-fetched and re-encoded each of them once a minute per size.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
     remotePatterns: [
       {
         protocol: "https",

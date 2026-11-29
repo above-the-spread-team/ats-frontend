@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { getFixtureStatus } from "@/data/fixture-status";
 import { gamePath } from "@/lib/game-url";
+import { toLocalDateParam } from "@/lib/format";
 import { LEAGUE_IDS } from "@/data/league-ids";
 import {
   useFixturesLive,
@@ -40,14 +41,6 @@ function formatGoals(value: number | null): string {
   return value.toString();
 }
 
-function formatDate(dateString: string): string {
-  const date = new Date(dateString);
-  return date.toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
 
 export default function Fixtures() {
   const [api, setApi] = useState<CarouselApi>();
@@ -185,7 +178,7 @@ export default function Fixtures() {
       <div className="w-full">
         <Link href="/games" className="group">
           <div className="bg-gradient-to-br from-primary/50 via-card/40 to-slate-900/5 dark:to-slate-900 cursor-pointer min-h-[110px] flex items-center justify-center gap-3 transition-colors">
-            <IoFootball className="w-6 h-6 md:w-8 md:h-8 text-primary" />
+            <IoFootball className="w-6 h-6 md:w-8 md:h-8 text-primary-font" />
             <span className="text-muted-foreground group-hover:text-primary-font text-sm md:text-base font-medium transition-colors">
               {t("noFixturesAvailable")}
             </span>
@@ -210,7 +203,12 @@ export default function Fixtures() {
           const statusInfo = getFixtureStatus(fixture.fixture.status.short);
           const isInPlay = statusInfo.type === "In Play";
           const hasStarted = isInPlay || statusInfo.type === "Finished";
-          const currentDateStr = formatDate(fixture.fixture.date);
+          // Machine-readable day for the match page's "back to that day" link. This used to
+          // be a display string ("Nov 29, 2026" / "2026年11月29日") that the games page
+          // could not parse outside English.
+          const currentDateStr = toLocalDateParam(
+            new Date(fixture.fixture.date),
+          );
           const detailUrl = `${gamePath({
             id: fixture.fixture.id,
             home: fixture.teams.home.name,

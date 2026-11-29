@@ -2,6 +2,8 @@ import { backendFetch } from "@/lib/backend-fetch";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { User, AuthError } from "@/type/fastapi/user";
 import { getAuthHeader, clearStoredToken, storeToken } from "./token-storage";
+import { isRetryableError } from "@/lib/http-error";
+import { resetSessionQueries } from "@/lib/session-queries";
 
 const BACKEND_URL =
   process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
@@ -120,18 +122,48 @@ export async function getCurrentUser(): Promise<User> {
   });
 
   if (!response.ok) {
-    // If 401, throw a specific error that includes status code
     if (response.status === 401) {
+      // The stored token only exists as the Safari stand-in for the HttpOnly cookie. Once the
+      // backend rejects the session it must go: otherwise every later request keeps sending
+      // a dead token, and "is there a token?" checks keep treating the visitor as signed in.
+      clearStoredToken();
       throw new Error("401: Not authenticated");
     }
     const error: AuthError = await response.json().catch(() => ({
       detail: "Failed to get user information",
     }));
+    if (response.status === 403) {
+      // Deactivated account or unverified email: not a usable session either
+      clearStoredToken();
+      throw new Error(`403: ${error.detail || "Account is not active"}`);
+    }
     throw new Error(error.detail || "Failed to get user information");
   }
 
   const user: User = await response.json();
+
+  // An unverified account cannot do anything (every authenticated endpoint answers 403),
+  // so it must not count as "signed in" — the header would show an account whose every
+  // action fails. Older backends still answer 200 here for such accounts.
+  if (user.email_verified === false) {
+    await discardUnverifiedSession();
+    throw new Error("403: Email not verified");
+  }
+
   return user;
+}
+
+/** Drop the token and the cookie of a session that belongs to an unverified account. */
+export async function discardUnverifiedSession(): Promise<void> {
+  clearStoredToken();
+  try {
+    await backendFetch(`${BACKEND_URL}/api/auth/logout`, {
+      method: "POST",
+      credentials: "include",
+    });
+  } catch {
+    // Best effort: the cookie simply stays until it expires
+  }
 }
 
 /**
@@ -156,7 +188,6 @@ export async function logout(): Promise<void> {
     console.error("Logout error:", error);
   } finally {
     clearStoredToken();
-    window.dispatchEvent(new Event("logout"));
   }
 }
 
@@ -170,18 +201,9 @@ export function useCurrentUser(options?: { enabled?: boolean }) {
     queryKey: ["currentUser"],
     queryFn: getCurrentUser,
     enabled: options?.enabled !== false, // Default to true, but can be disabled
-    retry: (failureCount, error) => {
-      // Don't retry on 401 (unauthorized) - user is not authenticated
-      const message =
-        error instanceof Error ? error.message : String(error ?? "");
-      if (
-        message.includes("401") ||
-        message.includes("Not authenticated")
-      ) {
-        return false;
-      }
-      return failureCount < 1; // Retry once for other errors
-    },
+    // "Not signed in" (401/403) is an answer, not a failure — only retry real outages, once
+    retry: (failureCount, error) =>
+      isRetryableError(error) && failureCount < 1,
     staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
     // When query fails with 401, clear the data immediately
     // This ensures UI updates immediately after logout
@@ -200,32 +222,15 @@ export function useLogout() {
 
   return useMutation({
     mutationFn: logout,
-    onSuccess: () => {
-      // Cancel any ongoing queries first
-      queryClient.cancelQueries({ queryKey: ["currentUser"] });
-
-      // Reset query state completely - this clears data and resets status
-      // This ensures components see the change immediately
-      queryClient.resetQueries({
-        queryKey: ["currentUser"],
-        exact: true,
-      });
-
-      // Set data to undefined to ensure UI updates
+    // The caller navigates to /login either way; nothing useful to say on failure
+    meta: { errorFeedback: "none" },
+    // onSettled, not onSuccess: the local token is gone whatever the server answered, so
+    // nothing the previous account fetched may stay on screen or in the cache.
+    onSettled: async () => {
+      await queryClient.cancelQueries();
+      // Show "signed out" immediately instead of waiting for the refetch to come back 401
       queryClient.setQueryData(["currentUser"], undefined);
-
-      // Invalidate to mark as stale and trigger refetch
-      // The refetch will get 401 and properly update the error state
-      queryClient.invalidateQueries({
-        queryKey: ["currentUser"],
-        refetchType: "active",
-      });
-
-      // Clear all user-specific cached data on logout / account switch
-      queryClient.removeQueries({ queryKey: ["userGroups"] });
-      queryClient.removeQueries({ queryKey: ["notifications"] });
-      queryClient.removeQueries({ queryKey: ["votes"] });
-      queryClient.removeQueries({ queryKey: ["popup", "vote-today"] });
+      resetSessionQueries(queryClient);
     },
   });
 }
