@@ -97,7 +97,7 @@ function articleOgImage(news: NewsResponse) {
 }
 
 interface PageProps {
-  params: Promise<{ locale: string; "new-id": string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }
 
 // Rendered per request — deliberately NOT statically cached.
@@ -114,7 +114,7 @@ interface PageProps {
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
-  const { locale, "new-id": newId } = await params;
+  const { locale, slug: newId } = await params;
   const newsId = parseArticleId(newId);
   const tArticles = await getTranslations({ locale, namespace: "articles" });
   if (newsId === null) return { title: tArticles("notFound") };
@@ -163,7 +163,7 @@ export async function generateMetadata({
 }
 
 export default async function NewsDetailPage({ params }: PageProps) {
-  const { locale, "new-id": newId } = await params;
+  const { locale, slug: newId } = await params;
   const newsId = parseArticleId(newId);
 
   // Lets next-intl take the locale from the URL instead of reading request headers
