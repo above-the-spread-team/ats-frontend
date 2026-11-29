@@ -2,8 +2,6 @@ import { backendFetch } from "@/lib/backend-fetch";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { User, AuthError } from "@/type/fastapi/user";
 import { storeToken, getAuthHeader } from "./token-storage";
-import { discardUnverifiedSession } from "./oauth";
-import { resetSessionQueries } from "@/lib/session-queries";
 
 const BACKEND_URL =
   process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
@@ -102,39 +100,22 @@ export async function login(data: LoginRequest): Promise<LoginResponse> {
   });
 
   if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    // 422 sends `detail` as a list of field errors — never hand that to `new Error`
-    // (it used to render as "[object Object]")
-    const detail =
-      typeof errorData?.detail === "string"
-        ? errorData.detail
-        : Array.isArray(errorData?.detail) &&
-            typeof errorData.detail[0]?.msg === "string"
-          ? errorData.detail[0].msg
-          : "";
+    const error: AuthError = await response.json().catch(() => ({
+      detail: "Login failed",
+    }));
 
     // Handle specific error cases
     if (response.status === 401) {
-      throw new Error(detail || "Invalid email or password");
+      throw new Error(error.detail || "Invalid email or password");
     }
     if (response.status === 403) {
-      throw new Error(detail || "User account is inactive");
-    }
-    if (response.status === 429) {
-      throw new Error("429: Too many login attempts. Please wait a minute and try again.");
+      throw new Error(error.detail || "User account is inactive");
     }
 
-    throw new Error(detail || "Login failed. Please try again.");
+    throw new Error(error.detail || "Login failed. Please try again.");
   }
 
   const result: LoginResponse = await response.json();
-
-  // Unverified address: the login page sends the user to /email-verify. Keeping the token
-  // would leave a session that looks signed in while every action answers 403.
-  if (result.warning || result.user?.email_verified === false) {
-    await discardUnverifiedSession();
-    return result;
-  }
 
   // Safari compatibility: Store token from response body if available
   // Backend always includes token in response body for Safari compatibility
@@ -152,7 +133,6 @@ export async function login(data: LoginRequest): Promise<LoginResponse> {
 export function useRegister() {
   return useMutation<RegisterResponse, Error, RegisterRequest>({
     mutationFn: register,
-    meta: { errorFeedback: "inline" },
   });
 }
 
@@ -177,7 +157,7 @@ export interface VerifyEmailResponse {
  * Frontend handles redirect to home page
  */
 export async function verifyEmail(token: string): Promise<VerifyEmailResponse> {
-  const response = await backendFetch(
+  const response = await fetch(
     `${BACKEND_URL}/api/auth/verify-email?token=${encodeURIComponent(token)}`,
     {
       method: "GET",
@@ -287,11 +267,8 @@ export function useLogin() {
 
   return useMutation<LoginResponse, Error, LoginRequest>({
     mutationFn: login,
-    meta: { errorFeedback: "inline" },
     onSuccess: () => {
-      // New identity: refetch who we are and forget everything fetched while signed out
-      // (or as another account) — reactions, votes, group membership, leaderboard rank…
-      resetSessionQueries(queryClient);
+      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
     },
   });
 }
@@ -310,9 +287,8 @@ export function useVerifyEmail() {
     string
   >({
     mutationFn: verifyEmail,
-    meta: { errorFeedback: "inline" },
     onSuccess: () => {
-      resetSessionQueries(queryClient);
+      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
     },
   });
 }
@@ -323,7 +299,6 @@ export function useVerifyEmail() {
 export function useResendVerification() {
   return useMutation<ResendVerificationResponse, Error, string>({
     mutationFn: resendVerification,
-    meta: { errorFeedback: "inline" },
   });
 }
 
@@ -463,7 +438,6 @@ export async function resetPassword(
 export function useForgotPassword() {
   return useMutation<ForgotPasswordResponse, Error, string>({
     mutationFn: forgotPassword,
-    meta: { errorFeedback: "inline" },
   });
 }
 
@@ -473,7 +447,6 @@ export function useForgotPassword() {
 export function useResetPassword() {
   return useMutation<ResetPasswordResponse, Error, ResetPasswordRequest>({
     mutationFn: resetPassword,
-    meta: { errorFeedback: "inline" },
   });
 }
 
@@ -549,13 +522,8 @@ export function useUploadUserIcon() {
   return useMutation<UploadIconResponse, Error, File>({
     mutationFn: uploadUserIcon,
     onSuccess: () => {
-      // The avatar is shown from several caches: the session user (header), the public
-      // profile (["user", id]) and every post / comment list that embeds the author.
+      // Invalidate and refetch current user to update avatar_url
       queryClient.invalidateQueries({ queryKey: ["currentUser"] });
-      queryClient.invalidateQueries({ queryKey: ["user"] });
-      for (const root of ["posts", "post", "userPosts", "groupPosts", "comments", "commentReplies", "newsComments", "newsCommentReplies"]) {
-        queryClient.invalidateQueries({ queryKey: [root], refetchType: "none" });
-      }
     },
   });
 }

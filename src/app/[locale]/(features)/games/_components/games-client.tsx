@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Eye, EyeClosed, Clock8, ChevronRight } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import FullPage from "@/components/common/full-page";
 import Loading from "@/components/common/loading";
 import Datepicker from "./datepicker";
@@ -18,11 +18,6 @@ import TeamInfo from "./team";
 import { Switch } from "@/components/ui/switch";
 import { useFixtures } from "@/services/football-api/fixtures";
 import { useUserTimezone } from "@/hooks/use-user-timezone";
-import {
-  formatClockTime,
-  parseLocalDateParam,
-  toLocalDateParam,
-} from "@/lib/format";
 
 interface LeagueGroup {
   leagueId: number;
@@ -35,10 +30,19 @@ interface LeagueGroup {
   fixtures: FixtureResponseItem[];
 }
 
-// Local calendar days on both sides: `new Date("2026-11-29")` is midnight UTC, which reads
-// back as Nov 28 west of Greenwich — the page showed (and rewrote the URL to) the day before.
-const formatDateParam = toLocalDateParam;
-const parseDateParam = parseLocalDateParam;
+function formatDateParam(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function parseDateParam(dateStr: string | null): Date | null {
+  if (!dateStr) return null;
+  const date = new Date(dateStr);
+  if (isNaN(date.getTime())) return null;
+  return date;
+}
 
 function groupFixturesByLeague(fixtures: FixtureResponseItem[]): LeagueGroup[] {
   const map = new Map<number, LeagueGroup>();
@@ -83,7 +87,6 @@ function FixturesContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const t = useTranslations("games");
-  const locale = useLocale();
   const today = useMemo(() => new Date(), []);
 
   // Initialize date from URL or use today
@@ -110,7 +113,6 @@ function FixturesContent() {
     data: fixturesData,
     isLoading,
     error: queryError,
-    refetch,
   } = useFixtures(selectedDate, timezone);
 
   const fixtures = useMemo(
@@ -185,7 +187,7 @@ function FixturesContent() {
         setSelectedDate={setSelectedDate}
       />
       {meta.parameters && (
-        <div className="flex  mx-auto px-6 md:px-8 flex-row items-center justify-between text-xs md:text-sm font-bold dark:text-mygray text-primary-font">
+        <div className="flex  mx-auto px-6 md:px-8 flex-row items-center justify-between text-xs md:text-sm font-bold dark:text-mygray text-primary">
           <div className="flex items-center gap-2">
             <Clock8 className="w-4 h-4" />{" "}
             <p>{meta.parameters.timezone ?? timezone}</p>
@@ -217,7 +219,7 @@ function FixturesContent() {
         <FullPage center>
           <FixturesError
             message={error}
-            onRetry={() => refetch()}
+            onRetry={() => setSelectedDate(new Date(selectedDate))}
           />
         </FullPage>
       )}
@@ -237,7 +239,7 @@ function FixturesContent() {
                 key={group.leagueId}
               >
                 <Link
-                  className="flex ml-2   items-center gap-1 hover:text-primary-font"
+                  className="flex ml-2   items-center gap-1 hover:text-primary"
                   href={`/stats/${group.leagueId}?season=${group.season}&tab=standings`}
                 >
                   <p className="text-sm  md:text-base text-center font-semibold ">
@@ -251,11 +253,14 @@ function FixturesContent() {
                   );
                   const isInPlay = statusInfo.type === "In Play";
                   const hasStarted = isInPlay || statusInfo.type === "Finished";
-                  const kickoffTime = formatClockTime(
+                  const kickoffTime = new Date(
                     fixture.fixture.date,
-                    locale,
-                    fixture.fixture.timezone,
-                  );
+                  ).toLocaleTimeString(undefined, {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: false,
+                    timeZone: fixture.fixture.timezone,
+                  });
 
                   const borderClass = isInPlay
                     ? "border-l-[6px] border-transparent"

@@ -2,7 +2,7 @@
 
 import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { isNavItemActive, mobileNavItems } from "@/data/nav";
+import { mobileNavItems } from "@/data/nav";
 
 export default function MobileNav() {
   const pathname = usePathname();
@@ -13,13 +13,17 @@ export default function MobileNav() {
       <div className="grid grid-cols-5 h-11">
         {mobileNavItems.map((item) => {
           const Icon = item.icon;
-            const isActive = isNavItemActive(item, pathname);
+          const itemPathname = item.href.split("?")[0];
+          const isActive =
+            itemPathname === "/"
+              ? pathname === "/"
+              : pathname === itemPathname ||
+                pathname.startsWith(`${itemPathname}/`);
 
           return (
             <Link
               key={item.href}
               href={item.href}
-              aria-current={isActive ? "page" : undefined}
               className={`flex flex-col items-center py-1 justify-center gap-0.5 transition-all duration-300 ${
                 isActive
                   ? "text-white bg-primary-active"

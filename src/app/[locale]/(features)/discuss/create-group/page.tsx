@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useCurrentUser } from "@/services/fastapi/oauth";
 import CreateEditGroup from "../_components/create-edit-group";
-import { loginHref } from "@/lib/login-redirect";
 
 export default function CreateGroupPage() {
   const router = useRouter();
@@ -13,7 +12,7 @@ export default function CreateGroupPage() {
   // Redirect to login if not authenticated
   useEffect(() => {
     if (!isLoadingUser && !currentUser) {
-      router.push(loginHref());
+      router.push("/login");
     }
   }, [currentUser, isLoadingUser, router]);
 

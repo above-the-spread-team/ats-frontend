@@ -29,8 +29,6 @@ import { useFixture } from "@/services/football-api/fixtures";
 import { getFixtureStatus } from "@/data/fixture-status";
 import { useUserTimezone } from "@/hooks/use-user-timezone";
 import type { FixtureResponseItem } from "@/type/footballapi/fixture";
-import { goBackOr } from "@/lib/navigation-back";
-import { parseLocalDateParam } from "@/lib/format";
 
 type TabType =
   | "lineups"
@@ -118,8 +116,6 @@ function GameDetailContent({
   const searchParams = useSearchParams();
   const router = useRouter();
   const dateParam = searchParams.get("date");
-  // Only a real YYYY-MM-DD is carried back into the games URL
-  const backDate = parseLocalDateParam(dateParam) ? dateParam : null;
 
   // Get tab from URL or default to predictions
   const tabParam = searchParams.get("tab") as TabType;
@@ -216,10 +212,10 @@ function GameDetailContent({
           <button
             onClick={() => {
               // Preserve date parameter when going back
-              if (backDate) {
-                router.push(`/games?date=${backDate}`);
+              if (dateParam) {
+                router.push(`/games?date=${dateParam}`);
               } else {
-                goBackOr(router, "/games");
+                router.back();
               }
             }}
             className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mx-auto"
@@ -274,10 +270,10 @@ function GameDetailContent({
             <button
               onClick={() => {
                 // Preserve date parameter when going back
-                if (backDate) {
-                  router.push(`/games?date=${backDate}`);
+                if (dateParam) {
+                  router.push(`/games?date=${dateParam}`);
                 } else {
-                  goBackOr(router, "/games");
+                  router.back();
                 }
               }}
               className="flex items-center gap-2 py-2 md:py-3 text-sm font-semibold text-white hover:text-muted-foreground transition-colors w-fit"

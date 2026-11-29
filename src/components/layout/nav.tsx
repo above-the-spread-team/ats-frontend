@@ -3,7 +3,7 @@
 import { Link } from "@/i18n/navigation";
 import { usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { isNavItemActive, navItems } from "@/data/nav";
+import { navItems } from "@/data/nav";
 
 export default function Nav() {
   const pathname = usePathname();
@@ -13,13 +13,17 @@ export default function Nav() {
     <nav className="hidden md:flex justify-center items-center px-6 h-8 bg-primary-active">
       {navItems.map((item) => {
         const Icon = item.icon;
-        const isActive = isNavItemActive(item, pathname);
+        const itemPathname = item.href.split("?")[0];
+        const isActive =
+          itemPathname === "/"
+            ? pathname === "/"
+            : pathname === itemPathname ||
+              pathname.startsWith(`${itemPathname}/`);
 
         return (
           <Link
             key={item.href}
             href={item.href}
-            aria-current={isActive ? "page" : undefined}
             className={`flex items-center gap-2  h-8 px-6 transition-all duration-300 cursor-pointer ${
               isActive
                 ? "bg-primary text-white"

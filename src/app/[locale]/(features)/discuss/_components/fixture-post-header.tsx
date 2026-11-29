@@ -14,16 +14,12 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { CheckCircle2, MessageCircle, Vote as VoteIcon } from "lucide-react";
-import {
-  RateLimitError,
-  useFixtureVotes,
-  useVote,
-} from "@/services/fastapi/vote";
+import { useFixtureVotes, useVote } from "@/services/fastapi/vote";
 import VoteColor from "@/components/common/vote-color";
 import { VotingBar } from "@/components/common/voting-bar";
 import type { GroupResponse } from "@/type/fastapi/groups";
 import type { FixtureVotesResult, VoteChoice } from "@/type/fastapi/vote";
-import { isVotingOpen } from "@/data/fixture-status";
+import { isFixtureNotStartedStatus } from "@/data/fixture-status";
 const VOTE_SEGMENTS: VoteChoice[] = ["home", "draw", "away"];
 
 const VOTE_BUTTONS: {
@@ -154,8 +150,7 @@ function FixtureVoteButton({
   const [error, setError] = useState<string | null>(null);
 
   const yourVote = data?.user_vote ?? null;
-  // Closed at kick-off even if the status has not caught up yet (same rule as the backend)
-  const votingOpen = isVotingOpen(fixtureStatusShort, data?.match_date);
+  const votingOpen = isFixtureNotStartedStatus(fixtureStatusShort);
   const triggerDisabled = yourVote != null || !votingOpen;
 
   const subtitle = useMemo(() => {
@@ -170,13 +165,13 @@ function FixtureVoteButton({
       await vote(voteFixtureId, choice);
       setOpen(false);
     } catch (e) {
-      if (e instanceof RateLimitError) {
-        setError(t("tooManyVotes"));
-        return;
-      }
       const msg = e instanceof Error ? e.message : t("failedToSubmit");
       if (msg.toLowerCase().includes("already voted")) {
         setOpen(false);
+        return;
+      }
+      if (msg.toLowerCase().includes("rate limit")) {
+        setError(t("tooManyVotes"));
         return;
       }
       setError(msg);
@@ -231,7 +226,7 @@ function FixtureVoteButton({
           {yourVote ? (
             <div className="flex items-center gap-3 py-2 px-3 rounded-lg bg-muted/40 border border-border">
               <span className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                <CheckCircle2 className="w-4 h-4 text-primary-font" />
+                <CheckCircle2 className="w-4 h-4 text-primary" />
               </span>
               <div className="flex-1 min-w-0">
                 <p className="text-[11px] text-muted-foreground">

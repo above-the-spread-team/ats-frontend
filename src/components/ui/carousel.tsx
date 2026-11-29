@@ -216,7 +216,7 @@ const CarouselPrevious = React.forwardRef<
       onClick={scrollPrev}
       {...props}
     >
-      <ChevronLeft className="h-4 text-primary-active dark:text-primary-font  w-4 scale-150" />
+      <ChevronLeft className="h-4 text-primary-active dark:text-primary  w-4 scale-150" />
       <span className="sr-only">Previous slide</span>
     </Button>
   );
@@ -245,7 +245,7 @@ const CarouselNext = React.forwardRef<
       onClick={scrollNext}
       {...props}
     >
-      <ChevronRight className="h-4 text-primary-active dark:text-primary-font w-4 scale-150" />
+      <ChevronRight className="h-4 text-primary-active dark:text-primary w-4 scale-150" />
       <span className="sr-only">Next slide</span>
     </Button>
   );

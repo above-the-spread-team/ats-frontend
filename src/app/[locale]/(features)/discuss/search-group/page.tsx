@@ -28,7 +28,6 @@ import { useCurrentUser } from "@/services/fastapi/oauth";
 import { useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 import GroupTagFilter from "../_components/group-tag-filter";
-import { loginHref } from "@/lib/login-redirect";
 
 export default function SearchGroupPage() {
   const t = useTranslations("discuss");
@@ -80,7 +79,7 @@ export default function SearchGroupPage() {
     }
 
     if (!currentUser) {
-      router.push(loginHref());
+      router.push("/login");
       return;
     }
 
@@ -213,7 +212,7 @@ export default function SearchGroupPage() {
                         </div>
                       ) : (
                         <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                          <Users className="w-6 h-6 text-primary-font" />
+                          <Users className="w-6 h-6 text-primary" />
                         </div>
                       )}
 

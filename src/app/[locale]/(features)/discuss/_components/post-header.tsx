@@ -38,7 +38,6 @@ import { useCurrentUser } from "@/services/fastapi/oauth";
 import type { GroupResponse } from "@/type/fastapi/groups";
 import ConfirmDialog from "@/components/common/popup";
 import { Tag } from "@/components/common/tag";
-import { loginHref } from "@/lib/login-redirect";
 
 interface PostHeaderProps {
   groupData: GroupResponse | null;
@@ -122,7 +121,7 @@ export default function PostHeader({
                 </div>
               ) : (
                 <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                  <Users className="w-8 h-8 md:w-10 md:h-10 text-primary-font" />
+                  <Users className="w-8 h-8 md:w-10 md:h-10 text-primary" />
                 </div>
               )}
               <div className="flex-1 flex flex-col gap-2 min-w-0">
@@ -143,7 +142,7 @@ export default function PostHeader({
                       groupData.description.length > 100 && (
                         <button
                           onClick={() => setExpandDescription(true)}
-                          className="mt-1 text-xs md:text-sm font-medium text-primary-font hover:text-primary-font/80 transition-colors inline-flex items-center gap-0.5"
+                          className="mt-1 text-xs md:text-sm font-medium text-primary hover:text-primary/80 transition-colors inline-flex items-center gap-0.5"
                         >
                           {t("readMore")}
                           <ChevronDown className="w-3.5 h-3.5" />
@@ -153,7 +152,7 @@ export default function PostHeader({
                       groupData.description.length > 100 && (
                         <button
                           onClick={() => setExpandDescription(false)}
-                          className="mt-1 text-xs md:text-sm font-medium text-primary-font hover:text-primary-font/80 transition-colors flex items-center gap-1"
+                          className="mt-1 text-xs md:text-sm font-medium text-primary hover:text-primary/80 transition-colors flex items-center gap-1"
                         >
                           {t("readLess")}
                           <ChevronDown className="w-3.5 h-3.5 rotate-180" />
@@ -223,7 +222,7 @@ export default function PostHeader({
                   followerStatus={followerStatus}
                   onFollow={async () => {
                     if (!currentUser) {
-                      router.push(loginHref());
+                      router.push("/login");
                       return;
                     }
                     try {

@@ -33,7 +33,6 @@ import GroupFollower from "./group-follower";
 import PostHeader from "./post-header";
 import FixturePostHeader from "./fixture-post-header";
 import { useScroll } from "../_contexts/scroll-context";
-import { loginHref } from "@/lib/login-redirect";
 
 interface PostContentProps {
   groupId?: number | null; // null for all posts, number for specific group
@@ -92,7 +91,6 @@ export default function PostContent({
     selectedTagIds.length > 0 ? selectedTagIds : undefined, // tagIds
     dateRange,
     sortBy,
-    !isGroupMode, // the feed is not shown (and was fetched for nothing) inside a group
   );
 
   // Use group posts if in group mode, otherwise use all posts
@@ -103,9 +101,8 @@ export default function PostContent({
   // Get current user
   const { data: currentUser } = useCurrentUser();
 
-  // Get user's groups to check if following (needs an account — skip for visitors,
-  // who would only collect a 401)
-  const { data: userGroupsData } = useUserGroups(1, 100, !!currentUser);
+  // Get user's groups to check if following
+  const { data: userGroupsData } = useUserGroups(1, 100);
   // Get all groups to check follower_status (needed for pending/banned status)
   const { data: allGroupsData } = useAllGroups(1, 100);
 
@@ -117,18 +114,12 @@ export default function PostContent({
 
   // Get follower_status for current group (if in group mode)
   const followerStatus = useMemo(() => {
-    if (!isGroupMode || !groupId) {
+    if (!isGroupMode || !groupId || !allGroupsData) {
       return null;
     }
-    // The group itself says how the viewer relates to it. The lookup in the first 100
-    // groups below is only the fallback for backends without that field — past 100 groups
-    // it lost members' status (members saw "Follow", private groups looked locked).
-    if (groupData && groupData.follower_status !== undefined) {
-      return groupData.follower_status;
-    }
-    const group = allGroupsData?.items.find((g) => g.id === groupId);
+    const group = allGroupsData.items.find((g) => g.id === groupId);
     return group?.follower_status ?? null;
-  }, [isGroupMode, groupId, groupData, allGroupsData]);
+  }, [isGroupMode, groupId, allGroupsData]);
 
   // Map posts to frontend format
   const posts = useMemo(() => {
@@ -161,7 +152,7 @@ export default function PostContent({
     if (currentUser) {
       setIsCreatePostOpen(true);
     } else {
-      router.push(loginHref());
+      router.push("/login");
     }
   };
 
@@ -258,9 +249,9 @@ export default function PostContent({
       return true;
     }
 
-    // Active follower can post
-    return followerStatus === "active" || userGroupIds.has(groupData.id);
-  }, [isGroupMode, currentUser, groupData, userGroupIds, followerStatus]);
+    // Active follower can post (group is in userGroupsData)
+    return userGroupIds.has(groupData.id);
+  }, [isGroupMode, currentUser, groupData, userGroupIds]);
 
   return (
     <>

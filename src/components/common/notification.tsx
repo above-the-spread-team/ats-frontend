@@ -131,7 +131,7 @@ function useNotificationToasts(authenticated: boolean) {
     // Prefix invalidation covers list, unread count, and poll in one call
     queryClient.invalidateQueries({ queryKey: ["notifications"] });
     newItems.forEach((item) => {
-      const message = formatNotificationMessage(item, t);
+      const message = formatNotificationMessage(item);
       const link = getNotificationLink(item);
       const isPrediction = item.notification_type === "prediction_result";
       const isModeration = item.notification_type === "moderation_report";
@@ -208,9 +208,7 @@ export function NotificationBell({
   useNotificationToasts(authenticated);
 
   const t = useTranslations("notification");
-  // Relative-time strings live with the discuss copy
-  const td = useTranslations("discuss");
-  const { data: unreadData } = useUnreadCount(authenticated);
+  const { data: unreadData } = useUnreadCount();
   // Dropdown shows all (read+unread); poll is unread-only for toasts, so we keep both queries.
   const { data: notificationsData } = useNotifications(
     1,
@@ -356,10 +354,10 @@ export function NotificationBell({
                       <p
                         className={`text-sm  font-medium line-clamp-2 w-[210px] ${isRead ? "text-muted-foreground/80" : "text-foreground"}`}
                       >
-                        {formatNotificationMessage(item, t)}
+                        {formatNotificationMessage(item)}
                       </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
-                        {formatTimeAgo(item.created_at, td)}
+                        {formatTimeAgo(item.created_at)}
                       </p>
                     </div>
                     {!isRead && (

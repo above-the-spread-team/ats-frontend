@@ -160,7 +160,7 @@ export default function HomeRanking() {
                       />
                     </div>
                   )}
-                  <span className="font-semibold text-xs md:text-sm text-foreground truncate group-hover:text-primary-font transition-colors">
+                  <span className="font-semibold text-xs md:text-sm text-foreground truncate group-hover:text-primary transition-colors">
                     {standing.team.name}
                   </span>
                 </div>

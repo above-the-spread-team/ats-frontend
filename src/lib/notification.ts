@@ -1,72 +1,55 @@
 import type { NotificationItem } from "@/type/fastapi/notification";
 import { gamePath } from "@/lib/game-url";
 
-/** `useTranslations("notification")` — typed loosely so this file stays free of React. */
-export type NotificationTranslator = (
-  key: string,
-  values?: Record<string, string | number>,
-) => string;
-
 /**
- * Human-readable message for a notification ("Alice liked your post"), in the reader's
- * language. Types mirror `NotificationType` in ats-backend/app/models/notification.py —
- * add a case here (and a `notification.messages.*` string in all four locales) whenever
- * the backend gains one; unknown types fall back to a neutral sentence instead of leaking
- * the raw type name.
+ * Returns a human-readable message for a notification (e.g. "Alice liked your post").
  */
-export function formatNotificationMessage(
-  item: NotificationItem,
-  t: NotificationTranslator,
-): string {
-  const sender = item.sender?.username ?? t("someone");
-  const meta = item.metadata;
-
-  switch (item.notification_type) {
+export function formatNotificationMessage(item: NotificationItem): string {
+  const sender = item.sender?.username ?? "Someone";
+  const type = item.notification_type;
+  switch (type) {
     case "like":
-      return t("messages.like", { sender });
+      return `${sender} liked your post`;
     case "like_comment":
-      return t("messages.likeComment", { sender });
+      return `${sender} liked your comment`;
     case "comment":
-      return t("messages.comment", { sender });
+      return `${sender} commented on your post`;
     case "reply_to_comment":
-      return t("messages.replyToComment", { sender });
+      return `${sender} replied to your comment`;
     case "new_follower":
-      return t("messages.newFollower", { sender });
+      return `${sender} followed your group`;
     case "follow_request":
-      return t("messages.followRequest", { sender });
+      return `${sender} requested to follow a group`;
     case "follow_approved":
-      return t("messages.followApproved");
+      return `You were approved to join a group`;
+    case "follow_rejected":
+      return `Your request to join a group was declined`;
     case "banned":
-      return t("messages.banned");
-    case "unbanned":
-      return t("messages.unbanned");
-    case "removed_from_group":
-      return t("messages.removedFromGroup");
+      return `You were removed from a group`;
     case "group_deleted":
-      return t("messages.groupDeleted");
-    case "prediction_result":
+      return `A group you were in was deleted`;
+    case "prediction_result": {
+      const meta = item.metadata;
       if (
         meta &&
         typeof meta.home_team === "string" &&
         typeof meta.away_team === "string"
       ) {
-        return t("messages.predictionCorrectMatch", {
-          home: meta.home_team,
-          away: meta.away_team,
-        });
+        return `Your prediction for ${meta.home_team} vs ${meta.away_team} was correct!`;
       }
-      return t("messages.predictionCorrect");
+      return "Your fixture prediction was correct!";
+    }
     case "moderation_report": {
       const result =
-        meta && typeof meta.moderation_result === "string"
-          ? meta.moderation_result
+        item.metadata && typeof item.metadata.moderation_result === "string"
+          ? item.metadata.moderation_result
           : null;
-      if (result === "published") return t("messages.moderationApproved");
-      if (result === "rejected") return t("messages.moderationRejected");
-      return t("messages.moderationResult");
+      if (result === "published") return "Your post was approved and is now live!";
+      if (result === "rejected") return "Your post was rejected by moderation.";
+      return "Your post moderation result is available.";
     }
     default:
-      return t("messages.generic");
+      return `${sender} — ${type.replace(/_/g, " ")}`;
   }
 }
 
@@ -77,14 +60,6 @@ export function formatNotificationMessage(
 export function getNotificationLink(item: NotificationItem): string | null {
   const meta = item.metadata;
   if (!meta) return null;
-  // The group no longer exists (or the reader can no longer open it) — a link would 404
-  if (
-    item.notification_type === "group_deleted" ||
-    item.notification_type === "banned" ||
-    item.notification_type === "removed_from_group"
-  ) {
-    return null;
-  }
   if (typeof meta.post_id === "number") return `/discuss/${meta.post_id}`;
   if (typeof meta.fixture_id === "number")
     return gamePath({ id: meta.fixture_id });

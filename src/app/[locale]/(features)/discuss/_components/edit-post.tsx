@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
-import { toast } from "react-toastify";
 import {
   Dialog,
   DialogContent,
@@ -175,7 +174,7 @@ export default function EditPost({
     }
 
     try {
-      const updated = await updatePostMutation.mutateAsync({
+      await updatePostMutation.mutateAsync({
         postId,
         data: {
           content: content.trim(),
@@ -184,11 +183,6 @@ export default function EditPost({
       setContent("");
       onOpenChange(false);
       onSuccess?.();
-      // An edited post goes back through moderation and drops out of every list until it
-      // is approved — without a word it looked as if the edit had deleted the post.
-      if (updated.moderation_status === "pending_moderation") {
-        toast.info(t("editPendingModeration"));
-      }
     } catch (error) {
       console.error("Error updating post:", error);
       // Error is handled by the mutation, but we can show a toast here if needed

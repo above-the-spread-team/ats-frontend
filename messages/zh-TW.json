@@ -95,11 +95,7 @@
     "accuracy": "準確率",
     "player": "玩家",
     "team": "球隊",
-    "breadcrumb": "導覽路徑",
-    "minutesAgo": "{minutes} 分鐘前",
-    "errors": {
-      "rateLimited": "操作太頻繁，請稍後再試。"
-    }
+    "breadcrumb": "導覽路徑"
   },
   "articles": {
     "title": "新聞",
@@ -138,10 +134,7 @@
         "monthsAgo": "{count} 個月前",
         "yearsAgo": "{count} 年前",
         "recently": "最近"
-      },
-      "signInToComment": "登入後即可留言",
-      "loadMore": "載入更多留言",
-      "loadMoreReplies": "載入更多回覆"
+      }
     },
     "sources": "資料來源",
     "bettingTips": "投注提示",
@@ -162,8 +155,8 @@
     "removeDislike": "取消不喜歡",
     "back": "返回",
     "backToNews": "返回新聞列表",
-    "published": "發布於 <time></time>",
-    "updatedTime": "更新於 <time></time>",
+    "published": "發布於 {time}",
+    "updatedTime": "更新於 {time}",
     "time": {
       "justNow": "剛剛",
       "hoursAgo": "{hours} 小時前",
@@ -494,8 +487,7 @@
     "checkBackLater": "稍後再回來看看有沒有新群組",
     "noFixtures": "沒有比賽",
     "trySwitchingTabs": "試試切換其他分頁。",
-    "groupNotFoundDesc": "此群組不存在，或你沒有查看權限。",
-    "editPendingModeration": "您的修改正在審核中，通過後貼文會重新顯示。"
+    "groupNotFoundDesc": "此群組不存在，或你沒有查看權限。"
   },
   "profile": {
     "myProfile": "我的檔案",
@@ -978,8 +970,7 @@
     "noFixturesToday": "今天沒有賽程",
     "utcNotice": "🕐 所有賽程時間皆以 UTC 顯示",
     "tomorrowPreload": "明天的賽程將於 UTC 00:20 預先載入",
-    "allFinished": "所有比賽已結束或未安排 — 請明天再回來",
-    "matches": "{count} 場比賽"
+    "allFinished": "所有比賽已結束或未安排 — 請明天再回來"
   },
   "askLogin": {
     "membersOnly": "僅限會員",
@@ -993,26 +984,7 @@
     "viewAll": "查看全部",
     "noNotifications": "沒有通知",
     "group": "群組",
-    "someone": "有人",
-    "messages": {
-      "like": "{sender} 對您的貼文按讚",
-      "likeComment": "{sender} 對您的留言按讚",
-      "comment": "{sender} 在您的貼文留言",
-      "replyToComment": "{sender} 回覆了您的留言",
-      "newFollower": "{sender} 追蹤了您的群組",
-      "followRequest": "{sender} 申請追蹤您的群組",
-      "followApproved": "您加入群組的申請已通過",
-      "banned": "您已被群組封鎖",
-      "unbanned": "您在群組的封鎖已解除",
-      "removedFromGroup": "您已被移出群組",
-      "groupDeleted": "您加入的群組已被刪除",
-      "predictionCorrectMatch": "您對 {home} vs {away} 的預測命中了！",
-      "predictionCorrect": "您的賽事預測命中了！",
-      "moderationApproved": "您的貼文已通過審核並發布！",
-      "moderationRejected": "您的貼文未通過審核。",
-      "moderationResult": "您的貼文審核結果已出爐。",
-      "generic": "您有一則新通知"
-    }
+    "someone": "有人"
   },
   "leaderboard": {
     "tabOverall": "總計",

@@ -462,7 +462,7 @@ export default function CreateEditGroup({
                         size="sm"
                         onClick={() => handleTagToggle(tagId)}
                         disabled={isSubmitting}
-                        className="h-7 gap-2 text-xs rounded-full bg-gradient-to-r from-primary/10 to-primary/5 hover:from-primary/20 hover:to-primary/10 border border-primary/30 text-primary-font font-medium transition-all duration-200 hover:scale-105"
+                        className="h-7 gap-2 text-xs rounded-full bg-gradient-to-r from-primary/10 to-primary/5 hover:from-primary/20 hover:to-primary/10 border border-primary/30 text-primary font-medium transition-all duration-200 hover:scale-105"
                       >
                         {tag.name}
                         <X className="h-3 w-3" strokeWidth={2.5} />

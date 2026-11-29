@@ -1,11 +1,9 @@
 import { backendFetch } from "@/lib/backend-fetch";
 import {
-  keepPreviousData,
   useQuery,
   useInfiniteQuery,
   useMutation,
   useQueryClient,
-  type QueryClient,
 } from "@tanstack/react-query";
 import type {
   NewsListResponse,
@@ -50,13 +48,9 @@ export async function fetchNews(
   lang?: string,
   excludeArticleType?: ArticleType
 ): Promise<NewsListResponse> {
-  // Published only — the same request the server prefetch makes (lib/server-news.ts). Both
-  // fill one cache entry, so they must ask for the same thing; without the flag a refetch
-  // returned drafts too and page counts no longer matched the prerendered page.
   const params = new URLSearchParams({
     page: page.toString(),
     page_size: pageSize.toString(),
-    is_published: "true",
   });
 
   if (articleType) {
@@ -75,7 +69,7 @@ export async function fetchNews(
     tagIds.forEach((id) => params.append("tag_ids", id.toString()));
   }
 
-  const response = await backendFetch(
+  const response = await fetch(
     `${BACKEND_URL}/api/v1/news?${params.toString()}`,
     {
       method: "GET",
@@ -159,8 +153,6 @@ export function useNews(
     queryFn: () =>
       fetchNews(page, pageSize, tagIds, articleType, lang, excludeArticleType),
     staleTime: 5 * 60 * 1000,
-    // Changing page or filter keeps the current list on screen until the next one arrives
-    placeholderData: keepPreviousData,
   });
 }
 
@@ -191,28 +183,12 @@ export function useInfiniteNews(tagIds?: number[], articleType?: ArticleType, la
 /**
  * React Query hook for fetching a single news article by ID
  */
-/**
- * Key of one article fetched for the signed-in user. "detail" keeps it apart from the list
- * keys (`["news", page, …]`): `["news", 2]` used to mean both article 2 and list page 2.
- */
-export function newsDetailQueryKey(newsId: number, lang?: string) {
-  return ["news", "detail", newsId, lang ?? "en"] as const;
-}
-
-/**
- * React Query hook for fetching a single news article by ID — sent with the visitor's
- * credentials, so unlike the server-rendered article it carries `user_reaction`.
- */
-export function useNewsById(
-  newsId: number,
-  lang?: string,
-  options?: { enabled?: boolean }
-) {
+export function useNewsById(newsId: number, lang?: string) {
   return useQuery<NewsResponse, NewsError>({
-    queryKey: newsDetailQueryKey(newsId, lang),
+    queryKey: ["news", newsId, lang],
     queryFn: () => fetchNewsById(newsId, lang),
     staleTime: 30 * 1000,
-    enabled: !!newsId && newsId > 0 && (options?.enabled ?? true),
+    enabled: !!newsId && newsId > 0,
   });
 }
 
@@ -491,7 +467,7 @@ export function useUpdateNews() {
     onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["news"] });
       queryClient.invalidateQueries({
-        queryKey: ["news", "detail", variables.newsId],
+        queryKey: ["news", variables.newsId],
       });
     },
   });
@@ -506,7 +482,7 @@ export function useDeleteNews() {
   return useMutation<void, Error, number>({
     mutationFn: deleteNews,
     onSuccess: (_, newsId) => {
-      queryClient.removeQueries({ queryKey: ["news", "detail", newsId] });
+      queryClient.removeQueries({ queryKey: ["news", newsId] });
       queryClient.invalidateQueries({ queryKey: ["news"] });
     },
   });
@@ -1222,7 +1198,7 @@ export function useCreateNewsComment() {
       // Also invalidate news to update comment count
       queryClient.invalidateQueries({ queryKey: ["news"] });
       queryClient.invalidateQueries({
-        queryKey: ["news", "detail", variables.newsId],
+        queryKey: ["news", variables.newsId],
       });
     },
   });
@@ -1285,7 +1261,7 @@ export function useDeleteNewsComment() {
       // Also invalidate news to update comment count
       queryClient.invalidateQueries({ queryKey: ["news"] });
       queryClient.invalidateQueries({
-        queryKey: ["news", "detail", variables.newsId],
+        queryKey: ["news", variables.newsId],
       });
     },
   });
@@ -1296,79 +1272,70 @@ export function useDeleteNewsComment() {
 // ============================================================================
 
 /**
- * Write a reaction result into every cached copy of the article — list pages, infinite lists
- * and the per-user detail entry.
- *
- * Only the reaction fields are copied. The like / dislike endpoints answer with the English
- * article without `content_preview`; replacing whole list items with that response turned a
- * translated card into an English one with an empty preview until the next refetch.
- */
-function applyNewsReaction(
-  queryClient: QueryClient,
-  newsId: number,
-  updated: NewsResponse
-): void {
-  const patch = {
-    likes: updated.likes,
-    dislikes: updated.dislikes,
-    reaction_count: updated.reaction_count,
-    user_reaction: updated.user_reaction,
-  };
-  const patchItem = (item: NewsResponse): NewsResponse =>
-    item.id === newsId ? { ...item, ...patch } : item;
-
-  queryClient.setQueriesData<unknown>({ queryKey: ["news"] }, (old: unknown) => {
-    if (!old || typeof old !== "object") return old;
-
-    // Paginated list
-    if ("items" in old && Array.isArray((old as NewsListResponse).items)) {
-      const list = old as NewsListResponse;
-      return { ...list, items: list.items.map(patchItem) };
-    }
-
-    // Infinite list
-    if ("pages" in old && Array.isArray((old as { pages: unknown }).pages)) {
-      const infinite = old as { pages: NewsListResponse[]; pageParams: unknown[] };
-      return {
-        ...infinite,
-        pages: infinite.pages.map((page) => ({
-          ...page,
-          items: page.items.map(patchItem),
-        })),
-      };
-    }
-
-    // Single article
-    if ("id" in old && (old as NewsResponse).id === newsId) {
-      return { ...(old as NewsResponse), ...patch };
-    }
-
-    return old;
-  });
-}
-
-/**
- * React Query mutation hook for liking a news article (toggle: liking again removes it).
- * The response is the source of truth for the new counts and `user_reaction`.
+ * React Query mutation hook for liking a news article
+ * Updates news queries on success with optimistic cache updates
  */
 export function useLikeNews() {
   const queryClient = useQueryClient();
 
   return useMutation<NewsResponse, Error, number>({
     mutationFn: likeNews,
-    onSuccess: (data, newsId) => applyNewsReaction(queryClient, newsId, data),
+    onSuccess: (data, newsId) => {
+      // Update the specific news in cache
+      queryClient.setQueryData<NewsResponse>(["news", newsId], data);
+
+      // Update news in news list cache
+      queryClient.setQueriesData<NewsListResponse>(
+        { queryKey: ["news"] },
+        (oldData) => {
+          if (!oldData || !oldData.items) return oldData;
+          return {
+            ...oldData,
+            items: oldData.items.map((item) =>
+              item.id === newsId ? data : item
+            ),
+          };
+        }
+      );
+
+      // Don't invalidate - matches useLikePost pattern which works correctly
+      // The mutation response already contains correct data, and cache update is sufficient
+      // Invalidating causes immediate refetch that may return stale data on Safari/Vercel
+    },
   });
 }
 
 /**
- * React Query mutation hook for disliking a news article (toggle, like `useLikeNews`).
+ * React Query mutation hook for disliking a news article
+ * Updates news queries on success with optimistic cache updates
  */
 export function useDislikeNews() {
   const queryClient = useQueryClient();
 
   return useMutation<NewsResponse, Error, number>({
     mutationFn: dislikeNews,
-    onSuccess: (data, newsId) => applyNewsReaction(queryClient, newsId, data),
+    onSuccess: (data, newsId) => {
+      // Update the specific news in cache
+      queryClient.setQueryData<NewsResponse>(["news", newsId], data);
+
+      // Update news in news list cache
+      queryClient.setQueriesData<NewsListResponse>(
+        { queryKey: ["news"] },
+        (oldData) => {
+          if (!oldData || !oldData.items) return oldData;
+          return {
+            ...oldData,
+            items: oldData.items.map((item) =>
+              item.id === newsId ? data : item
+            ),
+          };
+        }
+      );
+
+      // Don't invalidate - matches useLikePost pattern which works correctly
+      // The mutation response already contains correct data, and cache update is sufficient
+      // Invalidating causes immediate refetch that may return stale data on Safari/Vercel
+    },
   });
 }
 
@@ -1384,7 +1351,7 @@ export function useRemoveNewsReaction() {
     onSuccess: (_, newsId) => {
       // Invalidate news to refetch with updated reaction counts
       queryClient.invalidateQueries({ queryKey: ["news"] });
-      queryClient.invalidateQueries({ queryKey: ["news", "detail", newsId] });
+      queryClient.invalidateQueries({ queryKey: ["news", newsId] });
     },
   });
 }

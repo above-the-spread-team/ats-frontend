@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { loginHref } from "@/lib/login-redirect";
 import { Lock, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -41,12 +39,6 @@ export default function AskLogin({
 }: AskLoginProps) {
   const t = useTranslations("askLogin");
   const ct = useTranslations("common");
-  // Sign in and come straight back to this page. Resolved after mount: the current URL is
-  // not known while the server renders.
-  const [signInHref, setSignInHref] = useState("/login");
-  useEffect(() => {
-    setSignInHref(loginHref());
-  }, []);
   return (
     <div
       className={cn(
@@ -98,7 +90,7 @@ export default function AskLogin({
         {/* CTA + optional back link */}
         <div className=" flex flex-col md:flex-row gap-2 ">
           <Link
-            href={signInHref}
+            href="/login"
             className="block w-full py-2 bg-primary-font hover:bg-primary-font/90 text-white font-semibold text-sm  rounded-xl transition-all duration-150 hover:shadow-lg hover:shadow-primary-font/20 active:scale-[0.98] text-center"
           >
             {ctaLabel ?? ct("signIn")}

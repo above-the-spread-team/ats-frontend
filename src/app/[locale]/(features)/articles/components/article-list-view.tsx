@@ -21,8 +21,6 @@ import { resolveArticleType } from "@/services/fastapi/news";
 import PreviewImage from "./preview-image";
 import ExpertPerspectiveImage from "./expert-perspective-image";
 import { Tag } from "@/components/common/tag";
-import { RelativeTime } from "@/components/common/relative-time";
-import LoadError from "@/components/common/load-error";
 import { articlePath } from "@/lib/article-url";
 
 function ArticleGrid({
@@ -30,15 +28,33 @@ function ArticleGrid({
   data,
   page,
   onPageChange,
+  locale = "en",
 }: {
   articles: NewsResponse[];
   data: { total_pages: number } | undefined;
   page: number;
   /** Omit to render the grid only (server pages that paginate with real links) */
   onPageChange?: (p: number) => void;
+  locale?: string;
 }) {
   const t = useTranslations("articles");
   const c = useTranslations("common");
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInHours = Math.floor(
+      (now.getTime() - date.getTime()) / (1000 * 60 * 60),
+    );
+
+    if (diffInHours < 1) return t("time.justNow");
+    if (diffInHours < 24) return t("time.hoursAgo", { hours: diffInHours });
+    if (diffInHours < 48) return t("time.yesterday");
+    return date.toLocaleDateString(
+      locale === "ja" ? "ja-JP" : locale === "zh-TW" ? "zh-TW" : locale === "zh-CN" ? "zh-CN" : "en-US",
+      { month: "short", day: "numeric", year: "numeric" },
+    );
+  };
 
   const getFirstTag = (news: NewsResponse) => {
     return news.tags && news.tags.length > 0 ? news.tags[0].name : t("title");
@@ -123,7 +139,7 @@ function ArticleGrid({
                     )}
                     {/* Relative to "now" and the viewer's timezone, so server and browser text can differ */}
                     <span className="flex-shrink-0" suppressHydrationWarning>
-                      <RelativeTime value={article.created_at} />
+                      {formatDate(article.created_at)}
                     </span>
                   </div>
 
@@ -300,9 +316,6 @@ interface ArticleListViewProps {
   emptyMessage: string;
   emptyHelpText: string;
   errorLabel?: string;
-  /** Shows a retry button in the error state — pass the query's `refetch` */
-  onRetry?: () => void;
-  /** @deprecated No longer needed: dates read the active locale themselves */
   locale?: string;
 }
 
@@ -316,23 +329,30 @@ export function ArticleListView({
   emptyMessage,
   emptyHelpText,
   errorLabel,
-  onRetry,
+  locale = "en",
 }: ArticleListViewProps) {
   const t = useTranslations("articles");
+  const c = useTranslations("common");
 
   if (isLoading) {
     return <ArticleGridSkeleton />;
   }
 
   if (error) {
-    // The shared error block: translated copy and a retry, instead of the raw (English)
-    // message of whatever request failed
+    const errorMessage =
+      error instanceof Error
+        ? error.message
+        : typeof error === "object" && error !== null && "detail" in error
+          ? String((error as { detail: string }).detail)
+          : c("unknown");
+
     return (
-      <LoadError
-        message={errorLabel ?? t("loadError")}
-        onRetry={onRetry}
-        className="min-h-[40vh]"
-      />
+      <div className="flex items-center justify-center min-h-[40vh]">
+        <div className="text-center">
+          <p className="text-destructive mb-2">{errorLabel ?? t("loadError")}</p>
+          <p className="text-sm text-muted-foreground">{errorMessage}</p>
+        </div>
+      </div>
     );
   }
 
@@ -346,6 +366,7 @@ export function ArticleListView({
       data={data}
       page={page}
       onPageChange={onPageChange}
+      locale={locale}
     />
   );
 }

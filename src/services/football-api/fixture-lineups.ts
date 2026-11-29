@@ -1,10 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import type { LineupsApiResponse } from "@/type/footballapi/lineups";
-import {
-  matchPollInterval,
-  matchStaleTime,
-  type FixtureStatusType,
-} from "./polling";
 
 async function fetchFixtureLineups(
   fixtureId: number
@@ -28,6 +23,16 @@ async function fetchFixtureLineups(
   return data;
 }
 
+type FixtureStatusType =
+  | "Scheduled"
+  | "In Play"
+  | "Finished"
+  | "Postponed"
+  | "Cancelled"
+  | "Abandoned"
+  | "Not Played"
+  | "Unknown";
+
 export function useFixtureLineups(
   fixtureId: number | null,
   statusType?: FixtureStatusType | null
@@ -36,10 +41,25 @@ export function useFixtureLineups(
     queryKey: ["fixture-lineups", fixtureId],
     queryFn: () => fetchFixtureLineups(fixtureId!),
     enabled: !!fixtureId,
-    staleTime: matchStaleTime(statusType, 5 * 60 * 1000),
-    // Shared policy (see polling.ts): live data only while the match is in play, and
-    // nothing at all once it is over
-    refetchInterval: matchPollInterval(statusType, "lineups"),
+    // Stale time: 20 minutes - matches In Play refetch interval
+    staleTime: 20 * 60 * 1000,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    refetchInterval: (_query) => {
+      // Refetch intervals based on fixture status:
+      // - In Play: every 20 minutes - matches API recommendation
+      // - Finished: every 24 hours (1 day) - matches API recommendation
+      // - Scheduled: every 10 minutes (might get updates before kickoff)
+      // - Other: every 2 minutes (default)
+      if (statusType === "In Play") {
+        return 20 * 60 * 1000; // 20 minutes for live matches
+      } else if (statusType === "Finished") {
+        return 5 * 60 * 1000; // 5 minutes for finished matches
+      } else if (statusType === "Scheduled") {
+        return 10 * 60 * 1000; // 10 minutes for scheduled matches
+      } else {
+        return 2 * 60 * 1000; // 2 minutes default
+      }
+    },
     // Keep previous data while refetching
     placeholderData: (previousData) => previousData,
     // Refetch on window focus for live matches only

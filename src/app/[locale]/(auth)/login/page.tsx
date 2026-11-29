@@ -11,11 +11,6 @@ import { loginSchema, type LoginFormData } from "@/lib/validations/auth";
 import { ZodError } from "zod";
 import { initiateGoogleLogin } from "@/services/fastapi/oauth";
 import { useLogin } from "@/services/fastapi/user-email";
-import {
-  loginHref,
-  nextPathFromLocation,
-  rememberNextPath,
-} from "@/lib/login-redirect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -91,9 +86,8 @@ function LoginForm() {
   useEffect(() => {
     if (searchParams.get("registered") === "true") {
       setShowSuccessMessage(true);
-      // Clear the query parameter from URL (keeping where to return to after sign-in)
-      const next = nextPathFromLocation();
-      router.replace(loginHref(next === "/" ? null : next), { scroll: false });
+      // Clear the query parameter from URL
+      router.replace("/login", { scroll: false });
       // Hide message after 5 seconds
       const timer = setTimeout(() => {
         setShowSuccessMessage(false);
@@ -146,8 +140,9 @@ function LoginForm() {
             );
             return;
           }
-          // Back to what the visitor was doing (?next=…), or home
-          router.replace(nextPathFromLocation());
+          // Redirect to home page after successful login
+          // The useLogin hook already invalidates currentUser query
+          router.replace("/");
         },
         onError: (error) => {
           console.error("Login error:", error);
@@ -194,8 +189,6 @@ function LoginForm() {
 
     try {
       if (provider === "google") {
-        // The round trip via Google loses the query string — keep the return target
-        rememberNextPath();
         // Redirect to backend which handles Google OAuth flow
         initiateGoogleLogin();
         // Note: We don't set loading back to null because we're redirecting
@@ -217,7 +210,7 @@ function LoginForm() {
       <div className="w-full max-w-md px-4 z-10">
         <Card className="shadow-lg bg-card/80">
           <CardHeader className=" text-center">
-            <CardTitle className="font-bold">{t("login")}</CardTitle>
+            <CardTitle className="font-bold">Login</CardTitle>
           </CardHeader>
           <form onSubmit={handleSubmit} noValidate>
             <CardContent className="space-y-2">

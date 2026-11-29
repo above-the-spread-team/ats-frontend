@@ -170,8 +170,6 @@ export function useMarkNotificationsRead() {
   const queryClient = useQueryClient();
   return useMutation<void, Error, MarkReadRequest>({
     mutationFn: markNotificationsRead,
-    // Happens in the background when a notification is opened — nothing to interrupt for
-    meta: { errorFeedback: "none" },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
       queryClient.invalidateQueries({
@@ -181,16 +179,11 @@ export function useMarkNotificationsRead() {
   });
 }
 
-/**
- * Pass `enabled: false` for signed-out visitors: the endpoint needs an account, and the bell
- * is mounted in every header — it used to cost each anonymous page view a 401 plus retries.
- */
-export function useUnreadCount(enabled: boolean = true) {
+export function useUnreadCount() {
   return useQuery<UnreadCountResponse>({
     queryKey: ["notifications", "unreadCount"],
     queryFn: getUnreadCount,
     staleTime: NOTIFICATION_STALE_TIME_MS,
     refetchOnWindowFocus: true,
-    enabled,
   });
 }

@@ -694,7 +694,7 @@ export default function Predictions({ fixtureId }: PredictionsProps) {
       {/* Team Statistics */}
       <div className="space-y-3 border-b border-border pb-4 md:pb-6">
         <div className="flex items-center gap-2 justify-start pl-2">
-          <Activity className="w-4 h-4 text-primary-font" />
+          <Activity className="w-4 h-4 text-primary" />
           <h3 className="text-sm md:text-base font-bold">
             {t("tips.teamStatistics")}
           </h3>

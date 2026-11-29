@@ -49,7 +49,7 @@ function BetSection({ bet }: { bet: OddsBet }) {
   return (
     <div className="space-y-3">
       <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-        <BookOpen className="h-4 w-4 text-primary-font" />
+        <BookOpen className="h-4 w-4 text-primary" />
         {betName}
       </h3>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
@@ -61,7 +61,7 @@ function BetSection({ bet }: { bet: OddsBet }) {
             <span className="text-xs md:text-sm text-muted-foreground flex-1 truncate">
               {value.value}
             </span>
-            <span className="text-sm md:text-base font-bold text-primary-font ml-2 flex-shrink-0">
+            <span className="text-sm md:text-base font-bold text-primary ml-2 flex-shrink-0">
               {formatOdd(value.odd)}
             </span>
           </div>
@@ -175,7 +175,7 @@ export default function Odds({ fixtureId }: OddsProps) {
       {/* Header */}
       <div className="text-center space-y-1">
         <h2 className="text-base md:text-lg font-bold flex items-center justify-center gap-2">
-          <TrendingUp className="h-5 w-5 md:h-6 md:w-6 text-primary-font" />
+          <TrendingUp className="h-5 w-5 md:h-6 md:w-6 text-primary" />
           {t("odds.title")}
         </h2>
         <div className="flex items-center justify-center gap-2 text-xs md:text-sm text-muted-foreground">

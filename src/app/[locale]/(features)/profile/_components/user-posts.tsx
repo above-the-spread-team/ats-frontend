@@ -25,7 +25,6 @@ export interface UserPostsProps {
 
 export default function UserPosts({ userId }: UserPostsProps) {
   const t = useTranslations("profile");
-  const tc = useTranslations("common");
   const [page, setPage] = useState(1);
   const { data, isLoading } = useUserPosts(userId, page, PAGE_SIZE);
 
@@ -95,7 +94,7 @@ export default function UserPosts({ userId }: UserPostsProps) {
         </div>
         {totalPages > 1 ? (
           <p className="text-sm text-muted-foreground">
-            {tc("pageOf", { page, total: totalPages })}
+            {t("pageOf", { page, total: totalPages })}
           </p>
         ) : null}
       </div>
@@ -129,7 +128,7 @@ export default function UserPosts({ userId }: UserPostsProps) {
               </PaginationItem>
               <PaginationItem>
                 <span className="px-2 text-sm text-muted-foreground">
-                  {tc("pageOf", { page, total: totalPages })}
+                  {t("pageOf", { page, total: totalPages })}
                 </span>
               </PaginationItem>
               <PaginationItem>

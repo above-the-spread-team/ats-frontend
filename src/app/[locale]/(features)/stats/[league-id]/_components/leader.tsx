@@ -523,7 +523,7 @@ export default function Leader({ leagueId, season }: LeaderProps) {
                             <LeaderCell
                               className={`${cellBaseClass} text-center`}
                             >
-                              <span className="font-bold text-primary-font text-xs md:text-base">
+                              <span className="font-bold text-primary text-xs md:text-base">
                                 {stats?.goals.total ?? 0}
                               </span>
                             </LeaderCell>
@@ -609,7 +609,7 @@ export default function Leader({ leagueId, season }: LeaderProps) {
                             <LeaderCell
                               className={`${cellBaseClass} text-center`}
                             >
-                              <span className="font-bold text-primary-font text-xs md:text-base">
+                              <span className="font-bold text-primary text-xs md:text-base">
                                 {statValue}
                               </span>
                             </LeaderCell>
@@ -661,7 +661,7 @@ export default function Leader({ leagueId, season }: LeaderProps) {
                             <LeaderCell
                               className={`${cellBaseClass} text-center`}
                             >
-                              <span className="font-bold text-primary-font text-xs md:text-base">
+                              <span className="font-bold text-primary text-xs md:text-base">
                                 {statValue}
                               </span>
                             </LeaderCell>

@@ -15,7 +15,6 @@ import UserPredictions from "@/app/[locale]/(features)/profile/_components/user-
 import ProfileShell, {
   ProfilePageSkeleton,
 } from "@/app/[locale]/(features)/profile/_components/profile-shell";
-import { loginHref } from "@/lib/login-redirect";
 
 export default function ProfileByUserIdPage() {
   const router = useRouter();
@@ -46,7 +45,7 @@ export default function ProfileByUserIdPage() {
   useEffect(() => {
     if (userIdParam === "me" && !currentUserLoading) {
       if (currentUserError || !currentUser) {
-        router.replace(loginHref());
+        router.replace("/login");
         return;
       }
       router.replace("/profile");

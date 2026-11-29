@@ -43,13 +43,12 @@ export default function TeamPage() {
     : (latestTeamSeason ?? calculateSeason(leagueId));
 
   // Get tab from URL or default to statistics
-  // The URL is the single source of truth for the tab (see the league page)
   const tabParam = searchParams.get("tab") as TabType;
-  const activeTab: TabType =
+  const [activeTab, setActiveTab] = useState<TabType>(
     tabParam && ["statistics", "squad"].includes(tabParam)
       ? tabParam
-      : "statistics";
-  const setActiveTab = () => undefined;
+      : "statistics",
+  );
 
   const [teamInfo, setTeamInfo] = useState<TeamResponseItem | null>(null);
   const [isLoadingTeam, setIsLoadingTeam] = useState(true);
@@ -200,7 +199,7 @@ export default function TeamPage() {
                   </span>
                 )}
                 {teamInfo?.team.national && (
-                  <span className="px-2.5 py-1 bg-primary/10 text-primary-font rounded-md text-xs font-semibold border border-primary/20">
+                  <span className="px-2.5 py-1 bg-primary/10 text-primary rounded-md text-xs font-semibold border border-primary/20">
                     {t("teamPage.national")}
                   </span>
                 )}

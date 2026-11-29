@@ -37,14 +37,12 @@ export default function LeagueStatsPage() {
   const [league, setLeague] = useState<LeagueResponseItem | null>(null);
   const [isLoadingLeague, setIsLoadingLeague] = useState(true);
 
-  // The URL is the single source of truth for the tab (the tab bar navigates to ?tab=…).
-  // A copy in useState went stale on Back / Forward: the URL changed, the content did not.
   const tabParam = searchParams.get("tab") as TabType;
-  const activeTab: TabType =
+  const [activeTab, setActiveTab] = useState<TabType>(
     tabParam && ["standings", "leaders", "teams"].includes(tabParam)
       ? tabParam
-      : "standings";
-  const setActiveTab = () => undefined;
+      : "standings"
+  );
 
   // Season: URL param > API seasons (current or latest) > configured season
   const seasonParam = searchParams.get("season");

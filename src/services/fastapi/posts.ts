@@ -1,7 +1,6 @@
 import { backendFetch } from "@/lib/backend-fetch";
 import { useEffect, useRef } from "react";
 import {
-  keepPreviousData,
   useQuery,
   useInfiniteQuery,
   useMutation,
@@ -80,11 +79,7 @@ export async function createPost(data: PostCreate): Promise<PostResponse> {
       throw new Error(error.detail || "User account is inactive");
     }
     if (response.status === 429) {
-      // Two different limits answer 429: the daily cap explains itself in `detail`; the
-      // burst limiter only sends `detail` on newer backends. Never present a burst limit
-      // as "daily limit reached".
-      if (typeof errorData.detail === "string") throw new Error(errorData.detail);
-      throw new Error("429: Too many requests. Please slow down and try again shortly.");
+      throw new Error(error.detail || "Daily post limit reached (7 posts per day). Resets at 00:00 UTC.");
     }
 
     throw new Error(error.detail || "Failed to create post. Please try again.");
@@ -379,9 +374,7 @@ export function usePosts(
   groupId?: number | null,
   tagIds?: number[],
   dateRange?: PostDateFilter,
-  sortBy?: PostSortOption,
-  /** Pass false while the result would not be shown (e.g. the feed while a group is open) */
-  enabled: boolean = true
+  sortBy?: PostSortOption
 ) {
   // Sort tag IDs for consistent query key
   const sortedTagIds =
@@ -392,9 +385,6 @@ export function usePosts(
     queryFn: () => listPosts(page, pageSize, authorId, groupId, tagIds, dateRange, sortBy),
     staleTime: 30 * 1000, // Consider data fresh for 30 seconds
     refetchOnWindowFocus: false,
-    enabled,
-    // Changing page, sort or filter keeps the current list on screen until the next arrives
-    placeholderData: keepPreviousData,
   });
 }
 
@@ -472,8 +462,6 @@ export function useCreatePost() {
 
   return useMutation<PostResponse, Error, PostCreate>({
     mutationFn: createPost,
-    // The create dialog shows the failure next to its submit button
-    meta: { errorFeedback: "inline" },
     onSuccess: (data) => {
       // Invalidate all posts queries to refetch the list
       queryClient.invalidateQueries({ queryKey: ["posts"] });
@@ -499,8 +487,6 @@ export function useUpdatePost() {
   return useMutation<PostResponse, Error, { postId: number; data: PostUpdate }>(
     {
       mutationFn: ({ postId, data }) => updatePost(postId, data),
-      // The edit dialog shows the failure next to its submit button
-      meta: { errorFeedback: "inline" },
       onSuccess: (data, variables) => {
         // Invalidate the specific post
         queryClient.invalidateQueries({ queryKey: ["post", variables.postId] });
