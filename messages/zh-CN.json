@@ -331,14 +331,15 @@
     "signOutTitle": "退出登录",
     "signOutDesc": "确定要退出登录吗？您需要重新登录才能访问账号。",
     "signOutConfirm": "退出登录",
-    "switchLanguage": "切换语言"
+    "switchLanguage": "切换语言",
+    "mainNav": "主菜单",
+    "openMenu": "打开讨论区菜单"
   },
   "footer": {
     "tagline": "为现代体育迷打造的智能平台",
     "copyright": "© {year} Above The Spread。保留所有权利。"
   },
   "home": {
-    "latestNews": "最新新闻",
     "failedToLoadNews": "加载新闻失败",
     "noNewsAvailable": "暂无新闻",
     "latestDiscussions": "最新讨论",
@@ -367,8 +368,11 @@
     "kickOffIn": "距开赛",
     "voteAndClimb": "投票 & 攀登排行榜",
     "yourPredictions": "你的预测",
-    "goToSlide": "前往“{title}”",
-    "seeAll": "查看全部"
+    "seeAll": "查看全部",
+    "moreNews": "更多新闻",
+    "nextMatches": "接下来的比赛",
+    "predictMatches": "预测比赛",
+    "noUpcomingMatches": "目前没有接下来的比赛"
   },
   "discuss": {
     "createPost": "发布帖子",
@@ -800,11 +804,6 @@
     },
     "tips": {
       "loadFailed": "加载预测失败（{status}）",
-      "loginDescription": "登录即可解锁 AI 比赛预测、胜率分析与深入情报。",
-      "featurePrediction": "AI 比赛预测",
-      "featureProbabilities": "胜率分析",
-      "featureStats": "深入数据与情报",
-      "signInToView": "登录查看",
       "noData": "没有预测数据",
       "noPredictionsForFixture": "本场比赛没有预测数据。",
       "helpText": "预测通常于开赛前提供，最迟于开赛前 20 分钟。",
@@ -1092,12 +1091,6 @@
     "cardTitle": "今天 {count} 场比赛",
     "cardSubtitle": "预测赛果，冲上排行榜",
     "cardCta": "去预测"
-  },
-  "askLogin": {
-    "membersOnly": "仅限会员",
-    "signInToAccess": "登录以访问此内容。",
-    "freeToJoin": "免费加入 · 无需信用卡",
-    "goBack": "← 返回"
   },
   "notification": {
     "notifications": "通知",

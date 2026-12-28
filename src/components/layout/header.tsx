@@ -8,8 +8,10 @@ import { NotificationBell } from "@/components/common/notification";
 import LocaleSwitcher from "@/components/common/locale-switcher";
 import ConfirmDialog from "@/components/common/popup";
 import Image from "next/image";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { User, LogOut } from "lucide-react";
+import { isNavItemActive, navItems } from "@/data/nav";
+import { cn } from "@/lib/utils";
 import UserIcon from "@/components/common/user-icon";
 import {
   DropdownMenu,
@@ -20,9 +22,15 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useCurrentUser, useLogout } from "@/services/fastapi/oauth";
 
-export default function Header() {
+/**
+ * One row for every page: logo, sections (md and up — phones have the tab bar), controls.
+ * `leading` goes before the logo (the discuss menu button on phones).
+ */
+export default function Header({ leading }: { leading?: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const t = useTranslations("header");
+  const nt = useTranslations();
 
   // Use React Query to check authentication status
   const { data: user } = useCurrentUser();
@@ -50,35 +58,47 @@ export default function Header() {
   };
 
   return (
-    <div className="flex justify-between  items-center px-4 md:px-6 h-12 md:h-14  bg-primary">
+    <div className="border-b border-border bg-white dark:bg-background">
+      <div className="mx-auto flex h-12 max-w-6xl items-center gap-3 px-4 md:h-14 lg:gap-6">
+      {leading}
       <Link
         href="/"
-        className="cursor-pointer gap-2 flex flex-row justify-center items-center "
+        aria-label={t("logoAlt")}
+        className="flex flex-shrink-0 items-center gap-2.5 text-lg font-bold tracking-tight text-foreground"
       >
         <Image
           src="/images/logo.png"
-          alt={t("logoAlt")}
-          width={600}
-          height={600}
-          className="w-8"
+          alt=""
+          width={64}
+          height={64}
+          className="h-8 w-8"
         />
-        <Image
-          src="/images/ats-full.png"
-          alt={t("logoAlt")}
-          width={600}
-          height={600}
-          className="w-48 max-h-8 mt-2 hidden md:block "
-        />
-        <Image
-          src="/images/ats.png"
-          alt={t("logoAlt")}
-          width={600}
-          height={600}
-          className="w-14 max-h-8  mt-1 block md:hidden "
-        />
+        <span className="hidden lg:inline">Above The Spread</span>
+        <span className="lg:hidden">ATS</span>
       </Link>
 
-      <div className="flex items-center gap-1 md:gap-2">
+      <nav aria-label={t("mainNav")} className="hidden h-full md:flex">
+        {navItems.map((item) => {
+          const isActive = isNavItemActive(item, pathname);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isActive ? "page" : undefined}
+              className={cn(
+                "flex h-full items-center whitespace-nowrap px-2.5 text-sm transition-colors lg:px-3",
+                isActive
+                  ? "font-bold text-foreground shadow-[inset_0_-2px_0_hsl(var(--primary-font))]"
+                  : "font-medium text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {nt(item.label)}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="ml-auto flex items-center gap-1 md:gap-2">
         <LocaleSwitcher />
         <ThemeToggle />
         <NotificationBell authenticated={authenticated} />
@@ -86,13 +106,13 @@ export default function Header() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button className="outline-none">
-                <div className="h-8 w-8 cursor-pointer ring-2 ring-transparent hover:ring-white/20 transition-all rounded-full">
+                <div className="h-8 w-8 cursor-pointer ring-2 ring-transparent hover:ring-primary-font/30 transition-all rounded-full">
                   <UserIcon
                     avatarUrl={user?.avatar_url}
                     name={user?.username || t("user")}
                     size="small"
                     variant="primary"
-                    className="ring-2 !w-8 !h-8 ring-transparent hover:ring-white/20 transition-all"
+                    className="ring-2 !w-8 !h-8 ring-transparent hover:ring-primary-font/30 transition-all"
                   />
                 </div>
               </button>
@@ -117,11 +137,12 @@ export default function Header() {
         ) : (
           <Link
             href="/login"
-            className="ml-1 inline-flex h-9 items-center whitespace-nowrap rounded-full bg-white px-4 text-sm font-bold text-primary transition-colors hover:bg-white/90"
+            className="ml-1 inline-flex h-9 items-center whitespace-nowrap rounded-full bg-primary-solid px-4 text-sm font-bold text-white transition-colors hover:bg-primary-solid/90"
           >
             {t("login")}
           </Link>
         )}
+      </div>
       </div>
 
       {/* Logout Confirmation Dialog */}

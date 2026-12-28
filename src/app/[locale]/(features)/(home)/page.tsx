@@ -3,15 +3,15 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HydrationBoundary } from "@tanstack/react-query";
 import { buildPageMetadata } from "@/lib/seo";
 import { prefetchNewsLists } from "@/lib/prefetch-news";
+import { HOME_EXPERT_COUNT, HOME_LEAD_POOL } from "@/lib/news-query";
 import Fixtures from "./components/home-fixtures";
-import FullPage from "@/components/common/full-page";
-import { ScrollNews } from "./components/scroll-news";
-import HomeRanking from "./components/home-ranking";
-import HomeNews from "./components/home-news";
-import HomeDiscuss from "./components/home-discuss";
-import VoteResult from "./components/vote-result";
-import Leaderboard from "./components/leaderboard";
+import HomeLead from "./components/home-lead";
 import HomeExpert from "./components/home-expert";
+import HomeRanking from "./components/home-ranking";
+import HomeNextMatches from "./components/home-next-matches";
+import HomeDiscuss from "./components/home-discuss";
+import Leaderboard from "./components/leaderboard";
+import VoteResult from "./components/vote-result";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -36,50 +36,38 @@ export default async function Home({ params }: PageProps) {
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "metadata" });
 
-  // Same arguments as ScrollNews, HomeExpert and HomeNews, so their article links are
-  // server-rendered instead of appearing only after the client fetch.
+  // Same arguments as HomeLead and HomeExpert, so their article links are server-rendered
+  // instead of appearing only after the client fetch.
   const lang = locale === "en" ? undefined : locale;
   const dehydratedState = await prefetchNewsLists([
-    { pageSize: 5, lang },
-    { pageSize: 4, lang, articleType: "expert_perspective" },
-    { pageSize: 16, lang, excludeArticleType: "expert_perspective" },
+    { pageSize: HOME_LEAD_POOL, lang, articleType: "general" },
+    { pageSize: HOME_EXPERT_COUNT, lang, articleType: "expert_perspective" },
   ]);
 
   return (
     <HydrationBoundary state={dehydratedState}>
-      {/* Keep the sr-only h1 outside FullPage: as the first child of its space-y
-          container it would push <Fixtures /> down with a top margin. */}
       <h1 className="sr-only">{t("homeTitle")}</h1>
-      <FullPage minusHeight={40} className="space-y-4 md:space-y-8 pb-10">
+      {/* White paper instead of the grey page behind cards: the sections are ruled, not boxed */}
+      <div className="bg-white dark:bg-background">
         <Fixtures />
-        <div className="container mx-auto px-4   max-w-6xl space-y-6 lg:space-y-10">
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8">
-            <div className="lg:col-span-3  -mx-[16px] md:mx-0 flex items-center justify-center">
-              <ScrollNews />
-            </div>
-            <div className="lg:col-span-2 ">
-              <HomeRanking />
-            </div>
-          </div>
-          <div className="max-w-4xl mx-auto">
-            <Leaderboard />
-          </div>
-          <div className="max-w-4xl mx-auto">
-            <VoteResult />
-          </div>
-          <div className="max-w-4xl mx-auto">
-            <HomeExpert />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 lg:gap-8">
-            <div className="md:col-span-2">
-              <HomeNews />
-            </div>
-            <div className="md:col-span-2">
+        <div className="mx-auto max-w-6xl px-4 pb-9 md:pb-12 md:pt-8">
+          <HomeLead />
+        </div>
+        <HomeExpert />
+        <div className="mx-auto max-w-6xl space-y-10 px-4 py-9 md:space-y-14 md:py-12">
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
+            <HomeRanking />
+            <HomeNextMatches />
+            <div className="md:col-span-2 lg:col-span-1">
               <HomeDiscuss />
             </div>
           </div>
+          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-2 lg:gap-12">
+            <Leaderboard />
+            <VoteResult />
+          </div>
         </div>
-      </FullPage>
+      </div>
     </HydrationBoundary>
   );
 }

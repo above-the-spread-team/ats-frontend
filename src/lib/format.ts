@@ -77,6 +77,15 @@ export function formatMonthDay(
   });
 }
 
+/** "Sun, Nov 29" / "11月29日 週日" — heading of a day in a match list */
+export function formatWeekdayDate(value: DateInput, locale: string): string {
+  return format(value, locale, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+}
+
 /** "November 29, 2026" / "2026年11月29日" */
 export function formatLongDate(
   value: DateInput,

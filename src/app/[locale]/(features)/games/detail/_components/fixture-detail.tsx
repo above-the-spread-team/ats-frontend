@@ -73,7 +73,7 @@ export default function FixtureDetail({ fixture }: FixtureDetailProps) {
                 alt={fixture.league.name}
                 width={20}
                 height={20}
-                className="w-6 md:w-6 h-6 md:h-6 object-contain"
+                className="crest-on-dark h-6 w-6 object-contain"
               />
             )}
             <h2 className="text-base md:text-lg font-bold text-white">
@@ -103,7 +103,7 @@ export default function FixtureDetail({ fixture }: FixtureDetailProps) {
           orientation="home"
           className="col-span-3 md:gap-4"
           nameClassName="text-xs md:text-sm lg:text-base font-semibold text-white"
-          logoClassName="w-10 h-10 md:w-12 md:h-12 object-contain"
+          logoClassName="crest-on-dark w-10 h-10 md:w-12 md:h-12 object-contain"
         />
         <div className="col-span-1 flex flex-col items-center justify-center gap-2">
           {hasStarted ? (
@@ -133,7 +133,7 @@ export default function FixtureDetail({ fixture }: FixtureDetailProps) {
           orientation="away"
           className="col-span-3  md:gap-4"
           nameClassName="text-xs md:text-sm lg:text-base font-semibold text-white"
-          logoClassName="w-10 h-10 md:w-12 md:h-12 object-contain"
+          logoClassName="crest-on-dark w-10 h-10 md:w-12 md:h-12 object-contain"
         />
       </div>
       {statusInfo.type === "In Play" && (

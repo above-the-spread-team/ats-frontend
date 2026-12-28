@@ -331,14 +331,15 @@
     "signOutTitle": "ログアウト",
     "signOutDesc": "本当にログアウトしますか？再度アクセスするにはログインが必要です。",
     "signOutConfirm": "ログアウト",
-    "switchLanguage": "言語を切り替え"
+    "switchLanguage": "言語を切り替え",
+    "mainNav": "メインメニュー",
+    "openMenu": "ディスカッションメニューを開く"
   },
   "footer": {
     "tagline": "現代のスポーツファンのためのインテリジェンス",
     "copyright": "© {year} Above The Spread. All rights reserved."
   },
   "home": {
-    "latestNews": "最新ニュース",
     "failedToLoadNews": "ニュースの読み込みに失敗しました",
     "noNewsAvailable": "ニュースはありません",
     "latestDiscussions": "最新の議論",
@@ -367,8 +368,11 @@
     "kickOffIn": "キックオフまで",
     "voteAndClimb": "投票してリーダーボードを登ろう",
     "yourPredictions": "あなたの予想",
-    "goToSlide": "「{title}」へ移動",
-    "seeAll": "すべて見る"
+    "seeAll": "すべて見る",
+    "moreNews": "ニュース一覧",
+    "nextMatches": "次の試合",
+    "predictMatches": "試合を予想する",
+    "noUpcomingMatches": "今後の試合はありません"
   },
   "discuss": {
     "createPost": "投稿を作成",
@@ -800,11 +804,6 @@
     },
     "tips": {
       "loadFailed": "予想の読み込みに失敗しました（{status}）",
-      "loginDescription": "サインインすると、AIによる試合予想、勝率、詳細な分析情報が利用できます。",
-      "featurePrediction": "AI試合予想",
-      "featureProbabilities": "勝率予測",
-      "featureStats": "詳細スタッツ＆予想",
-      "signInToView": "サインインして見る",
       "noData": "予想データがありません",
       "noPredictionsForFixture": "この試合の予想はありません。",
       "helpText": "予想は通常、試合開始前（キックオフの20分前まで）に提供されます。",
@@ -1092,12 +1091,6 @@
     "cardTitle": "今日は{count}試合",
     "cardSubtitle": "結果を予想してランキングを上げよう",
     "cardCta": "予想する"
-  },
-  "askLogin": {
-    "membersOnly": "メンバー限定",
-    "signInToAccess": "このコンテンツにアクセスするにはログインしてください。",
-    "freeToJoin": "参加無料 · クレジットカード不要",
-    "goBack": "← 戻る"
   },
   "notification": {
     "notifications": "通知",

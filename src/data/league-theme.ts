@@ -41,11 +41,16 @@ const TRANSLATED_NAMES: Record<string, string> = {
 
 const DEFAULT_COLOR = "#64648F";
 
+/** The English tag name, whatever language the API answered in. */
+export function englishTagName(tagName: string): string {
+  return TRANSLATED_NAMES[tagName] ?? tagName;
+}
+
 /**
  * Get the color for a tag/league name
  * @param tagName - The name of the tag or league
  * @returns Hex color string
  */
 export function getTagColor(tagName: string): string {
-  return TAG_COLORS[TRANSLATED_NAMES[tagName] ?? tagName] ?? DEFAULT_COLOR;
+  return TAG_COLORS[englishTagName(tagName)] ?? DEFAULT_COLOR;
 }

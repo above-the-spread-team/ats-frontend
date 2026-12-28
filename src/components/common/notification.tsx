@@ -229,10 +229,10 @@ export function NotificationBell({
     return (
       <Link
         href="/profile"
-        className={`relative inline-flex items-center justify-center p-1 rounded-full hover:bg-white/10 transition-colors ${className ?? ""}`}
+        className={`relative inline-flex items-center justify-center h-9 w-9 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors ${className ?? ""}`}
         aria-label={t("notifications")}
       >
-        <FaBell className="h-5 w-5 text-gray-200 hover:text-primary-active cursor-pointer" />
+        <FaBell className="h-5 w-5" />
       </Link>
     );
   }
@@ -252,16 +252,16 @@ export function NotificationBell({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className={`relative inline-flex items-center justify-center p-1 rounded-full hover:bg-white/10 transition-colors outline-none ${className ?? ""}`}
+          className={`relative inline-flex items-center justify-center h-9 w-9 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors outline-none ${className ?? ""}`}
           aria-label={
             unreadCount > 0
               ? t("unread", { count: unreadCount })
               : t("notifications")
           }
         >
-          <FaBell className="h-5 w-5 text-gray-200 hover:text-primary-active cursor-pointer" />
+          <FaBell className="h-5 w-5" />
           {unreadCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary-hero px-1 text-[10px] font-bold text-white ring-2 ring-primary">
+            <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary-solid px-1 text-[10px] font-bold text-white ring-2 ring-white dark:ring-background">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )}

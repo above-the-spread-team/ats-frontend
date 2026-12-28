@@ -190,9 +190,9 @@ export default function Leaderboard() {
 
   return (
     <section className="space-y-3">
-      <div className="flex flex-col  lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg md:text-xl font-bold leading-tight text-primary-font">
+          <h2 className="text-lg md:text-xl font-bold leading-tight tracking-tight text-foreground">
             {lt("title")}
           </h2>
           <p className="mt-0.5 text-xs md:text-sm text-muted-foreground leading-tight">

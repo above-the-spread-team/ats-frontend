@@ -25,7 +25,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className="theme-toggle text-mygray hover:bg-white/10 hover:text-white"
+      className="theme-toggle text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       onClick={toggle}
       aria-label={t("toggleTheme")}
     >

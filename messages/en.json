@@ -331,14 +331,15 @@
     "signOutTitle": "Sign Out",
     "signOutDesc": "Are you sure you want to sign out? You will need to log in again to access your account.",
     "signOutConfirm": "Sign out",
-    "switchLanguage": "Switch language"
+    "switchLanguage": "Switch language",
+    "mainNav": "Main",
+    "openMenu": "Open discussion menu"
   },
   "footer": {
     "tagline": "Intelligence for the modern sports fan",
     "copyright": "© {year} Above The Spread. All rights reserved."
   },
   "home": {
-    "latestNews": "Latest News",
     "failedToLoadNews": "Failed to load news",
     "noNewsAvailable": "No news available",
     "latestDiscussions": "Latest Discussions",
@@ -367,8 +368,11 @@
     "kickOffIn": "Kick-off in",
     "voteAndClimb": "Vote & Climb the Leaderboard",
     "yourPredictions": "Your predictions",
-    "goToSlide": "Go to {title}",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "moreNews": "More news",
+    "nextMatches": "Next matches",
+    "predictMatches": "Predict matches",
+    "noUpcomingMatches": "No upcoming matches"
   },
   "discuss": {
     "createPost": "Create Post",
@@ -800,11 +804,6 @@
     },
     "tips": {
       "loadFailed": "Failed to load predictions ({status})",
-      "loginDescription": "Sign in to unlock AI-powered match predictions, win probabilities, and in-depth tips.",
-      "featurePrediction": "AI Match Prediction",
-      "featureProbabilities": "Win Probabilities",
-      "featureStats": "In-depth Stats & Tips",
-      "signInToView": "Sign in to view",
       "noData": "No predictions data available",
       "noPredictionsForFixture": "No predictions available for this fixture.",
       "helpText": "Predictions are usually available before the match starts or up to 20 minutes before kickoff.",
@@ -1092,12 +1091,6 @@
     "cardTitle": "{count, plural, one {# match today} other {# matches today}}",
     "cardSubtitle": "Predict the results and climb the leaderboard",
     "cardCta": "Predict"
-  },
-  "askLogin": {
-    "membersOnly": "Members Only",
-    "signInToAccess": "Sign in to access this content.",
-    "freeToJoin": "Free to join · No credit card required",
-    "goBack": "← Go back"
   },
   "notification": {
     "notifications": "Notifications",

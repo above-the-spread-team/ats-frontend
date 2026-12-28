@@ -81,44 +81,46 @@
     --tab-bar-height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
   }
   .dark {
-    --background: 184 15% 10%;
+    /* The brand navy at night. Greys here carry the same hue so cards, borders and the navy
+       bands read as one family. */
+    --background: 222 50% 10%;
 
-    --foreground: 0 0% 93.5%;
+    --foreground: 222 42% 94%;
     --primary-title: 0 0% 80%;
     /* #71a3f4 — 6.7:1 on the dark background (the previous #466bb4 was 3.3:1, below AA) */
     --primary-font: 217 86% 70%;
     /* #466bb4 — white text on it is 5.2:1 */
     --primary-solid: 220 44% 49%;
 
-    --card: 184 15% 12%;
+    --card: 221 44% 15%;
 
-    --card-foreground: 0 0% 98%;
+    --card-foreground: 222 42% 96%;
 
-    --icon-hover: 0 0% 20%;
+    --icon-hover: 221 34% 24%;
 
-    --popover: 0 0% 3.9%;
+    --popover: 221 46% 13%;
 
-    --popover-foreground: 0 0% 98%;
+    --popover-foreground: 222 42% 96%;
 
-    --secondary: 0 0% 14.9%;
+    --secondary: 221 38% 20%;
 
-    --secondary-foreground: 0 0% 98%;
+    --secondary-foreground: 222 42% 96%;
 
-    --muted: 0 0% 14.9%;
+    --muted: 221 38% 20%;
 
-    --muted-foreground: 0 0% 63.9%;
+    --muted-foreground: 220 24% 70%;
 
-    --accent: 0 0% 14.9%;
+    --accent: 221 38% 22%;
 
-    --accent-foreground: 0 0% 98%;
+    --accent-foreground: 222 42% 96%;
 
     --destructive: 0 42.8% 30.6%;
 
     --destructive-foreground: 0 100% 72%;
 
-    --border: 0 0% 14.9%;
+    --border: 220 36% 24%;
 
-    --input: 0 0% 14.9%;
+    --input: 220 36% 28%;
 
     --ring: 0 0% 83.1%;
 
@@ -304,6 +306,18 @@
 .theme-toggle-icon--sun {
   /* color: #ffa500; */
   scale: 1.1;
+}
+
+/* Club and league crests are drawn for white paper: Tottenham's is navy, Juventus' is black. A
+   thin light edge keeps them visible on the dark theme (every page: matched by the image URL,
+   which next/image puts in its own, encoded) and, with `crest-on-dark`, on surfaces that are
+   dark in both themes: the navy band of the home page, the stadium photo of a match page. */
+.dark img[src*="football/teams"],
+.dark img[src*="football%2Fteams"],
+.dark img[src*="football/leagues"],
+.dark img[src*="football%2Fleagues"],
+.crest-on-dark {
+  filter: drop-shadow(0 0 0.6px #fff) drop-shadow(0 0 0.6px #fff) drop-shadow(0 0 1px #fff);
 }
 
 /* Loading spinner */

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { getFixtureStatus } from "@/data/fixture-status";
 import { gamePath } from "@/lib/game-url";
+import { shortTeamName } from "@/lib/team-name";
 import { formatMonthDay, toLocalDateParam } from "@/lib/format";
 import { LEAGUE_IDS } from "@/data/league-ids";
 import {
@@ -22,6 +23,7 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 function getInitials(text: string | null | undefined, fallback = "??") {
   if (!text) return fallback;
@@ -114,24 +116,24 @@ export default function Fixtures() {
 
   if (isLoading) {
     return (
-      <div className="w-full">
+      <div className="border-b border-border">
         <Carousel
           opts={{
             align: "start",
             loop: false,
             dragFree: true,
           }}
-          className="w-full"
+          className="mx-auto w-full max-w-6xl px-4"
         >
-          <CarouselContent className="px-4">
+          <CarouselContent className="ml-0">
             {Array.from({ length: 8 }).map((_, idx) => (
               <CarouselItem
                 key={idx}
-                className="basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5 xl:basis-1/7 2xl:basis-1/8 px-0"
+                className="basis-[44%] sm:basis-1/3 md:basis-[23%] lg:basis-[18%] pl-0 [&:first-child>*]:pl-0"
               >
-                <div className="group relative block border border-border bg-card p-2">
+                <div className="group relative block border-r border-border px-4 py-2.5">
                   {/* Teams & Score */}
-                  <div className="space-y-2 md:space-y-3">
+                  <div className="space-y-1.5">
                     {/* Home Team */}
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -152,7 +154,7 @@ export default function Fixtures() {
                   </div>
 
                   {/* Status */}
-                  <div className="mt-2 pt-1 border-t border-border">
+                  <div className="mt-1.5">
                     <div className="flex items-center justify-start">
                       <Skeleton className="h-5 w-12 rounded px-2" />
                     </div>
@@ -180,7 +182,7 @@ export default function Fixtures() {
     return (
       <div className="w-full">
         <Link href="/games" className="group">
-          <div className="bg-gradient-to-br from-primary/50 via-card/40 to-slate-900/5 dark:to-slate-900 cursor-pointer min-h-[110px] flex items-center justify-center gap-3 transition-colors">
+          <div className="flex min-h-[90px] items-center justify-center gap-3 transition-colors">
             <IoFootball className="w-6 h-6 md:w-8 md:h-8 text-primary-font" />
             <span className="text-muted-foreground group-hover:text-primary-font text-sm md:text-base font-medium transition-colors">
               {t("noFixturesAvailable")}
@@ -192,6 +194,7 @@ export default function Fixtures() {
   }
 
   return (
+    <div className="border-b border-border">
     <Carousel
       opts={{
         align: "start",
@@ -199,9 +202,9 @@ export default function Fixtures() {
         dragFree: true,
       }}
       setApi={setApi}
-      className="w-full bg-slate-900/5 dark:bg-slate-900"
+      className="mx-auto w-full max-w-6xl px-4"
     >
-      <CarouselContent className="px-4">
+      <CarouselContent className="ml-0">
         {fixtures.map((fixture) => {
           const statusInfo = getFixtureStatus(fixture.fixture.status.short);
           const isInPlay = statusInfo.type === "In Play";
@@ -221,14 +224,14 @@ export default function Fixtures() {
           return (
             <CarouselItem
               key={fixture.fixture.id}
-              className=" basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5 xl:basis-1/7 2xl:basis-1/8 px-0"
+              className=" basis-[44%] sm:basis-1/3 md:basis-[23%] lg:basis-[18%] pl-0 [&:first-child>*]:pl-0"
             >
               <Link
                 href={detailUrl}
-                className="group relative block  border border-border bg-card p-2 hover:bg-card/80 transition-colors"
+                className="group relative block border-r border-border px-4 py-2.5"
               >
                 {isInPlay && (
-                  <div className="absolute bottom-2 right-2.5">
+                  <div className="absolute bottom-2.5 right-4">
                     <span className="flex items-center p-1 rounded-full bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-semibold animate-pulse">
                       <span className="w-2 h-2 rounded-full bg-red-500"></span>
                     </span>
@@ -236,7 +239,7 @@ export default function Fixtures() {
                 )}
 
                 {/* Teams & Score */}
-                <div className="space-y-2 md:space-y-3">
+                <div className="space-y-1.5">
                   {/* Home Team */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -246,19 +249,19 @@ export default function Fixtures() {
                           alt={fixture.teams.home.name}
                           width={20}
                           height={20}
-                          className="w-6 h-6 object-contain flex-shrink-0"
+                          className="h-5 w-5 flex-shrink-0 object-contain"
                         />
                       ) : (
                         <div className="flex h-6 w-6 items-center justify-center rounded-full bg-secondary/40 text-[8px] font-semibold uppercase text-muted-foreground flex-shrink-0">
                           {getInitials(fixture.teams.home.name)}
                         </div>
                       )}
-                      <p className="text-xs md:text-sm font-semibold truncate">
-                        {fixture.teams.home.name}
+                      <p className="truncate text-[13px] font-medium group-hover:underline">
+                        {shortTeamName(fixture.teams.home.name)}
                       </p>
                     </div>
                     {hasStarted && (
-                      <span className="text-base font-bold ml-2">
+                      <span className="ml-2 text-sm font-bold tabular-nums">
                         {formatGoals(fixture.goals.home)}
                       </span>
                     )}
@@ -273,19 +276,19 @@ export default function Fixtures() {
                           alt={fixture.teams.away.name}
                           width={24}
                           height={24}
-                          className="w-6 h-6 object-contain flex-shrink-0"
+                          className="h-5 w-5 flex-shrink-0 object-contain"
                         />
                       ) : (
                         <div className="flex h-6 w-6 items-center justify-center rounded-full bg-secondary/40 text-[8px] font-semibold uppercase text-muted-foreground flex-shrink-0">
                           {getInitials(fixture.teams.away.name)}
                         </div>
                       )}
-                      <p className="text-xs md:text-sm font-semibold truncate">
-                        {fixture.teams.away.name}
+                      <p className="truncate text-[13px] font-medium group-hover:underline">
+                        {shortTeamName(fixture.teams.away.name)}
                       </p>
                     </div>
                     {hasStarted && (
-                      <span className="text-base font-bold ml-2">
+                      <span className="ml-2 text-sm font-bold tabular-nums">
                         {formatGoals(fixture.goals.away)}
                       </span>
                     )}
@@ -293,10 +296,15 @@ export default function Fixtures() {
                 </div>
 
                 {/* Status */}
-                <div className="mt-2  pt-1 border-t border-border">
+                <div className="mt-1.5">
                   <div className="flex items-center justify-start">
                     <span
-                      className={`text-xs font-semibold px-2  rounded ${statusInfo.badgeClass}`}
+                      className={cn(
+                        "mr-1.5 text-xs font-semibold",
+                        isInPlay
+                          ? "text-red-600 dark:text-red-400"
+                          : "text-foreground",
+                      )}
                     >
                       {statusInfo.short}
                     </span>
@@ -323,12 +331,20 @@ export default function Fixtures() {
           );
         })}
       </CarouselContent>
+      {/* The cell under an arrow fades out, so the button never sits on a score */}
       {canScrollPrev && (
-        <CarouselPrevious aria-label={tc("previousSlide")} className="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-primary rounded-full shadow-lg hover:bg-primary-active [&_svg]:!text-white" />
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-24 bg-gradient-to-r from-white from-50% dark:from-background md:block" />
       )}
       {canScrollNext && (
-        <CarouselNext aria-label={tc("nextSlide")} className="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-primary rounded-full shadow-lg hover:bg-primary-active [&_svg]:!text-white" />
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-24 bg-gradient-to-l from-white from-50% dark:from-background md:block" />
+      )}
+      {canScrollPrev && (
+        <CarouselPrevious aria-label={tc("previousSlide")} className="absolute left-3 top-1/2 z-20 hidden -translate-y-1/2 rounded-full bg-primary-solid shadow-lg hover:bg-primary-solid/90 md:flex [&_svg]:!text-white" />
+      )}
+      {canScrollNext && (
+        <CarouselNext aria-label={tc("nextSlide")} className="absolute right-3 top-1/2 z-20 hidden -translate-y-1/2 rounded-full bg-primary-solid shadow-lg hover:bg-primary-solid/90 md:flex [&_svg]:!text-white" />
       )}
     </Carousel>
+    </div>
   );
 }

@@ -232,7 +232,7 @@ export default function VoteResult() {
       {/* Header + date tabs */}
       <div className="flex flex-col md:flex-row items-center justify-between gap-3 ">
         <div className="flex w-full md:w-auto items-center justify-between">
-          <h2 className="text-lg md:text-xl  font-bold text-primary-font">
+          <h2 className="text-lg md:text-xl font-bold tracking-tight text-foreground">
             {t("userVotes")}
           </h2>
           <div className="block md:hidden">

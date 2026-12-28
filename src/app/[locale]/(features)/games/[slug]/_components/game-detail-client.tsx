@@ -111,9 +111,7 @@ interface GameDetailClientProps {
 }
 
 /**
- * The tab to open when the URL names none. Once a match has started people come for what
- * happened; "Tips" also asks signed-out visitors to log in, which met everyone who arrived
- * from a search result with a wall.
+ * The tab to open when the URL names none: predictions before kick-off, what happened after.
  */
 function defaultTab(fixture: FixtureResponseItem | undefined): TabType {
   const type = fixture && getFixtureStatus(fixture.fixture.status.short).type;

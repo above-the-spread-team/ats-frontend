@@ -19,9 +19,9 @@ export default function SectionHeading({
   const t = useTranslations("home");
 
   return (
-    <div className="mb-2 flex items-end justify-between gap-3 px-1">
+    <div className="mb-2 flex items-end justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="text-lg font-bold leading-tight text-primary-font md:text-xl">
+        <h2 className="text-lg font-bold leading-tight tracking-tight text-foreground md:text-xl">
           {title}
         </h2>
         {description && (

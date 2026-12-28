@@ -3,7 +3,6 @@
 import { usePathname } from "@/i18n/navigation";
 import { useRef } from "react";
 import Header from "@/components/layout/header";
-import Nav from "@/components/layout/nav";
 import ConditionalFooter from "@/components/layout/conditional-footer";
 import BodyOverflowHandler from "@/components/layout/body-overflow-handler";
 import MobileNav from "@/components/layout/mobile-nax";
@@ -72,7 +71,6 @@ export default function FeaturesLayout({
           </div>
         </header>
       )}
-      <Nav />
       <main
         className={cn(
           isDiscussPage && "flex-1 min-h-0 flex flex-col overflow-hidden",

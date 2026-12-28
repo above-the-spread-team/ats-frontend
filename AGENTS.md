@@ -19,7 +19,7 @@ Backend must be running at `NEXT_PUBLIC_BACKEND_URL` (default `http://localhost:
 | Group | Layout | Pages |
 |---|---|---|
 | `(auth)` | No main nav | login, register, forgot-pwd, reset-pwd, email-verify, auth/callback |
-| `(features)` | Header + nav + footer | home, articles, discuss, games, stats, profile, news, our-picks |
+| `(features)` | Header (with nav) + footer | home, articles, discuss, games, stats, profile, news, our-picks |
 | `(test)` | — | Dev-only pages (not linked from prod nav) |
 
 Also: `src/app/api/` — Route Handlers that proxy API-Football (no CORS, server-side API key never reaches the browser). They all go through `src/lib/api-football.ts` — see "API-Football proxy routes" below.
@@ -94,7 +94,7 @@ src/
 ├── components/
 │   ├── ui/                           # shadcn/ui primitives
 │   ├── common/                       # App-wide shared components
-│   └── layout/                       # Header, nav, footer
+│   └── layout/                       # Header (with nav), footer, tab bar
 ├── services/                         # React Query hooks (one file per resource)
 │   ├── fastapi/                      # → FastAPI backend
 │   └── football-api/                 # → API-Football (proxy)
@@ -142,6 +142,11 @@ src/
 - **Corner radius**: a card (a surface with its own background that groups content — `<Card>`, news cards, fixture rows, stat cards, home sections) is `rounded-2xl` (16px); things inside a card (thumbnails, tiles, inner panels) are `rounded-lg` (8px); pills and avatars are `rounded-full`. No `rounded-3xl`, and no one-off `rounded-xl` cards.
 - **A stripe on a rounded card's edge** is an absolutely positioned child inside an `overflow-hidden` card (see the fixture rows in `games-client.tsx`), not a `border-l`: a border is not clipped by the card's own corners.
 - **Badges**: Expert = `bg-amber-400 text-amber-950`, Preview = `bg-primary text-white`. White on amber is 2.2:1. Every colour in `league-theme.ts` carries white text, so keep it at 4.5:1 or better, and add the translated tag names there too (the API translates league tags).
+- **Home page = a magazine front page** (`(home)/page.tsx`): results strip → one lead story + five beside it (`HomeLead`, chosen by `pickFrontPage()` in `src/lib/front-page.ts`: the Premier League report of the day leads, a repeated photo is left out) → navy band with expert picks → table / next matches / discussions → leaderboard and votes. Sections sit on white paper and are separated by rules, not boxed in cards. A phone grid needs an explicit `grid-cols-1`: an implicit column grows with a long `truncate` line.
+- **Page width**: header, home page and footer share `max-w-6xl px-4`, so their edges line up.
+- **Dark theme** is the brand navy (hue 220–222), greys included. No `slate-*` / `gray-*` surfaces; use the tokens.
+- **Crests**: `globals.css` gives every team and league logo a thin light edge in the dark theme (matched by URL). On a surface that is dark in both themes add `crest-on-dark`. Where a team name would be cut off use `shortTeamName()` (`src/lib/team-name.ts`).
+- **Class names outside `app/` and `components/`**: Tailwind also scans `src/lib`, nothing else. A class name in `src/data` produces no CSS.
 - **Section headings on the home page**: `SectionHeading` (title + "See all" link) — one size, one colour.
 - **Mobile tab bar**: its height is `--tab-bar-height` in `globals.css` (56px + the iPhone safe area). Anything that sits above the bar uses the variable.
 - **Focus**: a global `:focus-visible` outline in `globals.css` covers every control. Clickable things are `<button>` or `<Link>`, never a `<div onClick>`.
@@ -160,7 +165,7 @@ src/
 - **Season labels**: `formatSeason(leagueId, year)` (`src/data/league-ids.ts`). J1 is named by its end year since 2026/27.
 - **Vote lists** open on the nearest day with matches: `useNearestFixtures()` (`src/services/fastapi/vote.ts`), days in calendar order from `VOTE_DAYS`.
 - **"Back to discussion"** returns to the list the reader came from, page and filters included (`src/lib/discuss-return.ts`); every post list calls `rememberDiscussList()`.
-- **The match page opens on Events** once the match has started: Tips asks signed-out visitors to log in.
+- **The match page opens on Tips before kick-off and on Events after it** (`defaultTab()` in `game-detail-client.tsx`). Every tab, Tips included, is open to signed-out visitors.
 - **Hydration**: no `typeof window` / `window.innerWidth` / `localStorage` in a `useState` initializer or in render — start from the server value and apply the browser value in `useEffect`.
 - **Dark mode colours**: text uses `text-primary-font` (has a dark value). Bare `text-primary` is navy in both themes — fine for `bg-primary`, unreadable as text on the dark background.
 - **Post and comment actions** live in one menu, `ContentActionsMenu` (`src/components/common/content-actions-menu.tsx`): Share · Edit (author) · Delete (author, or admin/manager via `canModerate()` in `src/lib/roles.ts`) · Report (everyone else; signed-out readers are sent to sign in). Use it for any new kind of user content instead of writing another dropdown.
@@ -190,6 +195,7 @@ For new API-Football data:
 
 ### API-Football proxy routes
 
+- **The quota is 7,500 requests a day and 300 a minute.** One request per tracked league (9) refreshed every five minutes is 2,600 a day, so choose `revalidate` by how fast the data really changes (kick-off lists: an hour).
 - **Never `fetch(url, { next: { revalidate } })` against API-Football.** It reports quota / rate-limit errors as HTTP 200 with a non-empty `errors` field, and Next caches every 200 — one bad minute upstream became "no squad" for the whole TTL. `apiFootball(path, params, { revalidate })` throws on those (nothing is cached, the last good entry keeps being served) and backs off for 20 s after a failure.
 - Success → `cachedJson(body, sMaxAge, swr)` (CDN cache); every failure / validation error → `uncachedJson(body, status)`.
 - The routes are public: accept only the query params the app sends, validated with `intParam` / `dateParam` / `timeZoneParam` / `enumParam` / `requiredIntParam`. Every extra pass-through param is another upstream request and cache entry.
@@ -201,7 +207,7 @@ For new API-Football data:
 | File | Purpose |
 |---|---|
 | `src/app/layout.tsx` | Root layout — metadata, fonts (Sora), JSON-LD, providers, ToastContainer |
-| `src/app/(features)/layout.tsx` | Features group layout — Header, Nav, Footer, mobile nav, popups, analytics |
+| `src/app/(features)/layout.tsx` | Features group layout — Header (with nav), Footer, mobile nav, popups, analytics |
 | `src/middleware.ts` | Maintenance mode via Vercel Edge Config |
 | `next.config.ts` | Remote image patterns, SVG CSP, quality settings |
 | `tailwind.config.ts` | Custom colors (primary, vote, heart, etc.), animations, shadcn theme |

@@ -331,14 +331,15 @@
     "signOutTitle": "登出",
     "signOutDesc": "確定要登出嗎？您需要重新登入才能存取您的帳號。",
     "signOutConfirm": "登出",
-    "switchLanguage": "切換語言"
+    "switchLanguage": "切換語言",
+    "mainNav": "主選單",
+    "openMenu": "開啟討論區選單"
   },
   "footer": {
     "tagline": "為現代運動迷打造的智慧平台",
     "copyright": "© {year} Above The Spread. 版權所有。"
   },
   "home": {
-    "latestNews": "最新新聞",
     "failedToLoadNews": "載入新聞失敗",
     "noNewsAvailable": "暫無新聞",
     "latestDiscussions": "最新討論",
@@ -367,8 +368,11 @@
     "kickOffIn": "開賽倒數",
     "voteAndClimb": "投票並攀升排行榜",
     "yourPredictions": "您的預測",
-    "goToSlide": "前往「{title}」",
-    "seeAll": "查看全部"
+    "seeAll": "查看全部",
+    "moreNews": "更多新聞",
+    "nextMatches": "接下來的比賽",
+    "predictMatches": "預測比賽",
+    "noUpcomingMatches": "目前沒有接下來的比賽"
   },
   "discuss": {
     "createPost": "發佈貼文",
@@ -800,11 +804,6 @@
     },
     "tips": {
       "loadFailed": "載入預測失敗（{status}）",
-      "loginDescription": "登入即可解鎖 AI 比賽預測、勝率分析與深入情報。",
-      "featurePrediction": "AI 比賽預測",
-      "featureProbabilities": "勝率分析",
-      "featureStats": "深入數據與情報",
-      "signInToView": "登入查看",
       "noData": "沒有預測資料",
       "noPredictionsForFixture": "此場比賽沒有預測資料。",
       "helpText": "預測通常於開賽前提供，最遲於開賽前 20 分鐘。",
@@ -1092,12 +1091,6 @@
     "cardTitle": "今天 {count} 場比賽",
     "cardSubtitle": "預測賽果，爬上排行榜",
     "cardCta": "去預測"
-  },
-  "askLogin": {
-    "membersOnly": "僅限會員",
-    "signInToAccess": "請登入以存取此內容。",
-    "freeToJoin": "免費加入 · 無需信用卡",
-    "goBack": "← 返回"
   },
   "notification": {
     "notifications": "通知",

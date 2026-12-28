@@ -12,6 +12,12 @@ import {
 } from "@/lib/api-football";
 
 const REVALIDATE_SECONDS = 300;
+/**
+ * Kick-off lists hardly change, and the home page asks for one per league: at five minutes they
+ * alone would use a third of the daily API-Football quota (7,500 requests). Callers leave out
+ * matches that have started since.
+ */
+const NEXT_REVALIDATE_SECONDS = 3600;
 const CDN_SECONDS = 300;
 const TIMEOUT_MS = 30_000;
 const DEFAULT_COUNT = 15;
@@ -98,7 +104,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const data = await apiFootball<FixtureResponseItem[]>("/fixtures", params, {
-      revalidate: REVALIDATE_SECONDS,
+      revalidate: params.next ? NEXT_REVALIDATE_SECONDS : REVALIDATE_SECONDS,
       timeoutMs: TIMEOUT_MS,
     });
 
