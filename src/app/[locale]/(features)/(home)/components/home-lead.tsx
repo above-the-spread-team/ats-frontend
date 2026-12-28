@@ -111,7 +111,7 @@ export default function HomeLead() {
               />
             )}
           </div>
-          <h2 className="mt-4 text-balance text-[1.75rem] font-bold leading-[1.15] tracking-tight text-foreground group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4 md:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
+          <h2 className="mt-4 text-balance text-2xl font-bold leading-tight tracking-tight text-foreground group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4 md:text-3xl md:leading-tight lg:text-4xl lg:leading-[1.15]">
             {newsListTitle(lead)}
           </h2>
         </Link>
