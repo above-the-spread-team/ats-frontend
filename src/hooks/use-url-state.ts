@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 /**
  * List state (page, filters) that lives in the URL query — without `useSearchParams`.
@@ -16,15 +22,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * (instantly, from the query cache).
  */
 
-// True once the app has hydrated: components that mount later are created in the browser
-// (client-side navigation, Back/Forward) and may read the URL in their first render without
-// disagreeing with server HTML.
-let appHydrated = false;
-
-export function markAppHydrated(): void {
-  appHydrated = true;
-}
-
 interface Codec<T> {
   /** `null` = parameter absent. Must return the default for null / invalid input. */
   parse: (raw: string | null) => T;
@@ -37,6 +34,22 @@ function readParam(key: string): string | null {
   return new URLSearchParams(window.location.search).get(key);
 }
 
+const subscribeNever = () => () => {};
+
+/**
+ * False while this component hydrates server HTML, true when it is created in the browser
+ * (client-side navigation, Back/Forward) — only then may the first render read the URL.
+ * Asked per component: a list inside a Suspense boundary hydrates after the rest of the app,
+ * and an app-wide "hydrated" flag made it render page 3 over the server's page 1.
+ */
+function useMountedInBrowser(): boolean {
+  return useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+}
+
 export function useUrlState<T>(
   key: string,
   codec: Codec<T>,
@@ -44,8 +57,9 @@ export function useUrlState<T>(
   const codecRef = useRef(codec);
   codecRef.current = codec;
 
+  const mountedInBrowser = useMountedInBrowser();
   const [value, setValue] = useState<T>(() =>
-    codec.parse(appHydrated ? readParam(key) : null),
+    codec.parse(mountedInBrowser ? readParam(key) : null),
   );
 
   // First load of a URL that already carries the parameter

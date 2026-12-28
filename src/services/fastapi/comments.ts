@@ -415,6 +415,8 @@ export function useCreateComment() {
       });
       // Also invalidate posts to update comment count
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["groupPosts"] });
+      queryClient.invalidateQueries({ queryKey: ["userPosts"] });
       queryClient.invalidateQueries({
         queryKey: ["post", variables.postId],
       });
@@ -476,6 +478,8 @@ export function useDeleteComment() {
       });
       // Also invalidate posts to update comment count
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["groupPosts"] });
+      queryClient.invalidateQueries({ queryKey: ["userPosts"] });
       queryClient.invalidateQueries({
         queryKey: ["post", variables.postId],
       });

@@ -28,7 +28,11 @@ export default function LocaleSwitcher() {
   const switchTo = (nextLocale: string) => {
     startTransition(() => {
       document.cookie = `NEXT_LOCALE=${nextLocale}; path=/; max-age=31536000; SameSite=Lax`;
-      router.replace(pathname, { locale: nextLocale });
+      // Keep the query: switching language on page 3, on a chosen day or on a tab used to
+      // throw the reader back to the default view
+      router.replace(`${pathname}${window.location.search}`, {
+        locale: nextLocale,
+      });
     });
   };
 
@@ -36,7 +40,7 @@ export default function LocaleSwitcher() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className="text-mygray hover:text-white/80 transition-colors p-1 rounded-full hover:bg-white/10"
+          className="flex h-9 w-9 items-center justify-center rounded-full text-mygray transition-colors hover:bg-white/10 hover:text-white"
           aria-label={t("switchLanguage")}
         >
           <Globe className="h-5 w-5" />

@@ -10,6 +10,7 @@ import { userErrorMessage } from "@/lib/http-error";
 import { registerSchema, type RegisterFormData } from "@/lib/validations/auth";
 import { ZodError } from "zod";
 import { initiateGoogleLogin } from "@/services/fastapi/oauth";
+import { authHrefWithNext, rememberNextPath } from "@/lib/login-redirect";
 import { useRegister } from "@/services/fastapi/user-email";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -222,6 +223,7 @@ export default function RegisterPage() {
       if (provider === "google") {
         // Redirect to backend which handles Google OAuth flow
         // The backend will create a new user if they don't exist
+        rememberNextPath();
         initiateGoogleLogin();
         // Note: We don't set loading back to null because we're redirecting
         return;
@@ -264,7 +266,7 @@ export default function RegisterPage() {
                     disabled={
                       registerMutation.isPending || socialLoading !== null
                     }
-                    autoComplete="name"
+                    autoComplete="username"
                   />
                 </div>
                 {errors.name && (
@@ -414,15 +416,10 @@ export default function RegisterPage() {
               </Button>
 
               {/* Divider */}
-              <div className="relative w-full">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-card px-2 text-muted-foreground">
-                    {t("orContinueWith")}
-                  </span>
-                </div>
+              <div className="flex w-full items-center gap-3 text-xs uppercase text-muted-foreground">
+                <span aria-hidden className="h-px flex-1 bg-border" />
+                {t("orContinueWith")}
+                <span aria-hidden className="h-px flex-1 bg-border" />
               </div>
 
               {/* Social Login Buttons */}
@@ -464,6 +461,11 @@ export default function RegisterPage() {
                 {t("hasAccount")}{" "}
                 <Link
                   href="/login"
+                  onClick={(event) => {
+                    // Keep ?next= so the visitor still ends up where they started
+                    event.preventDefault();
+                    router.push(authHrefWithNext("/login"));
+                  }}
                   className="text-primary-font hover:underline font-medium"
                 >
                   {t("signInLink")}

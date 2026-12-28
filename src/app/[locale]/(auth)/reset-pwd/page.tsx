@@ -284,7 +284,9 @@ function ResetPwdForm() {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    tabIndex={-1}
+                    aria-label={
+                      showPassword ? t("hidePassword") : t("showPassword")
+                    }
                   >
                     {showPassword ? (
                       <EyeClosed className="h-4 w-4" />
@@ -322,7 +324,11 @@ function ResetPwdForm() {
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    tabIndex={-1}
+                    aria-label={
+                      showConfirmPassword
+                        ? t("hideConfirmPassword")
+                        : t("showConfirmPassword")
+                    }
                   >
                     {showConfirmPassword ? (
                       <EyeClosed className="h-4 w-4" />

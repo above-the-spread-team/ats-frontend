@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { calculateSeason } from "@/lib/utils";
-import { isTournamentLeague } from "@/data/league-ids";
+import { formatSeason } from "@/data/league-ids";
 
 type TabType = "standings" | "leaders" | "teams";
 
@@ -50,9 +50,7 @@ export default function SeasonSelect({
   const seasonOptions = useMemo(() => {
     const toOption = (year: number) => ({
       value: year.toString(),
-      label: leagueId && isTournamentLeague(leagueId, year)
-        ? `${year}`
-        : `${year}/${year + 1}`,
+      label: formatSeason(leagueId, year),
     });
     if (availableSeasons?.length) {
       const sorted = [...availableSeasons].sort((a, b) => b.year - a.year);

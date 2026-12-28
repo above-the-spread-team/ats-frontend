@@ -118,7 +118,10 @@
     "report": "報告",
     "moreActions": "その他の操作",
     "linkCopied": "リンクをコピーしました",
-    "copyFailed": "リンクをコピーできませんでした"
+    "copyFailed": "リンクをコピーできませんでした",
+    "chooseDate": "日付を選択",
+    "previousMonth": "前の月",
+    "nextMonth": "次の月"
   },
   "articles": {
     "title": "ニュース",
@@ -316,7 +319,8 @@
     "registrationFailed": "登録に失敗しました。もう一度お試しください。",
     "sendResetFailed": "リセットメールの送信に失敗しました。後でもう一度お試しください。",
     "alreadyVerifiedSignIn": "このメールアドレスは確認済みです。ログインしてください。",
-    "resendFailed": "確認メールの再送に失敗しました。もう一度お試しください。"
+    "resendFailed": "確認メールの再送に失敗しました。もう一度お試しください。",
+    "yourEmailAddress": "ご登録のメールアドレス"
   },
   "header": {
     "logoAlt": "Above The Spread",
@@ -363,7 +367,8 @@
     "kickOffIn": "キックオフまで",
     "voteAndClimb": "投票してリーダーボードを登ろう",
     "yourPredictions": "あなたの予想",
-    "goToSlide": "「{title}」へ移動"
+    "goToSlide": "「{title}」へ移動",
+    "seeAll": "すべて見る"
   },
   "discuss": {
     "createPost": "投稿を作成",
@@ -547,7 +552,11 @@
     "membersLabel": "{count, plural, other {人のメンバー}}",
     "groupsShowing": "このページの {total} グループ中 {shown} 件を表示",
     "filteredByTags": "（{count, plural, other {# 個のタグで絞り込み}}）",
-    "groupsPageSummary": "ページ {page} / {totalPages}（全 {total} グループ）"
+    "groupsPageSummary": "ページ {page} / {totalPages}（全 {total} グループ）",
+    "like": "いいね",
+    "dislike": "よくないね",
+    "openPost": "投稿を開く",
+    "backToEditing": "編集に戻る"
   },
   "profile": {
     "myProfile": "マイプロフィール",
@@ -656,7 +665,22 @@
       "recorded": "{count, plural, other {#件のイベントを記録}}",
       "assist": "アシスト：{name}",
       "none": "イベントなし",
-      "loadFailed": "試合イベントの読み込みに失敗しました"
+      "loadFailed": "試合イベントの読み込みに失敗しました",
+      "playerOn": "IN：{name}",
+      "details": {
+        "goal": "ゴール",
+        "ownGoal": "オウンゴール",
+        "penalty": "PK成功",
+        "missedPenalty": "PK失敗",
+        "yellowCard": "イエローカード",
+        "secondYellow": "2枚目のイエローカード",
+        "redCard": "レッドカード",
+        "substitution": "選手交代",
+        "goalConfirmed": "ゴール認定（VAR）",
+        "goalCancelled": "ゴール取り消し（VAR）",
+        "penaltyConfirmed": "PK判定（VAR）",
+        "penaltyCancelled": "PK取り消し（VAR）"
+      }
     },
     "stats": {
       "title": "試合スタッツ",
@@ -762,6 +786,16 @@
         "exactGoals": "総得点数",
         "oddEven": "奇数/偶数",
         "asianHandicap": "アジアンハンディキャップ"
+      },
+      "selections": {
+        "home": "ホーム",
+        "draw": "引き分け",
+        "away": "アウェイ",
+        "homeDraw": "ホームまたは引き分け",
+        "homeAway": "ホームまたはアウェイ",
+        "drawAway": "引き分けまたはアウェイ",
+        "yes": "はい",
+        "no": "いいえ"
       }
     },
     "tips": {
@@ -801,7 +835,8 @@
       "record": "戦績",
       "average": "平均",
       "recordValue": "{wins}勝 - {draws}分 - {losses}敗",
-      "h2hHistory": "直近{count}試合の対戦履歴"
+      "h2hHistory": "直近{count}試合の対戦履歴",
+      "goalsLine": "得点ライン（ホーム / アウェイ）"
     }
   },
   "stats": {
@@ -993,6 +1028,15 @@
       "invalidLeagueHelp": "指定されたリーグIDは無効です。",
       "errorHelp": "順位表を読み込めませんでした。後でもう一度お試しください。",
       "emptyHelp": "このリーグ・シーズンの順位表データはありません。"
+    },
+    "zones": {
+      "roundOf16": "ラウンド16進出",
+      "knockoutPlayoff": "ノックアウトプレーオフ",
+      "championsLeague": "チャンピオンズリーグ",
+      "europaLeague": "ヨーロッパリーグ",
+      "conferenceLeague": "カンファレンスリーグ",
+      "relegationPlayoff": "降格プレーオフ",
+      "relegation": "降格"
     }
   },
   "maintenance": {

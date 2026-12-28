@@ -570,15 +570,15 @@ export default function Predictions({ fixtureId }: PredictionsProps) {
             </div>
             <div>
               <p className="text-xs text-muted-foreground mb-1">
-                {t("tips.expectedGoals")}
+                {t("tips.goalsLine")}
               </p>
               <div className="flex items-center gap-2">
-                <span className="text-sm md:text-base font-bold text-green-600">
-                  {predictions.goals.home}
+                <span className="text-sm md:text-base font-bold tabular-nums">
+                  {predictions.goals.home ?? "–"}
                 </span>
-                <span className="text-muted-foreground font-bold">~</span>
-                <span className="text-sm md:text-base font-bold text-red-600">
-                  {predictions.goals.away}
+                <span className="text-muted-foreground font-bold">/</span>
+                <span className="text-sm md:text-base font-bold tabular-nums">
+                  {predictions.goals.away ?? "–"}
                 </span>
               </div>
             </div>

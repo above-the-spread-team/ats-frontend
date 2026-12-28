@@ -193,7 +193,7 @@ export default function ExpertPerspectiveImage({
           />
           <div
             className={cn(
-              "flex items-center justify-center rounded-full bg-amber-500/90 font-black tracking-wider text-white shadow-md ring-2 ring-white/40 dark:ring-white/20",
+              "flex items-center justify-center rounded-full bg-amber-400 font-black tracking-wider text-amber-950 shadow-md ring-2 ring-white/40 dark:ring-white/20",
               isHeader
                 ? "h-7 w-7 text-[10px] md:h-8 md:w-8"
                 : "h-7 w-7 text-[10px]",

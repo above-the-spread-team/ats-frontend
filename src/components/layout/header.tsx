@@ -77,9 +77,8 @@ export default function Header() {
           className="w-14 max-h-8  mt-1 block md:hidden "
         />
       </Link>
-      <Link href="/" className="cursor-pointer md:hidden "></Link>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-1 md:gap-2">
         <LocaleSwitcher />
         <ThemeToggle />
         <NotificationBell authenticated={authenticated} />
@@ -118,7 +117,7 @@ export default function Header() {
         ) : (
           <Link
             href="/login"
-            className="text-mygray font-bold text-sm hover:underline"
+            className="ml-1 inline-flex h-9 items-center whitespace-nowrap rounded-full bg-white px-4 text-sm font-bold text-primary transition-colors hover:bg-white/90"
           >
             {t("login")}
           </Link>

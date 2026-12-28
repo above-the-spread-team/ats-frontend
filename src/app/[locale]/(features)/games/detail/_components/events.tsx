@@ -1,5 +1,6 @@
 "use client";
 
+import { eventDetailKey } from "@/lib/api-football-labels";
 import type { FixtureEventsResponseItem } from "@/type/footballapi/fixture-events";
 import { Skeleton } from "@/components/ui/skeleton";
 import NoData from "@/components/common/no-data";
@@ -281,10 +282,11 @@ export default function Events({
     );
   }
 
-  // Group events by time (elapsed minute)
+  // Group events by minute. Stoppage time counts as its own minute (90+1 and 90+7 used to share
+  // one badge); /1000 keeps 45+3 before 46.
   const eventsByTime = new Map<number, FixtureEventsResponseItem[]>();
   events.forEach((event) => {
-    const timeKey = event.time.elapsed;
+    const timeKey = event.time.elapsed + (event.time.extra ?? 0) / 1000;
     if (!eventsByTime.has(timeKey)) {
       eventsByTime.set(timeKey, []);
     }
@@ -297,6 +299,7 @@ export default function Events({
   function renderEvent(event: FixtureEventsResponseItem) {
     const styles = getEventStyles(event.type, event.detail);
     const isHomeTeam = homeTeamId ? event.team.id === homeTeamId : false;
+    const detailKey = eventDetailKey(event.detail);
 
     return (
       <div
@@ -323,9 +326,9 @@ export default function Events({
               {getEventIcon(event.type, event.detail)}
             </div>
             <span
-              className={`text-xs md:text-sm font-bold ${styles.text} truncate`}
+              className={`text-xs md:text-sm font-bold leading-tight ${styles.text}`}
             >
-              {event.detail}
+              {detailKey ? t(`events.details.${detailKey}`) : event.detail}
             </span>
           </div>
 
@@ -346,7 +349,8 @@ export default function Events({
               </p>
             </div>
 
-            {/* Assist */}
+            {/* Assist — on a substitution the API puts the player coming on here, and the one
+                going off in `player` */}
             {event.assist.name && (
               <div
                 className={`flex items-center gap-1.5 md:gap-2 ${
@@ -355,7 +359,12 @@ export default function Events({
               >
                 <ArrowRight className="w-2.5 h-2.5 flex-shrink-0" />
                 <span className="font-medium truncate">
-                  {t("events.assist", { name: event.assist.name })}
+                  {t(
+                    event.type === "subst"
+                      ? "events.playerOn"
+                      : "events.assist",
+                    { name: event.assist.name },
+                  )}
                 </span>
               </div>
             )}

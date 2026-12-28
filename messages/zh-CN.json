@@ -118,7 +118,10 @@
     "report": "举报",
     "moreActions": "更多操作",
     "linkCopied": "链接已复制",
-    "copyFailed": "无法复制链接"
+    "copyFailed": "无法复制链接",
+    "chooseDate": "选择日期",
+    "previousMonth": "上个月",
+    "nextMonth": "下个月"
   },
   "articles": {
     "title": "新闻",
@@ -316,7 +319,8 @@
     "registrationFailed": "注册失败，请重试。",
     "sendResetFailed": "重置邮件发送失败，请稍后再试。",
     "alreadyVerifiedSignIn": "该邮箱已验证，请直接登录。",
-    "resendFailed": "重新发送验证邮件失败，请重试。"
+    "resendFailed": "重新发送验证邮件失败，请重试。",
+    "yourEmailAddress": "你的电子邮件"
   },
   "header": {
     "logoAlt": "Above The Spread",
@@ -363,7 +367,8 @@
     "kickOffIn": "距开赛",
     "voteAndClimb": "投票 & 攀登排行榜",
     "yourPredictions": "你的预测",
-    "goToSlide": "前往“{title}”"
+    "goToSlide": "前往“{title}”",
+    "seeAll": "查看全部"
   },
   "discuss": {
     "createPost": "发布帖子",
@@ -547,7 +552,11 @@
     "membersLabel": "{count, plural, other {位成员}}",
     "groupsShowing": "本页显示 {shown} / {total} 个群组",
     "filteredByTags": "（{count, plural, other {按 # 个标签筛选}}）",
-    "groupsPageSummary": "第 {page} / {totalPages} 页（共 {total} 个群组）"
+    "groupsPageSummary": "第 {page} / {totalPages} 页（共 {total} 个群组）",
+    "like": "赞",
+    "dislike": "踩",
+    "openPost": "查看帖子",
+    "backToEditing": "返回修改"
   },
   "profile": {
     "myProfile": "我的资料",
@@ -656,7 +665,22 @@
       "recorded": "{count, plural, other {共记录 # 个事件}}",
       "assist": "助攻：{name}",
       "none": "无事件",
-      "loadFailed": "加载比赛事件失败"
+      "loadFailed": "加载比赛事件失败",
+      "playerOn": "上场：{name}",
+      "details": {
+        "goal": "进球",
+        "ownGoal": "乌龙球",
+        "penalty": "点球进球",
+        "missedPenalty": "点球未进",
+        "yellowCard": "黄牌",
+        "secondYellow": "第二张黄牌",
+        "redCard": "红牌",
+        "substitution": "换人",
+        "goalConfirmed": "进球有效（VAR）",
+        "goalCancelled": "进球取消（VAR）",
+        "penaltyConfirmed": "判罚点球（VAR）",
+        "penaltyCancelled": "取消点球（VAR）"
+      }
     },
     "stats": {
       "title": "比赛数据",
@@ -762,6 +786,16 @@
         "exactGoals": "总进球数",
         "oddEven": "单双",
         "asianHandicap": "亚洲盘"
+      },
+      "selections": {
+        "home": "主胜",
+        "draw": "平局",
+        "away": "客胜",
+        "homeDraw": "主胜或平",
+        "homeAway": "主胜或客胜",
+        "drawAway": "平或客胜",
+        "yes": "是",
+        "no": "否"
       }
     },
     "tips": {
@@ -801,7 +835,8 @@
       "record": "战绩",
       "average": "平均",
       "recordValue": "{wins} 胜 - {draws} 平 - {losses} 负",
-      "h2hHistory": "近 {count} 场交锋记录"
+      "h2hHistory": "近 {count} 场交锋记录",
+      "goalsLine": "进球盘（主 / 客）"
     }
   },
   "stats": {
@@ -993,6 +1028,15 @@
       "invalidLeagueHelp": "提供的联赛 ID 无效。",
       "errorHelp": "无法加载积分榜，请稍后再试。",
       "emptyHelp": "该联赛和赛季暂无积分榜数据。"
+    },
+    "zones": {
+      "roundOf16": "直接晋级 16 强",
+      "knockoutPlayoff": "淘汰赛附加赛",
+      "championsLeague": "欧冠",
+      "europaLeague": "欧联",
+      "conferenceLeague": "欧协联",
+      "relegationPlayoff": "降级附加赛",
+      "relegation": "降级"
     }
   },
   "maintenance": {

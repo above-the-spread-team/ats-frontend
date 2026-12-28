@@ -41,24 +41,16 @@ export default function DiscussPostPage() {
     }
   }, [postId]);
 
-  // Only fetch from API if we don't have cached post (for direct links or when cache fails)
+  // Always ask the API: the copy from the list only fills the wait. On its own it kept showing
+  // the old text after an edit and an unchanged comment count.
   const {
     data: postData,
     isLoading,
     error,
     refetch,
-  } = usePost(postId && !isNaN(postId) && !cachedPost ? postId : null);
+  } = usePost(postId && !isNaN(postId) ? postId : null);
 
-  // Use cached post if available, otherwise use fetched post
-  const post = cachedPost || (postData ? mapPostResponse(postData) : null);
-
-  const handleBackToDiscussion = () => {
-    if (postId) {
-      router.push(`/discuss#post-${postId}`);
-    } else {
-      router.push("/discuss");
-    }
-  };
+  const post = postData ? mapPostResponse(postData) : cachedPost;
 
   return (
     <>
@@ -97,10 +89,7 @@ export default function DiscussPostPage() {
                 {userErrorMessage(error, tc, t("errorOccurred"))}
               </p>
               <div className="flex gap-2 justify-center">
-                <BackToDiscussion
-                  variant="outline"
-                  onClick={handleBackToDiscussion}
-                />
+                <BackToDiscussion variant="outline" />
                 <Button onClick={() => refetch()} variant="outline">
                   {tc("tryAgain")}
                 </Button>
@@ -120,21 +109,19 @@ export default function DiscussPostPage() {
               <p className="text-muted-foreground mb-4">
                 {t("postNotFoundDesc")}
               </p>
-              <BackToDiscussion
-                variant="outline"
-                onClick={handleBackToDiscussion}
-              />
+              <BackToDiscussion variant="outline" />
             </CardContent>
           </Card>
         )}
 
         {/* Post Content */}
-        {!isLoading && !error && post && (
+        {!error && post && (
           <div className="space-y-4">
             <PostCard
               post={post}
               initialExpanded={true}
               scrollableComments={false}
+              onDeleted={() => router.replace("/discuss")}
             />
           </div>
         )}

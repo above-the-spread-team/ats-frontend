@@ -75,6 +75,10 @@
     --chart-5: 27 87% 67%;
 
     --radius: 0.5rem;
+
+    /* Space the fixed mobile tab bar takes: 56px plus the iPhone home indicator. Anything that
+       sits above the bar (page padding, vote card, toasts) uses this. */
+    --tab-bar-height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
   }
   .dark {
     --background: 184 15% 10%;
@@ -157,6 +161,24 @@
 
   body {
     @apply bg-background text-foreground;
+  }
+
+  /* Keyboard focus. Many controls carry `outline-none` for the mouse and had nothing in its
+     place, so tabbing through the page showed no position at all. */
+  :where(a, button, input, select, textarea, summary, [role="button"], [tabindex="0"]):focus-visible {
+    outline: 2px solid hsl(var(--primary-hero)) !important;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
@@ -251,8 +273,8 @@
 }
 
 .theme-toggle {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   display: grid;
   place-items: center;

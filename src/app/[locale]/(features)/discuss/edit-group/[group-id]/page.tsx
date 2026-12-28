@@ -29,7 +29,7 @@ export default function EditGroupPage() {
   // Redirect to login if not authenticated
   useEffect(() => {
     if (!isLoadingUser && !currentUser) {
-      router.push(loginHref());
+      router.replace(loginHref());
     }
   }, [currentUser, isLoadingUser, router]);
 

@@ -118,7 +118,10 @@
     "report": "Report",
     "moreActions": "More actions",
     "linkCopied": "Link copied",
-    "copyFailed": "Couldn't copy the link"
+    "copyFailed": "Couldn't copy the link",
+    "chooseDate": "Choose a date",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month"
   },
   "articles": {
     "title": "News",
@@ -316,7 +319,8 @@
     "registrationFailed": "Registration failed. Please try again.",
     "sendResetFailed": "Failed to send reset email. Please try again later.",
     "alreadyVerifiedSignIn": "Email already verified. Please sign in.",
-    "resendFailed": "Failed to resend verification email. Please try again."
+    "resendFailed": "Failed to resend verification email. Please try again.",
+    "yourEmailAddress": "your email address"
   },
   "header": {
     "logoAlt": "Above The Spread",
@@ -363,7 +367,8 @@
     "kickOffIn": "Kick-off in",
     "voteAndClimb": "Vote & Climb the Leaderboard",
     "yourPredictions": "Your predictions",
-    "goToSlide": "Go to {title}"
+    "goToSlide": "Go to {title}",
+    "seeAll": "See all"
   },
   "discuss": {
     "createPost": "Create Post",
@@ -547,7 +552,11 @@
     "membersLabel": "{count, plural, one {member} other {members}}",
     "groupsShowing": "Showing {shown} of {total} groups on this page",
     "filteredByTags": "(filtered by {count, plural, one {# tag} other {# tags}})",
-    "groupsPageSummary": "Page {page} of {totalPages} ({total} total groups)"
+    "groupsPageSummary": "Page {page} of {totalPages} ({total} total groups)",
+    "like": "Like",
+    "dislike": "Dislike",
+    "openPost": "Open post",
+    "backToEditing": "Back to editing"
   },
   "profile": {
     "myProfile": "My Profile",
@@ -656,7 +665,22 @@
       "recorded": "{count, plural, one {# event recorded} other {# events recorded}}",
       "assist": "Assist: {name}",
       "none": "No events",
-      "loadFailed": "Failed to load match events"
+      "loadFailed": "Failed to load match events",
+      "playerOn": "On: {name}",
+      "details": {
+        "goal": "Goal",
+        "ownGoal": "Own goal",
+        "penalty": "Penalty goal",
+        "missedPenalty": "Missed penalty",
+        "yellowCard": "Yellow card",
+        "secondYellow": "Second yellow card",
+        "redCard": "Red card",
+        "substitution": "Substitution",
+        "goalConfirmed": "Goal confirmed (VAR)",
+        "goalCancelled": "Goal disallowed (VAR)",
+        "penaltyConfirmed": "Penalty confirmed (VAR)",
+        "penaltyCancelled": "Penalty cancelled (VAR)"
+      }
     },
     "stats": {
       "title": "Match Statistics",
@@ -762,6 +786,16 @@
         "exactGoals": "Exact Goals",
         "oddEven": "Odd/Even",
         "asianHandicap": "Asian Handicap"
+      },
+      "selections": {
+        "home": "Home",
+        "draw": "Draw",
+        "away": "Away",
+        "homeDraw": "Home or draw",
+        "homeAway": "Home or away",
+        "drawAway": "Draw or away",
+        "yes": "Yes",
+        "no": "No"
       }
     },
     "tips": {
@@ -801,7 +835,8 @@
       "record": "Record",
       "average": "Average",
       "recordValue": "{wins}W - {draws}D - {losses}L",
-      "h2hHistory": "Last {count} games history"
+      "h2hHistory": "Last {count} games history",
+      "goalsLine": "Goals Line (Home / Away)"
     }
   },
   "stats": {
@@ -993,6 +1028,15 @@
       "invalidLeagueHelp": "The league ID provided is not valid.",
       "errorHelp": "Unable to load standings. Please try again later.",
       "emptyHelp": "No standings data available for this league and season."
+    },
+    "zones": {
+      "roundOf16": "Round of 16",
+      "knockoutPlayoff": "Knockout play-offs",
+      "championsLeague": "Champions League",
+      "europaLeague": "Europa League",
+      "conferenceLeague": "Conference League",
+      "relegationPlayoff": "Relegation play-off",
+      "relegation": "Relegation"
     }
   },
   "maintenance": {

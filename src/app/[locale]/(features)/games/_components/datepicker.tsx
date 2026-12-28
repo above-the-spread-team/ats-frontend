@@ -310,9 +310,9 @@ export default function Datepicker({
         {selectedDate.toDateString() !== todayString ? (
           <Button
             onClick={selectToday}
-            className="bg-primary-solid   h-6 w-12 md:text-base font-bold rounded-xl"
+            className="h-8 rounded-full bg-primary-solid px-3 font-bold"
           >
-            <p className="text-xs  scale-95">{tc("today")}</p>
+            <span className="text-xs">{tc("today")}</span>
           </Button>
         ) : (
           <div className="w-12"></div>
@@ -321,8 +321,10 @@ export default function Datepicker({
           {currentMonthYear}
         </p>
         <button
+          type="button"
+          aria-label={tc("chooseDate")}
           onClick={() => setShowCalendar(true)}
-          className="p-1.5 hover:bg-icon-hover rounded-xl transition-colors"
+          className="p-2.5 hover:bg-icon-hover rounded-xl transition-colors"
         >
           <IoCalendar className="w-5 h-5 text-primary-font" />
         </button>
@@ -348,7 +350,11 @@ export default function Datepicker({
           <CarouselContent className="mr-10">
             {dates.map((date, index) => (
               <CarouselItem key={index} className="pl-1 basis-auto">
-                <div
+                <button
+                  type="button"
+                  aria-pressed={
+                    date.toDateString() === selectedDate.toDateString()
+                  }
                   data-date-card
                   data-date-index={index}
                   onClick={() => {
@@ -365,7 +371,7 @@ export default function Datepicker({
                       date.toDateString() === selectedDate.toDateString()
                     }
                   />
-                </div>
+                </button>
               </CarouselItem>
             ))}
           </CarouselContent>

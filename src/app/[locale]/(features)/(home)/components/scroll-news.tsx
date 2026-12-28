@@ -11,7 +11,10 @@ import {
 } from "@/components/ui/carousel";
 import { Skeleton } from "@/components/ui/skeleton";
 import HomeFailToLoad from "./home-fail-to-load";
-import { useNews } from "@/services/fastapi/news";
+import { useNews, resolveArticleType } from "@/services/fastapi/news";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { newsListTitle } from "@/lib/news-title";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -26,6 +29,7 @@ export function ScrollNews() {
   const t = useTranslations("home");
   const ta = useTranslations("articles");
   const tg = useTranslations("games");
+  const tc = useTranslations("common");
   const locale = useLocale();
   const lang = locale === "en" ? undefined : locale;
   const [api, setApi] = useState<CarouselApi>();
@@ -45,17 +49,9 @@ export function ScrollNews() {
 
     api.on("select", onSelect);
 
-    const interval = setInterval(() => {
-      if (api.canScrollNext()) {
-        api.scrollNext();
-      } else {
-        // If at the end, scroll back to the beginning
-        api.scrollTo(0);
-      }
-    }, 5000); // Auto-scroll every 3 seconds
-
+    // No auto-advance: it moved the headline away while it was being read, and moving content
+    // needs a pause control anyway (WCAG 2.2.2). Swipe, arrows and dots do the same job.
     return () => {
-      clearInterval(interval);
       api.off("select", onSelect);
     };
   }, [api, newsData]);
@@ -63,8 +59,8 @@ export function ScrollNews() {
   if (isLoading) {
     return (
       <div className="relative w-full">
-        <div className="p-1 w-full">
-          <Card className="rounded-none overflow-hidden">
+        <div className="w-full">
+          <Card className="rounded-none md:rounded-2xl overflow-hidden">
             <CardContent className="p-0 relative aspect-[4/3] overflow-hidden">
               {/* Main image area */}
               <Skeleton className="absolute inset-0 w-full h-full rounded-none" />
@@ -101,7 +97,7 @@ export function ScrollNews() {
   if (error) {
     return (
       <div className="relative w-full">
-        <Card className="rounded-none overflow-hidden">
+        <Card className="rounded-none md:rounded-2xl overflow-hidden">
           <CardContent className="p-0 relative aspect-[4/3] overflow-hidden bg-muted/40">
             <div className="absolute inset-0 bg-gradient-to-br from-muted/60 via-muted/30 to-muted/60" />
             <div className="absolute inset-0 flex items-center justify-center">
@@ -115,10 +111,8 @@ export function ScrollNews() {
 
   const newsItems = newsData?.items || [];
 
-  // Check if news is a match preview (has team logos)
-  const isMatchPreview = (news: NewsResponse) => {
-    return !!(news.home_team_logo && news.away_team_logo);
-  };
+  const hasTeamLogos = (news: NewsResponse) =>
+    !!(news.home_team_logo && news.away_team_logo);
 
   // Get first tag name for match preview
   const getFirstTag = (news: NewsResponse) => {
@@ -150,13 +144,13 @@ export function ScrollNews() {
         className="w-full"
       >
         <CarouselContent>
-          {newsItems.map((news) => (
+          {newsItems.map((news, index) => (
             <CarouselItem key={news.id}>
-              <div className="p-1 w-full">
+              <div className="w-full">
                 <Link href={articlePath(news)}>
-                  <Card className="rounded-none overflow-hidden cursor-pointer hover:opacity-95 transition-opacity">
+                  <Card className="rounded-none md:rounded-2xl border-x-0 md:border-x overflow-hidden">
                     <CardContent className="p-0  relative aspect-[4/3] overflow-hidden">
-                      {isMatchPreview(news) ? (
+                      {hasTeamLogos(news) ? (
                         <PreviewImage
                           homeTeamLogo={news.home_team_logo}
                           awayTeamLogo={news.away_team_logo}
@@ -164,16 +158,15 @@ export function ScrollNews() {
                           tagName={getFirstTag(news)}
                         />
                       ) : news.image_url ? (
-                        <div className="w-full h-full bg-black flex items-center justify-center">
-                          <Image
-                            src={getOptimizedNewsImage(news.image_url, 800)}
-                            alt={news.title}
-                            fill
-                            className="object-contain"
-                            sizes="(max-width: 768px) 100vw, 672px"
-                            loading="lazy"
-                          />
-                        </div>
+                        <Image
+                          src={getOptimizedNewsImage(news.image_url, 1200)}
+                          alt=""
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 1024px) 100vw, 672px"
+                          // The first slide is the largest thing above the fold
+                          priority={index === 0}
+                        />
                       ) : (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -183,21 +176,30 @@ export function ScrollNews() {
                         />
                       )}
                       {/* Tag badge */}
-                      <div className="absolute top-2 left-4 z-20 rounded-full">
+                      <div className="absolute top-3 left-4 z-20">
                         <Tag name={getFirstTag(news)} variant="medium" />
                       </div>
-                      {/* Preview badge for match previews */}
-                      {isMatchPreview(news) && (
-                        <div className="absolute top-2 right-4 z-20">
-                          <span className="bg-primary text-white text-xs font-bold px-2 py-1 rounded-full">
-                            {ta("badges.preview")}
+                      {/* Expert picks carry team logos too — they used to be labelled "Preview" */}
+                      {resolveArticleType(news) !== "general" && (
+                        <div className="absolute top-3 right-4 z-20">
+                          <span
+                            className={cn(
+                              "rounded-full px-2 py-1 text-xs font-bold",
+                              resolveArticleType(news) === "match_preview"
+                                ? "bg-primary text-white"
+                                : "bg-amber-400 text-amber-950",
+                            )}
+                          >
+                            {resolveArticleType(news) === "match_preview"
+                              ? ta("badges.preview")
+                              : ta("badges.expert")}
                           </span>
                         </div>
                       )}
                       {/* Overlay with title */}
-                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent p-6">
-                        <h3 className="text-white text-xl font-semibold line-clamp-2">
-                          {news.title}
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-4 pt-16 md:p-6 md:pt-20">
+                        <h3 className="text-white text-xl md:text-2xl font-bold leading-snug line-clamp-3">
+                          {newsListTitle(news)}
                         </h3>
                         <div className="flex items-center gap-2 mt-2 text-white/80 text-sm">
                           {news.author && <span>{news.author.username}</span>}
@@ -216,20 +218,45 @@ export function ScrollNews() {
           ))}
         </CarouselContent>
       </Carousel>
-      {/* Dots indicator */}
-      <div className="flex justify-center gap-2 mt-4">
+      {/* Previous / dots / next. The dots are small; the buttons around them are not. */}
+      <div className="mt-1 flex items-center justify-center">
+        <button
+          type="button"
+          onClick={() => api?.scrollPrev()}
+          disabled={current === 0}
+          aria-label={tc("previousSlide")}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground disabled:opacity-30"
+        >
+          <ChevronLeft aria-hidden className="h-5 w-5" />
+        </button>
         {newsItems.map((news, index) => (
           <button
             key={news.id}
+            type="button"
             onClick={() => api?.scrollTo(index)}
-            className={`transition-all duration-300 rounded-full ${
-              current === index
-                ? "w-8 h-2 bg-muted-foreground/60"
-                : "w-2 h-2 bg-muted-foreground/30 hover:bg-muted-foreground/50"
-            }`}
-            aria-label={t("goToSlide", { title: news.title })}
-          />
+            aria-label={t("goToSlide", { title: newsListTitle(news) })}
+            aria-current={current === index ? "true" : undefined}
+            className="group flex h-10 items-center px-1"
+          >
+            <span
+              className={cn(
+                "block h-2 rounded-full transition-all duration-300",
+                current === index
+                  ? "w-8 bg-primary-font"
+                  : "w-2 bg-muted-foreground/40 group-hover:bg-muted-foreground/70",
+              )}
+            />
+          </button>
         ))}
+        <button
+          type="button"
+          onClick={() => api?.scrollNext()}
+          disabled={current === newsItems.length - 1}
+          aria-label={tc("nextSlide")}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground disabled:opacity-30"
+        >
+          <ChevronRight aria-hidden className="h-5 w-5" />
+        </button>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import type {
   FixturePlayersResponseItem,
@@ -29,6 +29,16 @@ function getInitials(text: string | null | undefined, fallback = "??") {
     return parts[0].slice(0, 2).toUpperCase();
   }
   return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+/** The API's pass "accuracy" is the number of completed passes ("23" of 25), not a percentage. */
+function formatPassRate(
+  completed: number | string | null | undefined,
+  total: number | null | undefined,
+): string {
+  const done = Number(completed);
+  if (completed == null || Number.isNaN(done) || !total) return "–";
+  return `${Math.min(100, Math.round((done / total) * 100))}%`;
 }
 
 function formatValue(value: number | string | null | undefined): string {
@@ -71,7 +81,7 @@ export default function FixturePlayers({
   const tableHeader = (
     <TableHeader>
       <TableRow>
-        <TableHead className="min-w-[200px]">{tc("player")}</TableHead>
+        <TableHead className="sticky left-0 z-10 min-w-[160px] bg-background md:min-w-[200px]">{tc("player")}</TableHead>
         <TableHead className="text-center">
           {t("players.headers.rating")}
         </TableHead>
@@ -427,7 +437,7 @@ export default function FixturePlayers({
         className="group cursor-pointer dark:hover:bg-mygray/10 hover:bg-mygray/50 transition-colors"
       >
         {/* Player */}
-        <TableCell className="min-w-[200px] ">
+        <TableCell className="sticky left-0 z-10 min-w-[160px] bg-background md:min-w-[200px]">
           <div className="flex items-center gap-2 pl-1">
             {playerItem.player.photo ? (
               <Image
@@ -444,9 +454,13 @@ export default function FixturePlayers({
             )}
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-xs md:text-sm font-medium text-foreground truncate group-hover:underline group-hover:text-primary-font">
+                <Link
+                  href={`/stats/player/${playerItem.player.id}`}
+                  onClick={(event) => event.stopPropagation()}
+                  className="text-xs md:text-sm font-medium text-foreground truncate group-hover:underline group-hover:text-primary-font"
+                >
                   {playerItem.player.name}
-                </span>
+                </Link>
                 {stat.games.captain && (
                   <Crown className="w-3 h-3 text-yellow-500 flex-shrink-0" />
                 )}
@@ -509,7 +523,7 @@ export default function FixturePlayers({
 
         {/* Pass Accuracy */}
         <TableCell className="text-center text-xs md:text-sm">
-          {formatValue(stat.passes.accuracy)}
+          {formatPassRate(stat.passes.accuracy, stat.passes.total)}
         </TableCell>
 
         {/* Key Passes */}

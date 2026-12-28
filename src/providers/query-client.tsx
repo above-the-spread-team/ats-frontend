@@ -8,7 +8,6 @@ import {
 } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "react-toastify";
-import { markAppHydrated } from "@/hooks/use-url-state";
 import {
   isAuthError,
   isRetryableError,
@@ -89,11 +88,6 @@ export function MyQueryClientProvider({
   children: React.ReactNode;
 }) {
   const queryClient = getQueryClient();
-
-  // Mounted once at the root: its effect running means hydration is done (see use-url-state)
-  useEffect(() => {
-    markAppHydrated();
-  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

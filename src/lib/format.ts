@@ -77,6 +77,18 @@ export function formatMonthDay(
   });
 }
 
+/** "November 29, 2026" / "2026年11月29日" */
+export function formatLongDate(
+  value: DateInput,
+  locale: string,
+  timeZone?: string | null,
+): string {
+  return format(value, locale, {
+    dateStyle: "long",
+    ...(timeZone ? { timeZone } : {}),
+  });
+}
+
 /** "November 29, 2026 at 14:00" in the reader's own time zone unless one is given */
 export function formatLongDateTime(
   value: DateInput,

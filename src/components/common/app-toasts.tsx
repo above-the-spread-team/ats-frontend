@@ -27,7 +27,7 @@ export default function AppToasts() {
       rtl={false}
       theme={mounted && resolvedTheme === "dark" ? "dark" : "light"}
       toastClassName="rounded-lg border border-border shadow-lg"
-      className="!bottom-16 md:!bottom-4"
+      className="!bottom-[calc(var(--tab-bar-height)+0.5rem)] md:!bottom-4"
     />
   );
 }

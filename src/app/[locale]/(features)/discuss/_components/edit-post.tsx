@@ -207,7 +207,11 @@ export default function EditPost({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-[93%] px-2 py-4 md:p-4 sm:max-w-[600px]">
+      <DialogContent
+        className="max-w-[93%] px-2 py-4 md:p-4 sm:max-w-[600px]"
+        // A stray click outside must not throw the edit away
+        onInteractOutside={(event) => event.preventDefault()}
+      >
         <DialogHeader>
           <DialogTitle>{t("editPost")}</DialogTitle>
           <DialogDescription>{t("editPostDesc")}</DialogDescription>

@@ -111,7 +111,7 @@ export default function FixtureDetail({ fixture }: FixtureDetailProps) {
               <span className="text-2xl md:text-3xl font-bold text-white">
                 {formatGoals(fixture.goals.home)}
               </span>
-              <span className="h-8 w-[2px] bg-primary/50" />
+              <span className="h-8 w-[2px] bg-white/40" />
               <span className="text-2xl md:text-3xl font-bold text-white">
                 {formatGoals(fixture.goals.away)}
               </span>
@@ -165,7 +165,8 @@ export default function FixtureDetail({ fixture }: FixtureDetailProps) {
               </div>
             )}
           {fixture.score.fulltime.home !== null &&
-            fixture.score.fulltime.home !== fixture.goals.home && (
+            (fixture.score.fulltime.home !== fixture.goals.home ||
+              fixture.score.fulltime.away !== fixture.goals.away) && (
               <div className="text-center">
                 <p className="text-xs text-gray-300 mb-1">
                   {t("detail.fulltime")}
@@ -181,7 +182,7 @@ export default function FixtureDetail({ fixture }: FixtureDetailProps) {
               <p className="text-xs text-gray-300 mb-1">
                 {t("detail.extraTime")}
               </p>
-              <p className="text-sm font-semibold">
+              <p className="text-sm font-semibold text-white">
                 {formatGoals(fixture.score.extratime.home)} -{" "}
                 {formatGoals(fixture.score.extratime.away)}
               </p>
@@ -192,7 +193,7 @@ export default function FixtureDetail({ fixture }: FixtureDetailProps) {
               <p className="text-xs text-gray-300 mb-1">
                 {t("detail.penalties")}
               </p>
-              <p className="text-sm font-semibold">
+              <p className="text-sm font-semibold text-white">
                 {formatGoals(fixture.score.penalty.home)} -{" "}
                 {formatGoals(fixture.score.penalty.away)}
               </p>

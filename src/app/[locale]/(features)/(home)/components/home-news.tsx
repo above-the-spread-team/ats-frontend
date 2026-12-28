@@ -2,17 +2,30 @@
 
 import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useNews, resolveArticleType } from "@/services/fastapi/news";
+import { useNews } from "@/services/fastapi/news";
 import type { NewsResponse } from "@/type/fastapi/news";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tag } from "@/components/common/tag";
+import { RelativeTime } from "@/components/common/relative-time";
 import HomeFailToLoad from "./home-fail-to-load";
+import SectionHeading from "./section-heading";
 import { articlePath } from "@/lib/article-url";
+import { newsListTitle } from "@/lib/news-title";
 
 export default function HomeNews() {
   const locale = useLocale();
   const lang = locale === "en" ? undefined : locale;
-  const { data: newsData, isLoading, error } = useNews(1, 16, undefined, undefined, lang);
+  // Expert picks have a section of their own, so the server leaves them out here
+  const { data: newsData, isLoading, error } = useNews(
+    1,
+    16,
+    undefined,
+    undefined,
+    lang,
+    "expert_perspective",
+  );
+  // The carousel at the top of the page (same query as ScrollNews, one request)
+  const { data: carouselData } = useNews(1, 5, undefined, undefined, lang);
   const t = useTranslations("home");
   const ta = useTranslations("articles");
 
@@ -20,20 +33,10 @@ export default function HomeNews() {
     return news.tags && news.tags.length > 0 ? news.tags[0].name : ta("title");
   };
 
-  const isHomeNewsArticle = (news: NewsResponse) => {
-    const type = resolveArticleType(news);
-    return type === "general" || type === "match_preview";
-  };
-
   if (isLoading) {
     return (
       <div className="w-full">
-        <Link
-          href="/news"
-          className="text-sm px-2 block mb-2 text-primary-font hover:underline font-semibold"
-        >
-          <h2 className="text-lg md:text-xl font-bold">{t("latestNews")}</h2>
-        </Link>
+        <SectionHeading title={t("latestNews")} href="/news" />
         <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
           <div className="divide-y divide-border">
             {Array.from({ length: 8 }).map((_, i) => (
@@ -52,12 +55,7 @@ export default function HomeNews() {
   if (error) {
     return (
       <div className="w-full">
-        <Link
-          href="/news"
-          className="text-sm px-2 block mb-2 text-primary-font hover:underline font-semibold"
-        >
-          <h2 className="text-lg md:text-xl font-bold">{t("latestNews")}</h2>
-        </Link>
+        <SectionHeading title={t("latestNews")} href="/news" />
         <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
           <HomeFailToLoad message={t("failedToLoadNews")} />
         </div>
@@ -65,20 +63,16 @@ export default function HomeNews() {
     );
   }
 
-  const newsItems = newsData?.items || [];
-  // Home keeps expert perspectives in their dedicated section.
-  const publishedNews = newsItems
-    .filter((item) => item.is_published && isHomeNewsArticle(item))
+  // The five newest are already in the carousel; the list goes on from there instead of
+  // repeating them.
+  const inCarousel = new Set(carouselData?.items?.map((item) => item.id));
+  const publishedNews = (newsData?.items ?? [])
+    .filter((item) => item.is_published && !inCarousel.has(item.id))
     .slice(0, 8);
 
   return (
     <div className="w-full">
-      <Link
-        href="/news"
-        className="text-sm px-2 block mb-2 text-primary-font hover:underline font-semibold"
-      >
-        <h2 className="text-lg md:text-xl font-bold">{t("latestNews")}</h2>
-      </Link>
+        <SectionHeading title={t("latestNews")} href="/news" />
       <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
         {publishedNews.length > 0 ? (
           <div className="divide-y divide-border">
@@ -86,19 +80,22 @@ export default function HomeNews() {
               <Link
                 key={article.id}
                 href={articlePath(article)}
-                className="block px-3 py-2 hover:bg-muted/30 transition-colors group"
+                className="block px-3 py-2.5 hover:bg-muted/50 transition-colors group"
               >
                 <div className="flex items-start ">
                   {/* Content */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <Tag name={getFirstTag(article)} variant="small" />
-                      <h3 className="font-semibold line-clamp-1 text-sm md:text-base text-foreground min-w-0 flex-1 group-hover:text-primary-font transition-colors">
-                        {article.title}
-                      </h3>
+                      <span className="text-xs text-muted-foreground">
+                        <RelativeTime value={article.created_at} />
+                      </span>
                     </div>
+                    <h3 className="mb-0.5 line-clamp-2 text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary-font md:text-base">
+                      {newsListTitle(article)}
+                    </h3>
 
-                    <p className="text-xs md:text-sm text-muted-foreground line-clamp-2">
+                    <p className="text-xs md:text-sm text-muted-foreground line-clamp-1">
                       {article.content_preview ?? ""}
                     </p>
                   </div>

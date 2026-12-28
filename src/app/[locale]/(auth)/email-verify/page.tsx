@@ -141,12 +141,9 @@ function EmailVerifyForm() {
       });
     } else if (!token && !isRedirecting) {
       // No token, show idle state (user can enter email to resend)
+      // Leave the status alone: removing our own query parameters above re-runs this effect,
+      // and resetting it here replaced "check your email" with the generic screen at once
       setIsInitializing(false);
-      if (status === "idle") {
-        // Status already set, just mark as initialized
-      } else {
-        setStatus("idle");
-      }
     }
   }, [
     searchParams,
@@ -260,7 +257,7 @@ function EmailVerifyForm() {
                 {t("verificationEmailSent")}
               </h3>
               <div className="text-muted-foreground text-xs md:text-sm text-center px-2">
-                {t("checkInbox", { email: email || "your email address" })}
+                {t("checkInbox", { email: email || t("yourEmailAddress") })}
               </div>
             </div>
           )}
@@ -310,11 +307,11 @@ function EmailVerifyForm() {
               <div className="text-muted-foreground text-xs md:text-sm text-center px-2">
                 {showRegistrationMessage ? (
                   <>
-                    {t("registrationSuccess", { email: email || "your email address" })}
+                    {t("registrationSuccess", { email: email || t("yourEmailAddress") })}
                   </>
                 ) : (
                   <>
-                    {t("emailSentTo", { email: email || "your email address" })}
+                    {t("emailSentTo", { email: email || t("yourEmailAddress") })}
                   </>
                 )}
               </div>
@@ -351,7 +348,8 @@ function EmailVerifyForm() {
                   <Label htmlFor="email">{t("emailLabel")}</Label>
                   <Input
                     id="email"
-                    type="text"
+                    type="email"
+                    autoComplete="email"
                     placeholder={t("emailPlaceholder")}
                     value={email}
                     onChange={(e) => {

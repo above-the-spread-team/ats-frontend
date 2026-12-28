@@ -5,7 +5,11 @@ import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
+  // resolvedTheme, not theme: the default is "system", which is neither "dark" nor "light". On a
+  // device in dark mode the button showed the wrong icon and the first press did nothing.
+  const { resolvedTheme, setTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
+  const toggle = () => setTheme(isDark ? "light" : "dark");
   const [mounted, setMounted] = React.useState(false);
   const t = useTranslations("common");
 
@@ -15,30 +19,24 @@ export function ThemeToggle() {
   }, []);
 
   if (!mounted) {
-    return <div style={{ width: "32px", height: "32px" }} />;
+    return <div className="h-9 w-9" />;
   }
 
   return (
-    <div
-      className="theme-toggle text-neutral-200/50 hover:bg-primary-active"
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      role="button"
+    <button
+      type="button"
+      className="theme-toggle text-mygray hover:bg-white/10 hover:text-white"
+      onClick={toggle}
       aria-label={t("toggleTheme")}
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          setTheme(theme === "dark" ? "light" : "dark");
-        }
-      }}
     >
       <div
         className="theme-toggle-icon theme-toggle-icon--moon"
         style={{
           transform:
-            theme === "dark"
+            isDark
               ? "rotate(360deg) scale(0)"
               : "rotate(0deg) scale(1)",
-          transitionDelay: theme === "dark" ? "0ms" : "200ms",
+          transitionDelay: isDark ? "0ms" : "200ms",
         }}
       >
         <svg
@@ -60,10 +58,10 @@ export function ThemeToggle() {
         className="theme-toggle-icon theme-toggle-icon--sun"
         style={{
           transform:
-            theme === "dark"
+            isDark
               ? "scale(1) rotate(360deg)"
               : "scale(0) rotate(0deg)",
-          transitionDelay: theme === "dark" ? "200ms" : "0ms",
+          transitionDelay: isDark ? "200ms" : "0ms",
         }}
       >
         <svg
@@ -76,6 +74,6 @@ export function ThemeToggle() {
           <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"></path>
         </svg>
       </div>
-    </div>
+    </button>
   );
 }

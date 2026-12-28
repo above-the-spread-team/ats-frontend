@@ -2,7 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { formatLongDateTime, formatShortDate } from "@/lib/format";
+import {
+  formatLongDate,
+  formatLongDateTime,
+  formatShortDate,
+} from "@/lib/format";
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -97,6 +101,26 @@ export function LocalDateTime({
       {hydrated
         ? formatLongDateTime(value, locale)
         : `${formatLongDateTime(value, locale, "UTC")} UTC`}
+    </time>
+  );
+}
+
+/**
+ * A long date ("December 29, 2026") inside server-written copy, in the reader's own time zone
+ * after hydration. An evening kick-off in England is already the next day in Asia, and the
+ * match page showed both dates one line apart.
+ */
+export function LocalDate({ value }: { value: string }) {
+  const locale = useLocale();
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
+
+  return (
+    <time dateTime={value}>
+      {formatLongDate(value, locale, hydrated ? undefined : "UTC")}
     </time>
   );
 }

@@ -415,8 +415,11 @@ export default function CommentItem({
           )}
           <div className="flex items-center gap-4">
             <button
+              type="button"
               onClick={handleLike}
-              className={`flex items-center gap-1.5 text-xs hover:text-heart-hover transition-colors ${
+              aria-pressed={userLiked}
+              aria-label={`${t("like")} (${likeCount})`}
+              className={`flex min-h-8 min-w-8 items-center gap-1.5 text-xs hover:text-heart-hover transition-colors ${
                 userLiked ? "text-heart" : "text-muted-foreground"
               }`}
             >
@@ -428,8 +431,11 @@ export default function CommentItem({
               <span>{likeCount}</span>
             </button>
             <button
+              type="button"
               onClick={handleDislike}
-              className={`flex items-center gap-1.5 text-xs hover:text-heart-hover transition-colors ${
+              aria-pressed={userDisliked}
+              aria-label={`${t("dislike")} (${dislikeCount})`}
+              className={`flex min-h-8 min-w-8 items-center gap-1.5 text-xs hover:text-heart-hover transition-colors ${
                 userDisliked ? "text-heart" : "text-muted-foreground"
               }`}
             >
@@ -441,8 +447,9 @@ export default function CommentItem({
               <span>{dislikeCount}</span>
             </button>
             <button
+              type="button"
               onClick={handleReplyClick}
-              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary-font transition-colors"
+              className="flex min-h-8 items-center gap-1 text-xs text-muted-foreground hover:text-primary-font transition-colors"
             >
               <span className="text-xs font-medium">{t("reply")}</span>
             </button>

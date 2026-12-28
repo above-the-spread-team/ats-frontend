@@ -12,8 +12,7 @@ import RightSidebar from "./_components/right-sidebar";
 import BackToDiscussion from "@/components/common/back-to-discussion";
 
 function DiscussLayoutContent({ children }: { children: React.ReactNode }) {
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const mobileContainerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const { setScrollElement, scrollToTop } = useScroll();
   const { isOpen, closeSidebar } = useSidebar();
   const isMobile = useMobile();
@@ -48,16 +47,13 @@ function DiscussLayoutContent({ children }: { children: React.ReactNode }) {
   }, [isMobile, isOpen, closeSidebar]);
 
   useLayoutEffect(() => {
-    // Only set up scroll element on desktop (md+)
     let attempts = 0;
     let rafId: number | null = null;
 
-    const targetRef = isMobile ? mobileContainerRef : scrollContainerRef;
-
     const findViewport = () => {
-      if (targetRef.current) {
+      if (containerRef.current) {
         // Find the viewport element inside the ScrollArea
-        const viewport = targetRef.current.querySelector(
+        const viewport = containerRef.current.querySelector(
           "[data-radix-scroll-area-viewport]",
         ) as HTMLElement | null;
         if (viewport) {
@@ -87,7 +83,7 @@ function DiscussLayoutContent({ children }: { children: React.ReactNode }) {
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [setScrollElement, isMobile]);
+  }, [setScrollElement]);
 
   // Scroll to top on pathname change (navigate between pages)
   useEffect(() => {
@@ -115,37 +111,16 @@ function DiscussLayoutContent({ children }: { children: React.ReactNode }) {
         )}
         {/* Main content */}
         <div className="flex-1  min-h-0 flex flex-col min-w-0">
-          {/* Desktop view - with ScrollArea */}
-          {!isMobile && (
-            <div ref={scrollContainerRef} className="h-full">
-              <ScrollArea className="h-full px-2">
-                <div className="pt-4  px-2 mb-10">
-                  {showBackToDiscuss && (
-                    <div className="">
-                      <BackToDiscussion className="mb-2" />
-                    </div>
-                  )}
-                  {children}
-                </div>
-              </ScrollArea>
-            </div>
-          )}
-          {/* Mobile view - with ScrollArea */}
-          {isMobile && (
-            <div ref={mobileContainerRef} className="h-full w-full">
-              <ScrollArea className="h-full ">
-                <div className="py-2 pb-40 px-2">
-                  {showBackToDiscuss && (
-                    <BackToDiscussion
-                      tabIndex={-1}
-                      className=" focus:outline-none focus:ring-0"
-                    />
-                  )}
-                  {children}
-                </div>
-              </ScrollArea>
-            </div>
-          )}
+          {/* One tree for every width. Separate mobile and desktop copies remounted the page
+              when a phone was rotated, and whatever was being typed was gone. */}
+          <div ref={containerRef} className="h-full w-full">
+            <ScrollArea className="h-full md:px-2">
+              <div className="px-2 pb-40 pt-2 md:pb-10 md:pt-4">
+                {showBackToDiscuss && <BackToDiscussion className="mb-2" />}
+                {children}
+              </div>
+            </ScrollArea>
+          </div>
         </div>
         {/* Right sidebar: desktop only, hidden below 960px */}
         {!isMobile && showRightSidebar && <RightSidebar />}

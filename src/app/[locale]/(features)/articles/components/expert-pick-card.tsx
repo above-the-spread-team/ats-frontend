@@ -4,7 +4,7 @@ import type { ExpertPick } from "@/type/fastapi/news";
 
 const CONFIDENCE_STYLES: Record<ExpertPick["confidence"], string> = {
   high: "bg-emerald-600 text-white",
-  medium: "bg-amber-500 text-white",
+  medium: "bg-amber-400 text-amber-950",
   low: "bg-muted-foreground text-white",
 };
 

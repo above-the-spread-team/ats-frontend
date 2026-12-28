@@ -169,7 +169,7 @@ export default function TeamPage() {
       <div className="container mx-auto max-w-6xl space-y-1 md:space-y-2  px-4 md:px-6 pb-4 ">
         {/* Header */}
         <Link
-          href={`/stats/${leagueId}?tab=teams`}
+          href={`/stats/${leagueId}?season=${season}&tab=teams`}
           className="flex items-center my-4 gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors w-fit"
         >
           <ArrowLeft className="w-4 h-4" />

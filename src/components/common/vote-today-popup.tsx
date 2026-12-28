@@ -387,7 +387,10 @@ function VotePopupContent() {
     return Array.from(map.values());
   }, [data, ts]);
 
-  const totalVoted = Object.keys(votedMap).length;
+  // votedMap covers both days; count only the matches of the day on screen
+  const totalVoted = (data ?? []).filter(
+    (f) => votedMap[f.fixture_id],
+  ).length;
   const totalAvailable = data?.length ?? 0;
 
   if (isLoading) {
@@ -688,9 +691,9 @@ export function VoteTodayAutoPopup() {
       {wanted && delayPassed && (
         <aside
           aria-label={t("voteAndClimb")}
-          // Above the mobile tab bar (h-11) with a gap; bottom-right corner from md up.
+          // Above the mobile tab bar with a gap; bottom-right corner from md up.
           // z-40: over the page, under the tab bar, dialogs and toasts.
-          className="fixed inset-x-3 bottom-[calc(2.75rem+0.75rem)] z-40 mx-auto max-w-md animate-in fade-in slide-in-from-bottom-4 duration-300 motion-reduce:animate-none md:inset-x-auto md:bottom-6 md:right-6 md:mx-0 md:w-[22rem]"
+          className="fixed inset-x-3 bottom-[calc(var(--tab-bar-height)+0.75rem)] z-40 mx-auto max-w-md animate-in fade-in slide-in-from-bottom-4 duration-300 motion-reduce:animate-none md:inset-x-auto md:bottom-6 md:right-6 md:mx-0 md:w-[22rem]"
         >
           <div className="flex items-center gap-3 rounded-2xl border border-border bg-card py-3 pl-4 pr-2 shadow-lg sm:pl-3">
             <span className="hidden h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary-font/10 sm:flex">

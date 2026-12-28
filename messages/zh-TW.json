@@ -118,7 +118,10 @@
     "report": "檢舉",
     "moreActions": "更多操作",
     "linkCopied": "已複製連結",
-    "copyFailed": "無法複製連結"
+    "copyFailed": "無法複製連結",
+    "chooseDate": "選擇日期",
+    "previousMonth": "上個月",
+    "nextMonth": "下個月"
   },
   "articles": {
     "title": "新聞",
@@ -316,7 +319,8 @@
     "registrationFailed": "註冊失敗，請再試一次。",
     "sendResetFailed": "重設郵件發送失敗，請稍後再試。",
     "alreadyVerifiedSignIn": "此電子郵件已完成驗證，請直接登入。",
-    "resendFailed": "重新發送驗證郵件失敗，請再試一次。"
+    "resendFailed": "重新發送驗證郵件失敗，請再試一次。",
+    "yourEmailAddress": "你的電子郵件"
   },
   "header": {
     "logoAlt": "Above The Spread",
@@ -363,7 +367,8 @@
     "kickOffIn": "開賽倒數",
     "voteAndClimb": "投票並攀升排行榜",
     "yourPredictions": "您的預測",
-    "goToSlide": "前往「{title}」"
+    "goToSlide": "前往「{title}」",
+    "seeAll": "查看全部"
   },
   "discuss": {
     "createPost": "發佈貼文",
@@ -547,7 +552,11 @@
     "membersLabel": "{count, plural, other {位成員}}",
     "groupsShowing": "本頁顯示 {shown} / {total} 個群組",
     "filteredByTags": "（{count, plural, other {依 # 個標籤篩選}}）",
-    "groupsPageSummary": "第 {page} 頁，共 {totalPages} 頁（共 {total} 個群組）"
+    "groupsPageSummary": "第 {page} 頁，共 {totalPages} 頁（共 {total} 個群組）",
+    "like": "讚",
+    "dislike": "倒讚",
+    "openPost": "查看貼文",
+    "backToEditing": "返回修改"
   },
   "profile": {
     "myProfile": "我的檔案",
@@ -656,7 +665,22 @@
       "recorded": "{count, plural, other {共記錄 # 個事件}}",
       "assist": "助攻：{name}",
       "none": "無事件",
-      "loadFailed": "載入比賽事件失敗"
+      "loadFailed": "載入比賽事件失敗",
+      "playerOn": "上場：{name}",
+      "details": {
+        "goal": "進球",
+        "ownGoal": "烏龍球",
+        "penalty": "十二碼進球",
+        "missedPenalty": "十二碼未進",
+        "yellowCard": "黃牌",
+        "secondYellow": "第二張黃牌",
+        "redCard": "紅牌",
+        "substitution": "換人",
+        "goalConfirmed": "進球有效（VAR）",
+        "goalCancelled": "進球取消（VAR）",
+        "penaltyConfirmed": "判罰十二碼（VAR）",
+        "penaltyCancelled": "取消十二碼（VAR）"
+      }
     },
     "stats": {
       "title": "比賽數據",
@@ -762,6 +786,16 @@
         "exactGoals": "總進球數",
         "oddEven": "單雙",
         "asianHandicap": "亞洲盤"
+      },
+      "selections": {
+        "home": "主勝",
+        "draw": "和局",
+        "away": "客勝",
+        "homeDraw": "主勝或和",
+        "homeAway": "主勝或客勝",
+        "drawAway": "和或客勝",
+        "yes": "是",
+        "no": "否"
       }
     },
     "tips": {
@@ -801,7 +835,8 @@
       "record": "戰績",
       "average": "平均",
       "recordValue": "{wins} 勝 - {draws} 和 - {losses} 負",
-      "h2hHistory": "近 {count} 場交手紀錄"
+      "h2hHistory": "近 {count} 場交手紀錄",
+      "goalsLine": "進球盤（主 / 客）"
     }
   },
   "stats": {
@@ -993,6 +1028,15 @@
       "invalidLeagueHelp": "提供的聯賽 ID 無效。",
       "errorHelp": "無法載入積分榜，請稍後再試。",
       "emptyHelp": "此聯賽與賽季暫無積分榜資料。"
+    },
+    "zones": {
+      "roundOf16": "直接晉級 16 強",
+      "knockoutPlayoff": "淘汰賽附加賽",
+      "championsLeague": "歐冠",
+      "europaLeague": "歐霸",
+      "conferenceLeague": "歐協聯",
+      "relegationPlayoff": "降級附加賽",
+      "relegation": "降級"
     }
   },
   "maintenance": {

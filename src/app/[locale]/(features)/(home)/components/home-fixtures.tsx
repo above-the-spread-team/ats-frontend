@@ -3,10 +3,10 @@
 import { useEffect, useState, useMemo } from "react";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { getFixtureStatus } from "@/data/fixture-status";
 import { gamePath } from "@/lib/game-url";
-import { toLocalDateParam } from "@/lib/format";
+import { formatMonthDay, toLocalDateParam } from "@/lib/format";
 import { LEAGUE_IDS } from "@/data/league-ids";
 import {
   useFixturesLive,
@@ -46,6 +46,7 @@ export default function Fixtures() {
   const [api, setApi] = useState<CarouselApi>();
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
+  const locale = useLocale();
   const t = useTranslations("home");
   const tg = useTranslations("games");
   const tc = useTranslations("common");
@@ -299,7 +300,15 @@ export default function Fixtures() {
                     >
                       {statusInfo.short}
                     </span>
-                    {fixture.fixture.status.elapsed !== null && (
+                    {/* "FT 90'" said the same thing twice; the day tells results apart */}
+                    {!isInPlay ? (
+                      <time
+                        dateTime={fixture.fixture.date}
+                        className="text-xs text-muted-foreground"
+                      >
+                        {formatMonthDay(fixture.fixture.date, locale)}
+                      </time>
+                    ) : fixture.fixture.status.elapsed !== null && (
                       <span className="text-xs text-muted-foreground">
                         {fixture.fixture.status.elapsed}&apos;
                         {fixture.fixture.status.extra !== null &&

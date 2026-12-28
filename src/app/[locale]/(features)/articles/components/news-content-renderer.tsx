@@ -53,7 +53,7 @@ function GeneralNewsRenderer({ content }: { content: GeneralNewsContent }) {
           </h2>
           <div className="space-y-3">
             {event.paragraphs.map((para, j) => (
-              <p key={j} className="leading-7 text-base text-foreground">
+              <p key={j} className="text-base leading-7 text-foreground md:text-[17px] md:leading-8">
                 {para}
               </p>
             ))}
@@ -74,7 +74,7 @@ function MatchPreviewRenderer({ content }: { content: MatchPreviewContent }) {
       {/* Analysis paragraphs */}
       <div className="space-y-3">
         {content.paragraphs.map((para, i) => (
-          <p key={i} className="leading-7 text-base text-foreground">
+          <p key={i} className="text-base leading-7 text-foreground md:text-[17px] md:leading-8">
             {para}
           </p>
         ))}
@@ -124,7 +124,7 @@ function ExpertPerspectiveRenderer({
     <div className="space-y-6">
       <div className="space-y-3">
         {content.paragraphs.map((para, i) => (
-          <p key={i} className="leading-7 text-base text-foreground">
+          <p key={i} className="text-base leading-7 text-foreground md:text-[17px] md:leading-8">
             {para}
           </p>
         ))}
@@ -167,7 +167,7 @@ export default function NewsContentRenderer({
     return (
       <div className="space-y-3">
         {content.split("\n\n").map((block, i) => (
-          <p key={i} className="leading-7 text-base text-foreground">
+          <p key={i} className="text-base leading-7 text-foreground md:text-[17px] md:leading-8">
             {block.replace(/^#+\s*/, "").trim()}
           </p>
         ))}

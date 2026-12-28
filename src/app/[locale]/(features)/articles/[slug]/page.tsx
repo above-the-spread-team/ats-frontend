@@ -13,6 +13,7 @@ import { serverFetchNewsById } from "@/lib/server-news";
 import { getLeadText, parseNewsContent } from "@/lib/news-content";
 import { gamePath } from "@/lib/game-url";
 import { hubPath } from "@/lib/hub-url";
+import { readerTags } from "@/lib/news-tags";
 import {
   DEFAULT_OG_IMAGE,
   SITE_NAME,
@@ -135,7 +136,7 @@ export async function generateMetadata({
   const path = `/articles/${articleUrlSegment(news)}`;
   const canonical = localizedUrl(locale, path);
   const image = articleOgImage(news);
-  const tagNames = news.tags?.map((tag) => tag.name) ?? [];
+  const tagNames = readerTags(news.tags).map((tag) => tag.name);
 
   return {
     title: news.title,
@@ -210,7 +211,8 @@ export default async function NewsDetailPage({ params }: PageProps) {
           away: news.away_team_name,
         })
       : null;
-  const leagueTag = news.tags?.find((tag) => tag.type === "league");
+  const tags = readerTags(news.tags);
+  const leagueTag = tags.find((tag) => tag.type === "league");
   const leaguePath = leagueTag ? hubPath(leagueTag) : undefined;
   const section =
     articleType === "expert_perspective"
@@ -232,7 +234,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
       dateModified: news.updated_at,
       locale,
       section: leagueTag?.name,
-      keywords: news.tags?.map((tag) => tag.name),
+      keywords: tags.map((tag) => tag.name),
       aboutEventId: eventId,
     }),
     breadcrumbLd([
@@ -259,7 +261,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
   return (
     <FullPage>
       <JsonLd data={structuredData} />
-      <article className="container mx-auto max-w-4xl px-2 mb-8">
+      <article className="container mx-auto max-w-3xl px-2 mb-8">
         <NewsBackButton fallbackHref={section.path} />
 
         <nav
@@ -299,14 +301,14 @@ export default async function NewsDetailPage({ params }: PageProps) {
                 awayTeamLogo={news.away_team_logo}
                 variant="header"
                 tagName={
-                  news.tags && news.tags.length > 0
-                    ? news.tags[0].name
+                  tags.length > 0
+                    ? tags[0].name
                     : undefined
                 }
               />
-              {news.tags && news.tags.length > 0 && (
+              {tags.length > 0 && (
                 <div className="absolute hidden md:block top-2 left-2 md:top-3 md:left-3">
-                  <Tag name={news.tags[0].name} variant="large" />
+                  <Tag name={tags[0].name} variant="large" />
                 </div>
               )}
               <div className="absolute top-2 right-2 md:top-3 md:right-3">
@@ -324,18 +326,18 @@ export default async function NewsDetailPage({ params }: PageProps) {
                 expertAvatarUrl={news.expert_avatar_url}
                 variant="header"
                 tagName={
-                  news.tags && news.tags.length > 0
-                    ? news.tags[0].name
+                  tags.length > 0
+                    ? tags[0].name
                     : undefined
                 }
               />
-              {news.tags && news.tags.length > 0 && (
+              {tags.length > 0 && (
                 <div className="absolute top-2 left-2 md:top-3 md:left-3">
-                  <Tag name={news.tags[0].name} variant="large" />
+                  <Tag name={tags[0].name} variant="large" />
                 </div>
               )}
               <div className="absolute top-2 right-2 md:top-3 md:right-3">
-                <span className="bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+                <span className="bg-amber-400 text-amber-950 text-xs font-bold px-3 py-1 rounded-full">
                   {t("badges.expert")}
                 </span>
               </div>
@@ -349,9 +351,9 @@ export default async function NewsDetailPage({ params }: PageProps) {
                 className="object-cover"
                 unoptimized
               />
-              {news.tags && news.tags.length > 0 && (
+              {tags.length > 0 && (
                 <div className="absolute top-4 left-4">
-                  <Tag name={news.tags[0].name} variant="large" />
+                  <Tag name={tags[0].name} variant="large" />
                 </div>
               )}
             </div>
@@ -359,7 +361,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
 
           <CardContent className="p-4 md:p-6">
             <div className="mb-6">
-              <h1 className="text-xl md:text-2xl font-bold mb-4">
+              <h1 className="text-balance text-2xl md:text-3xl font-bold leading-tight mb-4">
                 {news.title}
               </h1>
 
@@ -400,9 +402,9 @@ export default async function NewsDetailPage({ params }: PageProps) {
                 </div>
               </div>
 
-              {news.tags && news.tags.length > 0 && (
+              {tags.length > 0 && (
                 <div className="flex flex-wrap gap-2 mb-4">
-                  {news.tags.map((tag) => (
+                  {tags.map((tag) => (
                     <Tag
                       key={tag.id}
                       name={tag.name}

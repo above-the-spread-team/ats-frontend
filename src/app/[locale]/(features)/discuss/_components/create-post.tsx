@@ -92,17 +92,28 @@ export default function CreatePost({
   const { data: tagsData, isLoading: tagsLoading } = useTags(100);
   const queryClient = useQueryClient();
 
+  // The text is dropped only once the post is in. Closing the dialog, the daily limit and a
+  // rejected review all used to wipe it.
+  const clearDraft = () => {
+    setContent("");
+    setSelectedTagIds([]);
+  };
+
   useModerationPoller(
     pendingPostId,
     moderationPhase === "pending_moderation",
     (status) => {
       setModerationPhase(status === "published" ? "approved" : "rejected");
+      if (status === "published") clearDraft();
       // Every list the new post can appear in, not only the main feed
       for (const root of ["posts", "groupPosts", "userPosts"]) {
         queryClient.invalidateQueries({ queryKey: [root] });
       }
     },
-    () => setModerationPhase("timed_out"),
+    () => {
+      setModerationPhase("timed_out");
+      clearDraft();
+    },
   );
 
   // Group tags by type (only league tags for posts)
@@ -280,14 +291,12 @@ export default function CreatePost({
         }
       }
 
-      // Only close dialog and reset state if mutations succeeded
-      setContent("");
-      setSelectedTagIds([]);
       isSubmittingRef.current = false;
       if (newPost.moderation_status === "pending_moderation") {
         setPendingPostId(newPost.id);
         setModerationPhase("pending_moderation");
       } else {
+        clearDraft();
         onOpenChange(false);
       }
     } catch (error) {
@@ -313,8 +322,8 @@ export default function CreatePost({
     }
 
     if (!open) {
-      setContent("");
-      setSelectedTagIds([]);
+      // Closed while under review: the post is already submitted
+      if (moderationPhase === "pending_moderation") clearDraft();
       setModerationPhase("idle");
       setPendingPostId(null);
       createPostMutation.reset();
@@ -439,6 +448,20 @@ export default function CreatePost({
                 </>
               )}
             </div>
+
+            {(moderationPhase === "rejected" ||
+              moderationPhase === "rate_limited") && (
+              <Button
+                type="button"
+                onClick={() => {
+                  setModerationPhase("idle");
+                  setPendingPostId(null);
+                  createPostMutation.reset();
+                }}
+              >
+                {t("backToEditing")}
+              </Button>
+            )}
 
             {/* Action button — hidden while actively polling */}
             {moderationPhase !== "pending_moderation" && (

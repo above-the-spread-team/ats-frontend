@@ -155,16 +155,17 @@ function TabBar({
 }) {
   const lt = useTranslations("leaderboard");
   return (
-    <div className="-mx-4 md:mx-0 px-1 overflow-x-auto scrollbar-hide">
-      <div className="flex gap-1 bg-muted/50 p-1 rounded-lg w-max">
+    <div className="overflow-x-auto scrollbar-hide">
+      <div className="flex gap-1 bg-muted dark:bg-muted/50 p-1 rounded-full w-max">
         {TABS.map(({ value, labelKey }) => {
           const isActive = active === value;
           return (
             <button
               key={value}
               onClick={() => onChange(value)}
+              aria-pressed={isActive}
               className={cn(
-                "px-3 py-1 rounded-2xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1 whitespace-nowrap",
+                "px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all flex items-center gap-1 whitespace-nowrap",
                 isActive
                   ? "bg-primary-solid text-white shadow-sm"
                   : "text-muted-foreground hover:text-foreground",
@@ -188,13 +189,13 @@ export default function Leaderboard() {
   const lt = useTranslations("leaderboard");
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-3">
       <div className="flex flex-col  lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
-          <h2 className="text-base md:text-lg font-bold leading-tight">
+          <h2 className="text-lg md:text-xl font-bold leading-tight text-primary-font">
             {lt("title")}
           </h2>
-          <p className="text-[11px] md:text-sm text-muted-foreground leading-tight">
+          <p className="mt-0.5 text-xs md:text-sm text-muted-foreground leading-tight">
             {lt("top10Desc")}
           </p>
         </div>

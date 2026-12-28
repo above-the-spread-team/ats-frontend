@@ -38,7 +38,7 @@ export default function FeaturesLayout({
   // On discuss: use fixed viewport so header can never be cut or disappear during navigation
   const wrapperClass = isDiscussPage
     ? "overflow-x-hidden antialiased flex flex-col h-dvh max-h-dvh md:h-screen md:max-h-screen"
-    : "overflow-x-hidden antialiased pb-10 md:pb-0";
+    : "overflow-x-hidden antialiased pb-[var(--tab-bar-height)] md:pb-0";
 
   const content = (
     <div className={wrapperClass}>

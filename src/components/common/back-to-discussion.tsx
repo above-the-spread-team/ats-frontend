@@ -1,11 +1,13 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
+import { discussReturnPath } from "@/lib/discuss-return";
 import { useTranslations } from "next-intl";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface BackToDiscussionProps {
+  /** Defaults to the list the reader came from */
   href?: string;
   label?: string;
   variant?: "ghost" | "outline";
@@ -15,7 +17,7 @@ interface BackToDiscussionProps {
 }
 
 export default function BackToDiscussion({
-  href = "/discuss",
+  href,
   label,
   variant = "ghost",
   className,
@@ -23,6 +25,7 @@ export default function BackToDiscussion({
   onClick,
 }: BackToDiscussionProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const t = useTranslations("discuss");
 
   const displayLabel = label ?? t("backToDiscussion");
@@ -32,7 +35,7 @@ export default function BackToDiscussion({
       onClick();
       return;
     }
-    router.push(href);
+    router.push(href ?? discussReturnPath(pathname));
   };
 
   return (

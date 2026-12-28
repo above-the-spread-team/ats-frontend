@@ -12,6 +12,7 @@ import UserIcon from "@/components/common/user-icon";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -274,13 +275,15 @@ export function NotificationBell({
           <span className="text-sm font-semibold text-foreground">
             {t("notifications")}
           </span>
-          <Link
-            href="/profile/?tab=notifications"
-            className="text-sm font-semibold text-primary-font hover:underline"
-            onClick={() => setDropdownOpen(false)}
-          >
-            {t("viewAll")}
-          </Link>
+          <DropdownMenuItem asChild className="px-2 py-1">
+            <Link
+              href="/profile?tab=notifications"
+              className="text-sm font-semibold text-primary-font"
+              onClick={() => setDropdownOpen(false)}
+            >
+              {t("viewAll")}
+            </Link>
+          </DropdownMenuItem>
         </div>
         <ScrollArea className="h-[min(70vh,320px)]">
           {allItems.length === 0 ? (
@@ -376,15 +379,25 @@ export function NotificationBell({
                 };
                 if (href) {
                   return (
-                    <Link key={item.id} href={href} onClick={markThisRead}>
-                      {content}
-                    </Link>
+                    <DropdownMenuItem key={item.id} asChild className="p-0">
+                      <Link
+                        href={href}
+                        onClick={markThisRead}
+                        className="block w-full"
+                      >
+                        {content}
+                      </Link>
+                    </DropdownMenuItem>
                   );
                 }
                 return (
-                  <div key={item.id} onClick={markThisRead} role="button">
+                  <DropdownMenuItem
+                    key={item.id}
+                    onSelect={markThisRead}
+                    className="block p-0"
+                  >
                     {content}
-                  </div>
+                  </DropdownMenuItem>
                 );
               })}
             </div>

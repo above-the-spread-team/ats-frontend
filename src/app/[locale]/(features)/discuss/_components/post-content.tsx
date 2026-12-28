@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { useRouter } from "@/i18n/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { userErrorMessage } from "@/lib/http-error";
 import UserIcon from "@/components/common/user-icon";
@@ -35,6 +35,8 @@ import PostHeader from "./post-header";
 import FixturePostHeader from "./fixture-post-header";
 import { useScroll } from "../_contexts/scroll-context";
 import { loginHref } from "@/lib/login-redirect";
+import { rememberDiscussList } from "@/lib/discuss-return";
+import { idListCodec, pageCodec, useUrlState } from "@/hooks/use-url-state";
 
 interface PostContentProps {
   groupId?: number | null; // null for all posts, number for specific group
@@ -49,12 +51,14 @@ export default function PostContent({
   const tc = useTranslations("common");
   const router = useRouter();
   const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
-  const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
+  const pathname = usePathname();
+  // Page and league filter live in the URL, so Back from a post returns to the same list
+  const [selectedTagIds, setSelectedTagIds] = useUrlState("tags", idListCodec);
   const [dateRange, setDateRange] = useState<PostDateFilter | undefined>(
     undefined,
   );
   const [sortBy, setSortBy] = useState<PostSortOption | undefined>(undefined);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useUrlState("page", pageCodec);
   const [followersPage, setFollowersPage] = useState(1);
   const [pendingPage, setPendingPage] = useState(1);
   const [bannedPage, setBannedPage] = useState(1);
@@ -102,7 +106,7 @@ export default function PostContent({
   const refetch = isGroupMode ? refetchGroupPosts : refetchAllPosts;
 
   // Get current user
-  const { data: currentUser } = useCurrentUser();
+  const { data: currentUser, isLoading: isLoadingUser } = useCurrentUser();
 
   // Get user's groups to check if following (needs an account — skip for visitors,
   // who would only collect a 401)
@@ -147,10 +151,9 @@ export default function PostContent({
   // Get scroll function from context
   const { scrollToTop } = useScroll();
 
-  // Reset page to 1 when filters change
   useEffect(() => {
-    setPage(1);
-  }, [selectedTagIds, dateRange, sortBy]);
+    rememberDiscussList(`${pathname}${window.location.search}`, !isGroupMode);
+  }, [pathname, isGroupMode, page, selectedTagIds]);
 
   // Scroll to top when page changes
   useEffect(() => {
@@ -179,7 +182,11 @@ export default function PostContent({
           setTimeout(() => {
             element.scrollIntoView({ behavior: "smooth", block: "start" });
             // Clear the hash after scrolling
-            window.history.replaceState(null, "", window.location.pathname);
+            window.history.replaceState(
+              window.history.state,
+              "",
+              `${window.location.pathname}${window.location.search}`,
+            );
           }, 100);
         }
       }
@@ -262,6 +269,10 @@ export default function PostContent({
     // Active follower can post
     return followerStatus === "active" || userGroupIds.has(groupData.id);
   }, [isGroupMode, currentUser, groupData, userGroupIds, followerStatus]);
+
+  // Visitors see the box too; pressing it leads to the login page and back here
+  const showCreatePost =
+    canCreatePost || (!currentUser && !isLoadingUser && canViewPosts);
 
   return (
     <>
@@ -347,7 +358,7 @@ export default function PostContent({
       )}
 
       {/* Create Post Input - Only show when not viewing followers/pending/banned and user can create posts */}
-      {!showFollowers && !showPending && !showBanned && canCreatePost && (
+      {!showFollowers && !showPending && !showBanned && showCreatePost && (
         <>
           <Card className="mb-3 hover:shadow-md transition-shadow">
             <CardContent className="p-2 px-3 md:p-3 md:px-4">
@@ -364,14 +375,13 @@ export default function PostContent({
                     <User className="w-5 h-5 md:w-6 md:h-6 text-background font-black" />
                   </div>
                 )}
-                <div
+                <button
+                  type="button"
                   onClick={handleCreatePostClick}
-                  className="flex-1 rounded-full bg-mygray/20 hover:bg-muted border border-border  px-4 py-2 md:py-3 cursor-pointer transition-colors"
+                  className="flex-1 rounded-full border border-border bg-mygray/20 px-4 py-2.5 text-left text-sm text-muted-foreground transition-colors hover:bg-muted md:py-3"
                 >
-                  <p className="text-xs md:text-sm text-muted-foreground">
-                    {t("wantToSaySomething")}
-                  </p>
-                </div>
+                  {t("wantToSaySomething")}
+                </button>
               </div>
             </CardContent>
           </Card>
@@ -389,11 +399,20 @@ export default function PostContent({
       {!isGroupMode && !showFollowers && !showPending && !showBanned && (
         <TagFilter
           selectedTagIds={selectedTagIds}
-          onTagIdsChange={setSelectedTagIds}
+          onTagIdsChange={(ids) => {
+            setSelectedTagIds(ids);
+            setPage(1);
+          }}
           dateRange={dateRange}
-          onDateRangeChange={setDateRange}
+          onDateRangeChange={(range) => {
+            setDateRange(range);
+            setPage(1);
+          }}
           sortBy={sortBy}
-          onSortByChange={setSortBy}
+          onSortByChange={(sort) => {
+            setSortBy(sort);
+            setPage(1);
+          }}
         />
       )}
 

@@ -10,6 +10,7 @@ import { useNews } from "@/services/fastapi/news";
 import type { NewsResponse } from "@/type/fastapi/news";
 import { cn } from "@/lib/utils";
 import HomeFailToLoad from "./home-fail-to-load";
+import SectionHeading from "./section-heading";
 import { articlePath } from "@/lib/article-url";
 
 function ExpertAvatar({
@@ -69,7 +70,7 @@ export default function HomeExpert() {
           <Skeleton className="h-6 w-48" />
         </div>
         <div className="grid gap-1 rounded-2xl border border-border bg-card p-2 shadow-sm ">
-          {Array.from({ length: 8 }).map((_, index) => (
+          {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
               className="flex items-start gap-2 rounded-lg p-1.5"
@@ -90,12 +91,7 @@ export default function HomeExpert() {
   if (error) {
     return (
       <section className="w-full">
-        <Link
-          href="/news?tab=expert"
-          className="text-sm px-2 block mb-1.5 text-primary-font hover:underline font-semibold"
-        >
-          <h2 className="text-lg md:text-xl font-bold">{t("expertPerspectives")}</h2>
-        </Link>
+        <SectionHeading title={t("ourPicks")} href="/our-picks" />
         <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
           <HomeFailToLoad message={t("failedToLoadExpert")} />
         </div>
@@ -110,19 +106,14 @@ export default function HomeExpert() {
 
   return (
     <section className="w-full">
-      <Link
-        href="/news?tab=expert"
-        className="text-sm px-2 block mb-1.5 text-primary-font hover:underline font-semibold"
-      >
-        <h2 className="text-base md:text-lg font-bold">{t("ourPicks")}</h2>
-      </Link>
-      <div className="rounded-2xl border border-border bg-card shadow-md overflow-hidden">
-        <div className="grid divide-y divide-border md:divide-x md:divide-y-0">
+      <SectionHeading title={t("ourPicks")} href="/our-picks" />
+      <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
+        <div className="grid divide-y divide-border">
           {experts.map((article) => (
             <Link
               key={article.id}
               href={articlePath(article)}
-              className="group flex items-center gap-2.5 px-3 py-1 transition-colors hover:bg-muted"
+              className="group flex items-center gap-2.5 px-3 py-2.5 transition-colors hover:bg-muted/50"
             >
               <ExpertAvatar
                 avatarUrl={article.expert_avatar_url}
@@ -130,7 +121,7 @@ export default function HomeExpert() {
               />
               <div className="min-w-0 flex-1">
                 <div className="mb-0.5 flex items-center gap-1.5">
-                  <span className="truncate text-xs font-semibold text-amber-600 dark:text-amber-400">
+                  <span className="truncate text-xs font-semibold text-amber-700 dark:text-amber-400">
                     {article.expert_name || at("badges.expert")}
                   </span>
                   <Tag
@@ -139,10 +130,10 @@ export default function HomeExpert() {
                     className="!py-[2px]"
                   />
                 </div>
-                <h3 className="line-clamp-1 text-sm font-bold text-foreground transition-colors group-hover:text-primary-font">
+                <h3 className="line-clamp-2 text-sm font-bold md:line-clamp-1 md:text-base text-foreground transition-colors group-hover:text-primary-font">
                   {article.title}
                 </h3>
-                <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+                <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground md:text-sm">
                   {article.content_preview ?? ""}
                 </p>
               </div>

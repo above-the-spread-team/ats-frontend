@@ -20,6 +20,7 @@ import { useFixtures } from "@/services/football-api/fixtures";
 import { useUserTimezone } from "@/hooks/use-user-timezone";
 import {
   formatClockTime,
+  formatShortDate,
   parseLocalDateParam,
   toLocalDateParam,
 } from "@/lib/format";
@@ -84,6 +85,7 @@ function FixturesContent() {
   const router = useRouter();
   const t = useTranslations("games");
   const tc = useTranslations("common");
+  const th = useTranslations("home");
   const locale = useLocale();
   const today = useMemo(() => new Date(), []);
 
@@ -95,13 +97,16 @@ function FixturesContent() {
   }, [dateParam, today]);
 
   const [selectedDate, setSelectedDate] = useState<Date>(initialDate);
-  const [hideScores, setHideScores] = useState(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("hideScores");
-      return stored ? JSON.parse(stored) : false;
-    }
-    return false;
-  });
+  // Spoiler-free mode. Read after mount: the server cannot know it, and a different first
+  // render is a hydration mismatch.
+  const [hideScores, setHideScores] = useState(false);
+  useEffect(() => {
+    setHideScores(localStorage.getItem("hideScores") === "true");
+  }, []);
+  const handleShowScoresChange = (show: boolean) => {
+    setHideScores(!show);
+    localStorage.setItem("hideScores", String(!show));
+  };
   const timezone = useUserTimezone();
 
   // set the timezone to UTC
@@ -168,12 +173,6 @@ function FixturesContent() {
     }
   }, [selectedDate, router, searchParams]);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("hideScores", JSON.stringify(hideScores));
-    }
-  }, [hideScores]);
-
   const groupedFixtures = useMemo(
     () => groupFixturesByLeague(fixtures),
     [fixtures],
@@ -199,9 +198,9 @@ function FixturesContent() {
             )}
             <span className="text-xs font-medium">{t("scores")}</span>
             <Switch
-              checked={hideScores}
-              onCheckedChange={setHideScores}
-              aria-label={hideScores ? t("showScores") : t("hideScores")}
+              checked={!hideScores}
+              onCheckedChange={handleShowScoresChange}
+              aria-label={t("showScores")}
               className="data-[state=unchecked]:bg-primary-solid/50 data-[state=checked]:bg-primary-solid"
             />
           </div>
@@ -225,7 +224,11 @@ function FixturesContent() {
 
       {!isLoading && !error && groupedFixtures.length === 0 && (
         <FullPage center>
-          <NoData date={formatDateParam(selectedDate)} icon="football" />
+          <NoData
+            icon="football"
+            message={th("noFixturesAvailable")}
+            helpText={formatShortDate(selectedDate, locale)}
+          />
         </FullPage>
       )}
 
@@ -300,24 +303,24 @@ function FixturesContent() {
                         />
                         <div className="col-span-1 flex  flex-col items-center justify-center   gap-1">
                           {hasStarted ? (
-                            <div className="flex h-6  items-center justify-center gap-4">
+                            <div className="flex h-6 items-center justify-center gap-1.5 md:gap-2">
                               {hideScores ? (
                                 <>
                                   <span className="text-base  font-bold md:text-base">
                                     –
                                   </span>
-                                  <span className="h-6 w-[2px] bg-primary/50 " />
+                                  <span className="h-6 w-[2px] bg-foreground/25" />
                                   <span className="text-base font-bold md:text-base">
                                     –
                                   </span>
                                 </>
                               ) : (
                                 <>
-                                  <span className="text-lg  w-3  font-bold md:text-xl">
+                                  <span className="min-w-[1.5rem] text-center text-lg font-bold tabular-nums md:text-xl">
                                     {formatGoals(fixture.goals.home)}
                                   </span>
-                                  <span className="h-6 w-[2px] bg-primary/50 " />
-                                  <span className="text-lg w-3  font-bold md:text-xl">
+                                  <span className="h-6 w-[2px] bg-foreground/25" />
+                                  <span className="min-w-[1.5rem] text-center text-lg font-bold tabular-nums md:text-xl">
                                     {formatGoals(fixture.goals.away)}
                                   </span>
                                 </>

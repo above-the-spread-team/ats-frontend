@@ -17,6 +17,7 @@ const SHARED_QUERY_ROOTS = new Set([
   "fixture-statistics",
   "fixture-players",
   "odds",
+  "standings",
   "football",
   "tags",
 ]);

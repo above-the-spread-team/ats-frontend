@@ -57,6 +57,11 @@ function NewsContent() {
           data={data}
           page={page}
           onPageChange={setPage}
+          linkQuery={
+            selectedTagIds.length > 0
+              ? { tags: selectedTagIds.join(",") }
+              : undefined
+          }
           isLoading={isLoading}
           error={error}
           emptyMessage={

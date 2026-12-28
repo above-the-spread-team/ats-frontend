@@ -1,4 +1,5 @@
 import { backendFetch } from "@/lib/backend-fetch";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type {
   VoteChoice,
@@ -161,6 +162,7 @@ export async function fetchFixtureVotes(
 export function useFixtures(
   dateOffset: number = 0,
   statusFilters?: FixtureStatusFilter[],
+  options: { enabled?: boolean } = {},
 ) {
   const normalizedStatusFilters = statusFilters
     ? [...statusFilters].sort().join(",")
@@ -178,7 +180,47 @@ export function useFixtures(
     staleTime: 3 * 60 * 1000,
     refetchInterval: dateOffset === 0 ? 3 * 60 * 1000 : false,
     refetchOnWindowFocus: false,
+    enabled: options.enabled ?? true,
   });
+}
+
+/** Day switches of the vote lists, in calendar order. Offsets as in `useFixtures`. */
+export const VOTE_DAYS = [
+  { offset: 1, labelKey: "yesterdayLabel" },
+  { offset: 0, labelKey: "today" },
+  { offset: -1, labelKey: "tomorrow" },
+] as const;
+
+export type VoteDayOffset = (typeof VOTE_DAYS)[number]["offset"];
+
+/**
+ * Vote list that opens on a day with matches: today, else tomorrow, else yesterday. Most
+ * weekdays have none, and the section greeted people with "No fixtures today" while
+ * tomorrow's matches were open for voting one tab further. A day the visitor picks stays.
+ */
+export function useNearestFixtures() {
+  const [picked, setDateOffset] = useState<VoteDayOffset | null>(null);
+  const today = useFixtures(0);
+  const todayIsEmpty = today.data?.length === 0;
+  const tomorrow = useFixtures(-1, undefined, {
+    enabled: picked === -1 || (picked === null && todayIsEmpty),
+  });
+  const tomorrowIsEmpty = tomorrow.data?.length === 0;
+  const yesterday = useFixtures(1, undefined, {
+    enabled:
+      picked === 1 || (picked === null && todayIsEmpty && tomorrowIsEmpty),
+  });
+
+  let nearest: VoteDayOffset = 0;
+  if (todayIsEmpty && !tomorrow.isError) {
+    if (!tomorrowIsEmpty) nearest = -1;
+    else if (yesterday.data && yesterday.data.length > 0) nearest = 1;
+  }
+
+  const dateOffset = picked ?? nearest;
+  const { data, isLoading, error, refetch } =
+    dateOffset === 0 ? today : dateOffset === -1 ? tomorrow : yesterday;
+  return { dateOffset, setDateOffset, data, isLoading, error, refetch };
 }
 
 /** @deprecated Use useFixtures(0) instead. */

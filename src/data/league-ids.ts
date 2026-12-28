@@ -1,17 +1,22 @@
-import { SEASON_CONFIG } from "@/config/season-config";
-
 export { LEAGUE_IDS } from "@/config/season-config";
 
+const J1_LEAGUE_ID = 98;
+
 /**
- * Returns true if the given league should display seasons as a single year
- * (e.g. "2026") rather than the regular "2025/2026" format.
- * Driven entirely by SEASON_CONFIG — no duplication needed here.
+ * Season as readers write it: "2026/27".
+ *
+ * API-Football names a season by the year it starts — except J1, which played calendar years up
+ * to the short 2026 season and is named by the year it *ends* since moving to an autumn start
+ * (season 2027 = August 2026 – June 2027).
  */
-export function isTournamentLeague(
-  leagueId: number | string,
+export function formatSeason(
+  leagueId: number | string | null | undefined,
   season: number,
-): boolean {
-  const id = typeof leagueId === "string" ? parseInt(leagueId, 10) : leagueId;
-  const ids = SEASON_CONFIG[season];
-  return ids?.includes(id) ?? false;
+): string {
+  const span = (start: number) =>
+    `${start}/${String((start + 1) % 100).padStart(2, "0")}`;
+  if (Number(leagueId) === J1_LEAGUE_ID) {
+    return season >= 2027 ? span(season - 1) : `${season}`;
+  }
+  return span(season);
 }

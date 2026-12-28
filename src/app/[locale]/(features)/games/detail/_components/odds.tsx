@@ -8,23 +8,21 @@ import { TrendingUp, Clock, BookOpen } from "lucide-react";
 import type { OddsBet } from "@/type/footballapi/odds";
 import { useLocale, useTranslations } from "next-intl";
 import { toIntlLocale } from "@/lib/intl-locale";
+import { oddsSelectionKey } from "@/lib/api-football-labels";
 
 interface OddsProps {
   fixtureId: number;
 }
 
-// Common bet type ids mapped to translation keys
+// API-Football bet ids (GET /odds/bets) that have a translation. Any other market shows the name
+// the API sends: a wrong id here puts the wrong market name above real prices.
 const BET_TYPE_KEYS: Record<number, string> = {
   1: "matchWinner",
-  2: "bothTeamsScore",
-  3: "doubleChance",
-  4: "overUnder",
-  5: "handicap",
-  6: "correctScore",
-  7: "firstGoal",
-  8: "exactGoals",
-  9: "oddEven",
-  10: "asianHandicap",
+  4: "asianHandicap",
+  5: "overUnder",
+  8: "bothTeamsScore",
+  10: "correctScore",
+  12: "doubleChance",
 };
 
 function formatOdd(odd: string | number): string {
@@ -60,7 +58,9 @@ function BetSection({ bet }: { bet: OddsBet }) {
             className="flex items-center justify-between p-2.5 rounded-lg bg-muted/50 hover:bg-muted transition-colors border border-border"
           >
             <span className="text-xs md:text-sm text-muted-foreground flex-1 truncate">
-              {value.value}
+              {oddsSelectionKey(value.value)
+                ? t(`odds.selections.${oddsSelectionKey(value.value)}`)
+                : value.value}
             </span>
             <span className="text-sm md:text-base font-bold text-primary-font ml-2 flex-shrink-0">
               {formatOdd(value.odd)}

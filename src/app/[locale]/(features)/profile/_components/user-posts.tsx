@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/pagination";
 import { useUserPosts } from "@/services/fastapi/posts";
 import PostCard, { mapPostResponse } from "@/app/[locale]/(features)/discuss/_components/post-card";
+import LoadError from "@/components/common/load-error";
 
 const PAGE_SIZE = 10;
 
@@ -27,7 +28,7 @@ export default function UserPosts({ userId }: UserPostsProps) {
   const t = useTranslations("profile");
   const tc = useTranslations("common");
   const [page, setPage] = useState(1);
-  const { data, isLoading } = useUserPosts(userId, page, PAGE_SIZE);
+  const { data, isLoading, isError, refetch } = useUserPosts(userId, page, PAGE_SIZE);
 
   const items = data?.items ?? [];
   const totalPages = data?.total_pages ?? 1;
@@ -64,6 +65,8 @@ export default function UserPosts({ userId }: UserPostsProps) {
       </div>
     );
   }
+
+  if (isError && !data) return <LoadError onRetry={() => refetch()} />;
 
   if (items.length === 0) {
     return (

@@ -5,6 +5,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link, permanentRedirect } from "@/i18n/navigation";
 import { gamePath, gameUrlSegment, parseGameId } from "@/lib/game-url";
 import { articlePath } from "@/lib/article-url";
+import { newsListTitle } from "@/lib/news-title";
+import { formatLongDate } from "@/lib/format";
+import { LocalDate } from "@/components/common/relative-time";
 import { serverFetchFixture } from "@/lib/server-fixture";
 import { serverFetchNewsList } from "@/lib/server-news";
 import { SITE_URL, buildPageMetadata, localizedUrl } from "@/lib/seo";
@@ -45,14 +48,8 @@ function pickQuery(
   return query;
 }
 
-function formatMatchDate(dateString: string, locale: string): string {
-  const date = new Date(dateString);
-  if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: "long",
-    timeZone: "UTC",
-  }).format(date);
-}
+const formatMatchDate = (dateString: string, locale: string) =>
+  formatLongDate(dateString, locale, "UTC");
 
 function teamNames(fixture: FixtureResponseItem) {
   return {
@@ -210,6 +207,62 @@ export default async function GameDetailPage({
     },
   ];
 
+  // The date inside the sentence follows the reader's time zone, like the score block above it
+  const dateAt = date ? summary.indexOf(date) : -1;
+  const summaryBefore = dateAt < 0 ? summary : summary.slice(0, dateAt);
+  const summaryAfter =
+    dateAt < 0 ? undefined : summary.slice(dateAt + date.length);
+
+  // Rendered here (server) and shown by the client component between the score and the tabs:
+  // above the score it pushed the one thing people open this page for off a phone's first screen
+  const intro = (
+    <div className="container mx-auto max-w-4xl px-4 py-3">
+      <h1 className="text-base font-bold md:text-lg">{matchName}</h1>
+      {summary && (
+        <p className="text-sm text-muted-foreground">
+          {summaryBefore}
+          {summaryAfter !== undefined && (
+            <>
+              <LocalDate value={fixture.fixture.date} />
+              {summaryAfter}
+            </>
+          )}
+        </p>
+      )}
+
+      {related.length > 0 && (
+        <section aria-labelledby="game-related-articles" className="mt-2">
+          <h2 id="game-related-articles" className="sr-only">
+            {t("relatedArticles")}
+          </h2>
+          <ul className="space-y-1.5">
+            {related.map(({ news, type }) => (
+              <li key={news.id} className="flex items-center gap-2 text-sm">
+                <span
+                  className={`flex-shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                    type === "expert_perspective"
+                      ? "bg-amber-400 text-amber-950"
+                      : "bg-primary text-white"
+                  }`}
+                >
+                  {type === "expert_perspective"
+                    ? t("readExpertPick")
+                    : t("readPreview")}
+                </span>
+                <Link
+                  href={articlePath(news)}
+                  className="min-w-0 truncate font-medium text-primary-font hover:underline"
+                >
+                  {newsListTitle(news)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+
   return (
     <>
       <JsonLd
@@ -233,12 +286,12 @@ export default async function GameDetailPage({
         ])}
       />
 
-      <div className="container mx-auto max-w-4xl px-4 pt-2 pb-3">
+      <div className="container mx-auto max-w-4xl px-4 py-2">
         <nav
           aria-label={tCommon("breadcrumb")}
           className="text-xs text-muted-foreground"
         >
-          <ol className="flex flex-wrap items-center gap-x-1.5">
+          <ol className="flex items-center gap-x-1.5 whitespace-nowrap">
             {breadcrumbs.map((crumb) => (
               <li key={crumb.href} className="flex items-center gap-x-1.5">
                 <Link href={crumb.href} className="hover:underline">
@@ -247,59 +300,18 @@ export default async function GameDetailPage({
                 <span aria-hidden="true">›</span>
               </li>
             ))}
-            <li aria-current="page" className="truncate text-foreground">
+            <li aria-current="page" className="min-w-0 truncate text-foreground">
               {matchName}
             </li>
           </ol>
         </nav>
-
-        <h1 className="mt-1 text-lg md:text-xl font-bold">{matchName}</h1>
-        {summary && (
-          <p className="text-sm text-muted-foreground">{summary}</p>
-        )}
-
-        {related.length > 0 && (
-          <section aria-labelledby="game-related-articles" className="mt-2">
-            <h2
-              id="game-related-articles"
-              className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-            >
-              {t("relatedArticles")}
-            </h2>
-            <ul className="mt-1 space-y-1">
-              {related.map(({ news, type }) => (
-                <li
-                  key={news.id}
-                  className="flex items-baseline gap-2 text-sm"
-                >
-                  <span
-                    className={`flex-shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold text-white ${
-                      type === "expert_perspective"
-                        ? "bg-amber-500"
-                        : "bg-primary"
-                    }`}
-                  >
-                    {type === "expert_perspective"
-                      ? t("readExpertPick")
-                      : t("readPreview")}
-                  </span>
-                  <Link
-                    href={articlePath(news)}
-                    className="min-w-0 text-primary-font hover:underline"
-                  >
-                    {news.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
       </div>
 
       <GameDetailClient
         fixtureId={fixtureId}
         initialFixture={fixture}
         initialFixtureUpdatedAt={Date.now()}
+        intro={intro}
       />
     </>
   );

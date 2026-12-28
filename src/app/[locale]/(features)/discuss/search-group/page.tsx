@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -29,6 +29,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 import GroupTagFilter from "../_components/group-tag-filter";
 import { loginHref } from "@/lib/login-redirect";
+import LoadError from "@/components/common/load-error";
 
 export default function SearchGroupPage() {
   const t = useTranslations("discuss");
@@ -47,11 +48,17 @@ export default function SearchGroupPage() {
       : undefined;
 
   const queryClient = useQueryClient();
-  const { data: groupsData, isLoading } = useAllGroups(
-    page,
-    pageSize,
-    sortedTagIds,
-  );
+  // The API cannot search by name, so a search looks through the first 100 groups instead of
+  // only the 20 on screen
+  const isSearching = searchQuery.trim() !== "";
+  const requestPage = isSearching ? 1 : page;
+  const requestSize = isSearching ? 100 : pageSize;
+  const {
+    data: groupsData,
+    isLoading,
+    isError,
+    refetch,
+  } = useAllGroups(requestPage, requestSize, sortedTagIds);
   const { data: currentUser } = useCurrentUser();
   const followGroupMutation = useFollowGroup();
   const unfollowGroupMutation = useUnfollowGroup();
@@ -97,7 +104,7 @@ export default function SearchGroupPage() {
       followerStatus === "active" || followerStatus === "pending";
 
     setLoadingGroupId(groupId);
-    const queryKey = ["allGroups", page, pageSize, sortedTagIds];
+    const queryKey = ["allGroups", requestPage, requestSize, sortedTagIds];
 
     try {
       if (isFollowing) {
@@ -187,7 +194,8 @@ export default function SearchGroupPage() {
       )}
 
       {/* Groups List */}
-      {!isLoading && (
+      {isError && <LoadError onRetry={() => refetch()} />}
+      {!isLoading && !isError && (
         <>
           {filteredGroups.length > 0 ? (
             <div className="grid  grid-cols-1 xl:grid-cols-2 gap-2 md:gap-3">
@@ -222,7 +230,13 @@ export default function SearchGroupPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-2">
                           <h3 className="text-base font-semibold text-foreground line-clamp-2">
-                            {group.name}
+                            <Link
+                              href={`/discuss/group-posts/${group.id}`}
+                              onClick={(event) => event.stopPropagation()}
+                              className="hover:underline"
+                            >
+                              {group.name}
+                            </Link>
                           </h3>
                           {group.is_private && (
                             <Lock className="w-3 h-3 text-muted-foreground flex-shrink-0" />
@@ -319,7 +333,7 @@ export default function SearchGroupPage() {
       )}
 
       {/* Pagination */}
-      {!isLoading && groupsData && groupsData.total_pages > 1 && (
+      {!isLoading && !isSearching && groupsData && groupsData.total_pages > 1 && (
         <div className="flex justify-center pt-4">
           <Pagination>
             <PaginationContent>

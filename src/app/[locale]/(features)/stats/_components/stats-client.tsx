@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo, Suspense } from "react";
 import { useTranslations } from "next-intl";
 import { Trophy, Award, Search, SearchX, Inbox } from "lucide-react";
 import FullPage from "@/components/common/full-page";
+import LoadError from "@/components/common/load-error";
 import Nav from "@/components/common/nav-stats";
 import Section from "./section";
 import LeagueCard from "./league-card";
@@ -238,15 +239,7 @@ function TablesContent() {
       {/* Error State */}
       {!isLoading && error && (
         <FullPage minusHeight={minusHeight}>
-          <div className="text-center space-y-4">
-            <p className="text-lg font-semibold text-destructive">{error}</p>
-            <button
-              onClick={() => setRetryCount((c) => c + 1)}
-              className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors"
-            >
-              {t("leagues.retry")}
-            </button>
-          </div>
+          <LoadError onRetry={() => setRetryCount((c) => c + 1)} />
         </FullPage>
       )}
 

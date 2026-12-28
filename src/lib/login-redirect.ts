@@ -48,6 +48,14 @@ export function loginHref(next?: string | null): string {
   return target ? `/login?${NEXT_PARAM}=${encodeURIComponent(target)}` : "/login";
 }
 
+/** The other auth page (login ↔ register) with the current `?next=` carried along. */
+export function authHrefWithNext(path: "/login" | "/register"): string {
+  const next = nextPathFromLocation();
+  return next === "/"
+    ? path
+    : `${path}?${NEXT_PARAM}=${encodeURIComponent(next)}`;
+}
+
 /** Where to go after a successful sign-in: the `next` of the current URL, else home. */
 export function nextPathFromLocation(): string {
   if (typeof window === "undefined") return "/";

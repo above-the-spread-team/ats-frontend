@@ -243,6 +243,7 @@ export default function FixtureStatistics({
     "Goalkeeper Saves",
     "Total passes",
     "Passes accurate",
+    "expected_goals",
   ]);
 
   // Get reasonable maximum value for each statistic type
@@ -262,6 +263,7 @@ export default function FixtureStatistics({
       "Goalkeeper Saves": 15,
       "Total passes": 800,
       "Passes accurate": 800,
+      expected_goals: 4,
     };
     return maxValues[statType] || 20; // Default to 20 if not found
   }
@@ -351,8 +353,9 @@ export default function FixtureStatistics({
       );
     } else if (comparisonStats.has(statType)) {
       // Display as comparison bars
-      const homeNum = typeof homeValue === "number" ? homeValue : 0;
-      const awayNum = typeof awayValue === "number" ? awayValue : 0;
+      // expected_goals arrives as a string ("1.35")
+      const homeNum = Number(homeValue) || 0;
+      const awayNum = Number(awayValue) || 0;
       const maxValue = getStatMaxValue(statType); // Use fixed maximum value
       const homePercent = Math.min((homeNum / maxValue) * 100, 100); // Cap at 100%
       const awayPercent = Math.min((awayNum / maxValue) * 100, 100); // Cap at 100%

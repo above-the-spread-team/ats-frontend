@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo, useRef, Suspense } from "react";
+import { useEffect, useState, useMemo, useRef, Suspense, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
@@ -106,12 +106,25 @@ interface GameDetailClientProps {
   initialFixture: FixtureResponseItem;
   /** When the server rendered it (ms epoch) */
   initialFixtureUpdatedAt?: number;
+  /** Server-rendered heading, summary and related articles, shown under the score */
+  intro?: ReactNode;
+}
+
+/**
+ * The tab to open when the URL names none. Once a match has started people come for what
+ * happened; "Tips" also asks signed-out visitors to log in, which met everyone who arrived
+ * from a search result with a wall.
+ */
+function defaultTab(fixture: FixtureResponseItem | undefined): TabType {
+  const type = fixture && getFixtureStatus(fixture.fixture.status.short).type;
+  return type === "In Play" || type === "Finished" ? "events" : "predictions";
 }
 
 function GameDetailContent({
   fixtureId,
   initialFixture,
   initialFixtureUpdatedAt,
+  intro,
 }: GameDetailClientProps) {
   const t = useTranslations("games");
   const tc = useTranslations("common");
@@ -130,7 +143,9 @@ function GameDetailContent({
 
   // Initial tab state - will be adjusted after fixture loads
   const [activeTab, setActiveTab] = useState<TabType>(
-    tabParam && allValidTabs.includes(tabParam) ? tabParam : "predictions",
+    tabParam && allValidTabs.includes(tabParam)
+      ? tabParam
+      : defaultTab(initialFixture),
   );
 
   // Ref to track the last user-selected tab (prevents flickering)
@@ -169,7 +184,7 @@ function GameDetailContent({
     // Nav already called setActiveTab; we only validate and clear the ref.
     if (lastUserSelectedTab.current) {
       setActiveTab((currentTab) => {
-        if (!allowedTabs.includes(currentTab)) return "predictions";
+        if (!allowedTabs.includes(currentTab)) return defaultTab(fixture);
         return currentTab;
       });
       setTimeout(() => {
@@ -184,7 +199,7 @@ function GameDetailContent({
         return tabFromUrl;
       }
       if (!allowedTabs.includes(currentTab)) {
-        return "predictions";
+        return defaultTab(fixture);
       }
       return currentTab;
     });
@@ -255,7 +270,7 @@ function GameDetailContent({
   return (
     <FullPage minusHeight={10}>
       {/* Fixture Detail - Always visible at top */}
-      <div className="relative overflow-hidden pb-10 md:pb-12">
+      <div className="relative overflow-hidden pb-6 md:pb-10">
         {/* Background stadium image */}
         <Image
           src="https://images.unsplash.com/photo-1731312084255-6b38e3ea2484?w=1600&q=80&auto=format&fit=crop"
@@ -295,6 +310,7 @@ function GameDetailContent({
           </div>
         </div>
       </div>
+      {intro}
       {/* Tab Navigation — Nav pushes the current pathname (/games/{slug}) with the
           existing query (?date=) plus ?tab=; the fixture id lives in the path. */}
       <Nav

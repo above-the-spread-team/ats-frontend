@@ -141,6 +141,10 @@ src/
 - **Vote buttons**: Home = `bg-vote-blue` + white, Away = `bg-vote-red` + white, Draw = `bg-vote-yellow` + `text-vote-ink` (white on that yellow is 1.6:1). Take the colours from the `fg` field of `VOTE_META` / `VOTE_BUTTONS`.
 - **Corner radius**: a card (a surface with its own background that groups content — `<Card>`, news cards, fixture rows, stat cards, home sections) is `rounded-2xl` (16px); things inside a card (thumbnails, tiles, inner panels) are `rounded-lg` (8px); pills and avatars are `rounded-full`. No `rounded-3xl`, and no one-off `rounded-xl` cards.
 - **A stripe on a rounded card's edge** is an absolutely positioned child inside an `overflow-hidden` card (see the fixture rows in `games-client.tsx`), not a `border-l`: a border is not clipped by the card's own corners.
+- **Badges**: Expert = `bg-amber-400 text-amber-950`, Preview = `bg-primary text-white`. White on amber is 2.2:1. Every colour in `league-theme.ts` carries white text, so keep it at 4.5:1 or better, and add the translated tag names there too (the API translates league tags).
+- **Section headings on the home page**: `SectionHeading` (title + "See all" link) — one size, one colour.
+- **Mobile tab bar**: its height is `--tab-bar-height` in `globals.css` (56px + the iPhone safe area). Anything that sits above the bar uses the variable.
+- **Focus**: a global `:focus-visible` outline in `globals.css` covers every control. Clickable things are `<button>` or `<Link>`, never a `<div onClick>`.
 
 ## Pitfalls
 
@@ -150,6 +154,13 @@ src/
 - **Auth 401 handling**: `isAuthError(error)` from `src/lib/http-error.ts`, then `router.push(loginHref())`. Don't match `error.message.includes("401")` by hand.
 - **Dates, times, numbers**: only through `src/lib/format.ts` (`formatClockTime`, `formatShortDate`, `formatLongDateTime`, `formatCount`, `parseLocalDateParam` / `toLocalDateParam`) — they use the *app* locale. No `toLocaleString(undefined | "en-US", …)`, no `locale === "ja" ? …` ternaries, and never `new Date("YYYY-MM-DD")` (UTC midnight = the previous day west of Greenwich).
 - **Relative time and local time are browser-only**: `<RelativeTime>` / `<LocalDateTime>` (`src/components/common/relative-time.tsx`). Pages are prerendered and cached, so "5 minutes ago" computed on the server is frozen into the HTML and mismatches on hydration; server-formatted clock times are UTC.
+- **Article titles in lists**: `newsListTitle(news)` (`src/lib/news-title.ts`) drops the "Premier League Daily Report - 2026-12-27:" prefix and the "Preview, Prediction & Odds - …" suffix, which otherwise use up the whole line on a phone. The article page, metadata and feeds keep the full `news.title`.
+- **Article tags**: `readerTags(news.tags)` (`src/lib/news-tags.ts`) — the raw list includes pipeline tags such as `match_preview`.
+- **API-Football values that are not what they look like**: `passes.accuracy` per player is a count, not a percentage; `predictions.goals` is a goals line ("-2.5"), not expected goals; on a `subst` event `player` goes off and `assist` comes on; odds bet ids are 4 = Asian Handicap, 5 = Over/Under, 8 = Both Teams Score, 12 = Double Chance. English-only values (positions, event names, odds selections) are translated through `src/lib/api-football-labels.ts`.
+- **Season labels**: `formatSeason(leagueId, year)` (`src/data/league-ids.ts`). J1 is named by its end year since 2026/27.
+- **Vote lists** open on the nearest day with matches: `useNearestFixtures()` (`src/services/fastapi/vote.ts`), days in calendar order from `VOTE_DAYS`.
+- **"Back to discussion"** returns to the list the reader came from, page and filters included (`src/lib/discuss-return.ts`); every post list calls `rememberDiscussList()`.
+- **The match page opens on Events** once the match has started: Tips asks signed-out visitors to log in.
 - **Hydration**: no `typeof window` / `window.innerWidth` / `localStorage` in a `useState` initializer or in render — start from the server value and apply the browser value in `useEffect`.
 - **Dark mode colours**: text uses `text-primary-font` (has a dark value). Bare `text-primary` is navy in both themes — fine for `bg-primary`, unreadable as text on the dark background.
 - **Post and comment actions** live in one menu, `ContentActionsMenu` (`src/components/common/content-actions-menu.tsx`): Share · Edit (author) · Delete (author, or admin/manager via `canModerate()` in `src/lib/roles.ts`) · Report (everyone else; signed-out readers are sent to sign in). Use it for any new kind of user content instead of writing another dropdown.

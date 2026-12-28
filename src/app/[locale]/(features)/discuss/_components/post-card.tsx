@@ -28,6 +28,7 @@ import EditPost from "./edit-post";
 import CommentItem, { mapCommentResponse, formatTimeAgo } from "./comment-item";
 import type { Post, PostResponse } from "@/type/fastapi/posts";
 import { loginHref } from "@/lib/login-redirect";
+import LoadError from "@/components/common/load-error";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   CommentListSkeleton,
@@ -76,6 +77,8 @@ interface PostCardProps {
   post: Post;
   initialExpanded?: boolean; // Auto-expand comments (useful for single post view)
   scrollableComments?: boolean; // Whether comments should be scrollable (default: true)
+  /** Called after the post was deleted (its own page has to leave) */
+  onDeleted?: () => void;
   hideGroupInfo?: boolean; // If true, hide group icon/name and only show user info (for group pages)
 }
 
@@ -83,6 +86,7 @@ export default function PostCard({
   post,
   initialExpanded = false,
   scrollableComments = true,
+  onDeleted,
   hideGroupInfo = false,
 }: PostCardProps) {
   const t = useTranslations("discuss");
@@ -113,7 +117,11 @@ export default function PostCard({
   const postId = parseInt(post.id);
 
   // Fetch comments when expanded
-  const { data: commentsData, isLoading: commentsLoading } = useComments(
+  const {
+    data: commentsData,
+    isLoading: commentsLoading,
+    isError: commentsFailed,
+  } = useComments(
     isExpanded ? postId : null,
     1,
     COMMENTS_PAGE_SIZE,
@@ -271,6 +279,7 @@ export default function PostCard({
     try {
       await deletePostMutation.mutateAsync(postId);
       setIsDeleteDialogOpen(false);
+      onDeleted?.();
     } catch (error) {
       console.error("Failed to delete post:", error);
       // Error is handled by the mutation
@@ -408,8 +417,11 @@ export default function PostCard({
         <div className="flex items-center justify-between px-1 gap-4 md:gap-6 pt-2 border-t border-border">
           <div className="flex items-center gap-4 md:gap-6">
             <button
+              type="button"
               onClick={handleLike}
-              className={`flex items-center gap-2 text-sm transition-colors ${
+              aria-pressed={userLiked}
+              aria-label={`${t("like")} (${likeCount})`}
+              className={`-my-1 flex min-h-9 items-center gap-2 text-sm transition-colors ${
                 userLiked
                   ? "text-heart"
                   : "text-muted-foreground hover:text-heart-hover"
@@ -423,8 +435,11 @@ export default function PostCard({
               <span className="font-semibold">{likeCount}</span>
             </button>
             <button
+              type="button"
               onClick={handleDislike}
-              className={`flex items-center gap-2 text-sm transition-colors ${
+              aria-pressed={userDisliked}
+              aria-label={`${t("dislike")} (${dislikeCount})`}
+              className={`-my-1 flex min-h-9 items-center gap-2 text-sm transition-colors ${
                 userDisliked
                   ? "text-heart"
                   : "text-muted-foreground hover:text-heart-hover"
@@ -450,7 +465,9 @@ export default function PostCard({
                   setIsExpanded(!isExpanded);
                 }
               }}
-              className={`flex items-center gap-2 text-sm transition-colors ${
+              aria-expanded={isMobile ? undefined : isExpanded}
+              aria-label={`${t("comment")} (${post.commentCount})`}
+              className={`-my-1 flex min-h-9 items-center gap-2 text-sm transition-colors ${
                 isExpanded
                   ? "text-primary-font "
                   : "text-muted-foreground hover:text-primary-font"
@@ -466,7 +483,8 @@ export default function PostCard({
               sessionStorage.setItem(`post-${post.id}`, JSON.stringify(post));
               router.push(`/discuss/${post.id}`);
             }}
-            className="flex mr-1 items-center gap-2 text-sm text-muted-foreground hover:text-primary-font transition-colors"
+            aria-label={t("openPost")}
+            className="-my-1 mr-1 flex min-h-9 min-w-9 items-center justify-end gap-2 text-sm text-muted-foreground hover:text-primary-font transition-colors"
           >
             <Forward className="w-5 h-5 scale-90 md:scale-95" />
           </button>
@@ -477,7 +495,8 @@ export default function PostCard({
             {/* Create Comment Form */}
             <div className="mb-1 md:mb-2">
               {!showCommentForm ? (
-                <div
+                <button
+                  type="button"
                   onClick={() => {
                     if (currentUser) {
                       setShowCommentForm(true);
@@ -485,7 +504,7 @@ export default function PostCard({
                       router.push(loginHref());
                     }
                   }}
-                  className="flex items-center gap-3 cursor-pointer"
+                  className="flex w-full items-center gap-3 text-left"
                 >
                   {currentUser ? (
                     <UserIcon
@@ -500,12 +519,10 @@ export default function PostCard({
                       <User className="w-4 h-4 md:w-5 md:h-5 text-background font-black" />
                     </div>
                   )}
-                  <div className="bg-muted/50 h-8  w-full border-b border-primary-font/50 flex items-center justify-start pl-2">
-                    <p className="text-xs  text-muted-foreground">
-                      {t("addComment")}
-                    </p>
-                  </div>
-                </div>
+                  <span className="flex h-9 w-full items-center border-b border-primary-font/50 bg-muted/50 pl-2 text-xs text-muted-foreground">
+                    {t("addComment")}
+                  </span>
+                </button>
               ) : (
                 <CreateComment
                   postId={postId}
@@ -529,6 +546,8 @@ export default function PostCard({
             >
               {commentsLoading ? (
                 <CommentListSkeleton />
+              ) : commentsFailed && !commentsData ? (
+                <LoadError onRetry={refreshComments} className="py-4" />
               ) : commentsData && commentsData.items.length > 0 ? (
                 <div className="space-y-5 md:space-y-5 pt-3 md:pt-4">
                   {commentsData.items.map((comment) => (

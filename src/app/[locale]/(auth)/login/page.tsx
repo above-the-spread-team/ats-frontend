@@ -13,6 +13,7 @@ import { ZodError } from "zod";
 import { initiateGoogleLogin } from "@/services/fastapi/oauth";
 import { useLogin } from "@/services/fastapi/user-email";
 import {
+  authHrefWithNext,
   loginHref,
   nextPathFromLocation,
   rememberNextPath,
@@ -342,15 +343,10 @@ function LoginForm() {
               </Button>
 
               {/* Divider */}
-              <div className="relative  w-full">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-card px-2 text-muted-foreground">
-                    {t("orContinueWith")}
-                  </span>
-                </div>
+              <div className="flex w-full items-center gap-3 text-xs uppercase text-muted-foreground">
+                <span aria-hidden className="h-px flex-1 bg-border" />
+                {t("orContinueWith")}
+                <span aria-hidden className="h-px flex-1 bg-border" />
               </div>
 
               {/* Social Login Buttons */}
@@ -388,6 +384,11 @@ function LoginForm() {
                 {t("noAccount")}{" "}
                 <Link
                   href="/register"
+                  onClick={(event) => {
+                    // Keep ?next= so the visitor still ends up where they started
+                    event.preventDefault();
+                    router.push(authHrefWithNext("/register"));
+                  }}
                   className="text-primary-font  hover:underline font-medium"
                 >
                   {t("signUpLink")}

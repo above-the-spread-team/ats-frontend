@@ -1,12 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useFixtures } from "@/services/fastapi/vote";
+import { VOTE_DAYS, useNearestFixtures } from "@/services/fastapi/vote";
 import type { FixtureVotesResult, VoteChoice } from "@/type/fastapi/vote";
 import { VotingBar } from "@/components/common/voting-bar";
 import { usePathname } from "@/i18n/navigation";
@@ -115,10 +115,9 @@ export default function RightSidebar() {
   const t = useTranslations("discuss");
   const tc = useTranslations("common");
   const ts = useTranslations("stats");
-  // dateOffset UI contract: -1 tomorrow, 0 today, 1 yesterday
-  const [dateOffset, setDateOffset] = useState<0 | -1 | 1>(0);
   const pathname = usePathname();
-  const { data, isLoading, error } = useFixtures(dateOffset);
+  const { dateOffset, setDateOffset, data, isLoading, error } =
+    useNearestFixtures();
 
   const leagueSections = useMemo(() => {
     if (!data) return [];
@@ -151,16 +150,13 @@ export default function RightSidebar() {
 
       <div className="px-1.5">
         <div className="flex gap-1 bg-muted/40 rounded-xl p-1">
-          {[
-            { label: tc("tomorrow"), offset: -1 },
-            { label: tc("today"), offset: 0 },
-            { label: tc("yesterdayLabel"), offset: 1 },
-          ].map((t) => {
-            const active = dateOffset === (t.offset as 0 | -1 | 1);
+          {VOTE_DAYS.map((day) => {
+            const active = dateOffset === day.offset;
             return (
               <button
-                key={t.offset}
-                onClick={() => setDateOffset(t.offset as 0 | -1 | 1)}
+                key={day.offset}
+                onClick={() => setDateOffset(day.offset)}
+                aria-pressed={active}
                 className={[
                   "flex-1 text-[11px] md:text-xs px-2.5 py-1.5 rounded-lg font-semibold transition-colors",
                   active
@@ -168,7 +164,7 @@ export default function RightSidebar() {
                     : "text-muted-foreground hover:text-foreground",
                 ].join(" ")}
               >
-                {t.label}
+                {tc(day.labelKey)}
               </button>
             );
           })}

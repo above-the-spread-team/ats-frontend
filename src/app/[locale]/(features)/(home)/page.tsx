@@ -42,7 +42,7 @@ export default async function Home({ params }: PageProps) {
   const dehydratedState = await prefetchNewsLists([
     { pageSize: 5, lang },
     { pageSize: 4, lang, articleType: "expert_perspective" },
-    { pageSize: 16, lang },
+    { pageSize: 16, lang, excludeArticleType: "expert_perspective" },
   ]);
 
   return (

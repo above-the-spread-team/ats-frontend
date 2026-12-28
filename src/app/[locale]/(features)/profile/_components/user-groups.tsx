@@ -17,6 +17,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { useUserGroupsByUserId } from "@/services/fastapi/user";
+import LoadError from "@/components/common/load-error";
 
 const PAGE_SIZE = 10;
 
@@ -116,7 +117,7 @@ export default function UserGroups({ userId }: UserGroupsProps) {
   const t = useTranslations("profile");
   const tc = useTranslations("common");
   const [page, setPage] = useState(1);
-  const { data, isLoading } = useUserGroupsByUserId(userId, page, PAGE_SIZE);
+  const { data, isLoading, isError, refetch } = useUserGroupsByUserId(userId, page, PAGE_SIZE);
 
   const items = useMemo(() => data?.items ?? [], [data?.items]);
   const totalPages = data?.total_pages ?? 1;
@@ -156,6 +157,8 @@ export default function UserGroups({ userId }: UserGroupsProps) {
       </div>
     );
   }
+
+  if (isError && !data) return <LoadError onRetry={() => refetch()} />;
 
   if (items.length === 0) {
     return (

@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import FullPage from "@/components/common/full-page";
 import NoDate from "@/components/common/no-data";
+import { positionKey } from "@/lib/api-football-labels";
 import type {
   LeadersApiResponse,
   LeaderResponseItem,
@@ -477,7 +478,7 @@ export default function Leader({ leagueId, season }: LeaderProps) {
                         {/* Player */}
                         <LeaderCell>
                           <Link
-                            href={`/stats/player/${item.player.id}`}
+                            href={`/stats/player/${item.player.id}?season=${season}`}
                             className="flex items-center gap-1.5 md:gap-3 hover:opacity-80 transition-opacity"
                           >
                             {item.player.photo ? (
@@ -597,7 +598,9 @@ export default function Leader({ leagueId, season }: LeaderProps) {
 
                             {/* Position */}
                             <LeaderCell className={cellStatClass}>
-                              {stats?.games.position ?? "—"}
+                              {positionKey(stats?.games.position)
+                                ? t(`squad.positions.${positionKey(stats?.games.position)}`)
+                                : (stats?.games.position ?? "—")}
                             </LeaderCell>
                           </>
                         )}
@@ -649,7 +652,9 @@ export default function Leader({ leagueId, season }: LeaderProps) {
 
                             {/* Position */}
                             <LeaderCell className={cellStatClass}>
-                              {stats?.games.position ?? "—"}
+                              {positionKey(stats?.games.position)
+                                ? t(`squad.positions.${positionKey(stats?.games.position)}`)
+                                : (stats?.games.position ?? "—")}
                             </LeaderCell>
                           </>
                         )}
@@ -673,7 +678,9 @@ export default function Leader({ leagueId, season }: LeaderProps) {
 
                             {/* Position */}
                             <LeaderCell className={cellStatClass}>
-                              {stats?.games.position ?? "—"}
+                              {positionKey(stats?.games.position)
+                                ? t(`squad.positions.${positionKey(stats?.games.position)}`)
+                                : (stats?.games.position ?? "—")}
                             </LeaderCell>
                           </>
                         )}

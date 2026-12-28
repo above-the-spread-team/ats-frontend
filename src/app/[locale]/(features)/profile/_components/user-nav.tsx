@@ -64,7 +64,6 @@ export function UserNav({
             aria-selected={isActive}
             id={`profile-tab-${item.id}`}
             aria-controls={isActive ? `profile-panel-${item.id}` : undefined}
-            tabIndex={isActive ? 0 : -1}
             onClick={() => onTabChange(item.id)}
             className={cn(
               "flex flex-1 flex-col items-center justify-center gap-1 px-2 py-2 text-center text-xs transition-colors min-w-0 md:flex-none md:flex-row md:justify-start md:gap-2 md:px-4 md:py-3 md:text-left md:text-sm first:rounded-tl-2xl last:rounded-tr-2xl md:first:rounded-tr-none md:last:rounded-tr-none md:first:rounded-tl-2xl md:last:rounded-bl-2xl",

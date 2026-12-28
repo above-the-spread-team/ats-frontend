@@ -27,6 +27,8 @@ function AuthCallbackContent() {
   const [errorMessage, setErrorMessage] = useState<string>("");
   // Track whether the exchange has been attempted so we don't fire it twice
   const exchangeAttempted = useRef(false);
+  // Decided once: the effect below strips ?code= from the URL
+  const [hasCode] = useState(() => searchParams.get("code") !== null);
 
   // Strategy:
   // 1. Backend redirects here as /auth/callback?code=<short-lived-code>
@@ -69,12 +71,12 @@ function AuthCallbackContent() {
   // Cookie fallback: if no ?code= was present the exchange effect is a no-op,
   // and this query reads the HttpOnly cookie (Chrome/Firefox only).
   const { data: user, isLoading, error } = useCurrentUser({
-    // Only run if exchange didn't already succeed
-    enabled: status === "loading",
+    // Not while a code is being exchanged: its 401 could arrive first and show "failed"
+    enabled: status === "loading" && !hasCode,
   });
 
   useEffect(() => {
-    if (status !== "loading") return;
+    if (status !== "loading" || hasCode) return;
     if (isLoading) return;
 
     if (error) {

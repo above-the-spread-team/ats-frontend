@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { Link } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
+import { Link, getPathname, usePathname } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Pagination,
@@ -24,22 +24,45 @@ import { Tag } from "@/components/common/tag";
 import { RelativeTime } from "@/components/common/relative-time";
 import LoadError from "@/components/common/load-error";
 import { articlePath } from "@/lib/article-url";
+import { newsListTitle } from "@/lib/news-title";
 
 function ArticleGrid({
   articles,
   data,
   page,
   onPageChange,
+  linkQuery,
 }: {
   articles: NewsResponse[];
   data: { total_pages: number } | undefined;
   page: number;
   /** Omit to render the grid only (server pages that paginate with real links) */
   onPageChange?: (p: number) => void;
+  linkQuery?: Record<string, string>;
 }) {
   const t = useTranslations("articles");
   const c = useTranslations("common");
   const tg = useTranslations("games");
+
+  // Real addresses instead of "#", so a page can be opened in a new tab or copied. A plain
+  // click still switches the page in place. nofollow: the server renders page 1 for every
+  // ?page=, so these are no use to crawlers.
+  const pathname = usePathname();
+  const locale = useLocale();
+  const pageHref = (p: number) => {
+    const query = { ...linkQuery, ...(p > 1 ? { page: String(p) } : {}) };
+    return getPathname({
+      href: Object.keys(query).length > 0 ? { pathname, query } : pathname,
+      locale,
+    });
+  };
+  const goToPage = (e: React.MouseEvent, p: number) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (!onPageChange || !data || p < 1 || p > data.total_pages) return;
+    onPageChange(p);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const getFirstTag = (news: NewsResponse) => {
     return news.tags && news.tags.length > 0 ? news.tags[0].name : t("title");
@@ -106,7 +129,7 @@ function ArticleGrid({
                   )}
                   {isExpertPerspective(article) && (
                     <div className="absolute top-2 right-2">
-                      <span className="bg-amber-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                      <span className="bg-amber-400 text-amber-950 text-xs font-bold px-2 py-0.5 rounded-full">
                         {t("badges.expert")}
                       </span>
                     </div>
@@ -128,19 +151,19 @@ function ArticleGrid({
                     </span>
                   </div>
 
-                  <h3 className="font-bold text-xs md:text-base mb-1.5 md:mb-2 line-clamp-2 group-hover:text-primary-font transition-colors">
-                    {article.title}
+                  <h3 className="font-bold text-base leading-snug mb-1.5 md:mb-2 line-clamp-3 group-hover:text-primary-font transition-colors">
+                    {newsListTitle(article)}
                   </h3>
 
                   <p className="text-sm text-muted-foreground mb-3 line-clamp-3">
                     {article.content_preview ?? ""}
                   </p>
 
+                  {/* "No comments yet" on every card says nothing — show a count once there is one */}
                   <div className="mt-auto flex items-center justify-between text-xs">
                     <div className="text-muted-foreground">
-                      {article.comment_count > 0
-                        ? t("comments.commentsCount", { count: article.comment_count })
-                        : t("comments.noComments")}
+                      {article.comment_count > 0 &&
+                        t("comments.commentsCount", { count: article.comment_count })}
                     </div>
                     <span className="text-primary-font font-semibold hover:underline">
                       {c("readMore")}
@@ -159,14 +182,10 @@ function ArticleGrid({
               <PaginationItem>
                 <PaginationPrevious
                   aria-label={c("previousPage")}
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    if (page > 1) {
-                      onPageChange(page - 1);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }
-                  }}
+                  rel="nofollow"
+                  href={pageHref(Math.max(page - 1, 1))}
+                  aria-disabled={page === 1}
+                  onClick={(e) => goToPage(e, page - 1)}
                   className={
                     page === 1
                       ? "pointer-events-none opacity-50"
@@ -233,15 +252,9 @@ function ArticleGrid({
                   return (
                     <PaginationItem key={p}>
                       <PaginationLink
-                        href="#"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          onPageChange(p);
-                          window.scrollTo({
-                            top: 0,
-                            behavior: "smooth",
-                          });
-                        }}
+                        rel="nofollow"
+                  href={pageHref(p)}
+                        onClick={(e) => goToPage(e, p)}
                         isActive={p === page}
                         className="cursor-pointer"
                       >
@@ -255,14 +268,10 @@ function ArticleGrid({
               <PaginationItem>
                 <PaginationNext
                   aria-label={c("nextPage")}
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    if (page < data.total_pages) {
-                      onPageChange(page + 1);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }
-                  }}
+                  rel="nofollow"
+                  href={pageHref(Math.min(page + 1, data.total_pages))}
+                  aria-disabled={page === data.total_pages}
+                  onClick={(e) => goToPage(e, page + 1)}
                   className={
                     page === data.total_pages
                       ? "pointer-events-none opacity-50"
@@ -298,6 +307,8 @@ interface ArticleListViewProps {
   page: number;
   /** Omit to render the grid only (server pages that paginate with real links) */
   onPageChange?: (p: number) => void;
+  /** Query parameters the page links must keep (active tab, filters) */
+  linkQuery?: Record<string, string>;
   isLoading: boolean;
   error: unknown;
   emptyMessage: string;
@@ -314,6 +325,7 @@ export function ArticleListView({
   data,
   page,
   onPageChange,
+  linkQuery,
   isLoading,
   error,
   emptyMessage,
@@ -349,6 +361,7 @@ export function ArticleListView({
       data={data}
       page={page}
       onPageChange={onPageChange}
+      linkQuery={linkQuery}
     />
   );
 }

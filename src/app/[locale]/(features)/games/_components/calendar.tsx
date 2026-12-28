@@ -1,8 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { ChevronRight, ChevronLeft, X } from "lucide-react";
-import { useLocale } from "next-intl";
+import { ChevronRight, ChevronLeft } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { toIntlLocale } from "@/lib/intl-locale";
+import { cn } from "@/lib/utils";
 
 interface CalendarProps {
   selectedDate: Date;
@@ -16,14 +19,8 @@ export default function Calendar({
   onClose,
 }: CalendarProps) {
   const locale = useLocale();
-  const dateLocale =
-    locale === "ja"
-      ? "ja-JP"
-      : locale === "zh-TW"
-        ? "zh-TW"
-        : locale === "zh-CN"
-          ? "zh-CN"
-          : "en-US";
+  const t = useTranslations("common");
+  const dateLocale = toIntlLocale(locale);
   const [currentMonth, setCurrentMonth] = React.useState(
     selectedDate.getMonth(),
   );
@@ -98,82 +95,78 @@ export default function Calendar({
     );
   };
 
-  return (
-    <div
-      className="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-50 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        className="bg-card border border-border rounded-2xl shadow-2xl p-3 pb-4 w-[360px] max-w-sm animate-in fade-in-0 zoom-in-95 duration-200"
-        onClick={(e) => e.stopPropagation()}
+  const monthButton = (direction: "prev" | "next") => {
+    const Icon = direction === "prev" ? ChevronLeft : ChevronRight;
+    return (
+      <button
+        type="button"
+        onClick={() => navigateMonth(direction)}
+        aria-label={t(direction === "prev" ? "previousMonth" : "nextMonth")}
+        className="rounded-full p-2 transition-colors hover:bg-icon-hover"
       >
-        {/* Header */}
-        <div className="flex justify-between items-center mb-2">
-          <div className="w-10"></div>
-          <div className="flex justify-between gap-2 items-center ">
-            <button
-              onClick={() => navigateMonth("prev")}
-              className="p-2  rounded-full transition-colors text-foreground hover:bg-icon-hover"
-            >
-              <ChevronLeft className="w-5 h-5 text-primary-font" />
-            </button>
+        <Icon className="h-5 w-5 text-primary-font" aria-hidden />
+      </button>
+    );
+  };
 
-            <h2 className="text-md font-bold  w-40 text-center text-primary-font">
-              {new Date(currentYear, currentMonth, 1).toLocaleDateString(
-                dateLocale,
-                { month: "long", year: "numeric" },
-              )}
-            </h2>
-
-            <button
-              onClick={() => navigateMonth("next")}
-              className="p-2  rounded-full transition-colors text-foreground hover:bg-icon-hover"
-            >
-              <ChevronRight className="w-5 h-5 text-primary-font" />
-            </button>
-          </div>
-          {/* exit button */}
-          <button
-            onClick={onClose}
-            className="p-2  rounded-full transition-colors text-foreground hover:bg-icon-hover"
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent
+        aria-describedby={undefined}
+        className="w-[360px] max-w-[calc(100vw-1.5rem)] gap-0 rounded-2xl p-3 pb-4"
+      >
+        <div className="mb-2 flex items-center justify-center gap-2">
+          {monthButton("prev")}
+          <DialogTitle
+            aria-live="polite"
+            className="w-36 text-center text-base font-bold text-primary-font"
           >
-            <X className="w-5 h-5 text-primary-font" />
-          </button>
+            {new Date(currentYear, currentMonth, 1).toLocaleDateString(
+              dateLocale,
+              { month: "long", year: "numeric" },
+            )}
+          </DialogTitle>
+          {monthButton("next")}
         </div>
 
-        {/* Days of week */}
-        <div className="grid grid-cols-7 gap-1 mb-3">
+        <div className="mb-1 grid grid-cols-7 gap-1">
           {daysOfWeek.map((day) => (
             <div
               key={day}
-              className="text-center text-sm font-medium text-muted-foreground py-2"
+              className="py-2 text-center text-xs font-medium text-muted-foreground"
             >
               {day}
             </div>
           ))}
         </div>
 
-        {/* Calendar grid */}
-        <div className="grid grid-cols-7 grid-rows-6 gap-3 h-60">
-          {calendarDays.map((day, index) => (
-            <div
-              key={index}
-              className={`aspect-square flex items-center justify-center text-sm cursor-pointer rounded-xl transition-all duration-200 ${
-                day === null
-                  ? ""
-                  : isSelected(day)
-                    ? "bg-primary-solid text-white font-semibold shadow-md scale-105"
+        {/* Always six rows, so the dialog keeps its height from month to month */}
+        <div className="grid grid-cols-7 grid-rows-6 gap-1">
+          {calendarDays.map((day, index) =>
+            day === null ? (
+              <span key={index} />
+            ) : (
+              <button
+                key={index}
+                type="button"
+                onClick={() => handleDateClick(day)}
+                aria-pressed={isSelected(day)}
+                aria-current={isToday(day) ? "date" : undefined}
+                className={cn(
+                  "flex h-10 items-center justify-center rounded-xl text-sm tabular-nums transition-colors",
+                  isSelected(day)
+                    ? "bg-primary-solid font-semibold text-white"
                     : isToday(day)
-                      ? "bg-accent text-accent-foreground border-2 border-primary font-semibold"
-                      : "hover:bg-icon-hover"
-              }`}
-              onClick={() => day && handleDateClick(day)}
-            >
-              {day}
-            </div>
-          ))}
+                      ? "border-2 border-primary-font font-semibold text-foreground hover:bg-icon-hover"
+                      : "text-foreground hover:bg-icon-hover",
+                )}
+              >
+                {day}
+              </button>
+            ),
+          )}
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

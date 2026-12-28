@@ -19,13 +19,15 @@ export default function DateCard({
   const dayNumber = date.getDate();
 
   return (
-    <div
+    <span
       className={`${
-        isSelected ? "bg-primary-solid text-white hover:bg-primary-solid" : ""
-      } flex flex-col w-12 justify-center items-center mx-1 py-1 hover:bg-icon-hover rounded-xl transition-colors duration-150`}
+        isSelected
+          ? "bg-primary-solid text-white hover:bg-primary-solid"
+          : "hover:bg-icon-hover"
+      } mx-1 flex min-h-11 w-12 flex-col items-center justify-center rounded-xl py-1 transition-colors duration-150`}
     >
-      <p className="text-xs font-medium">{isToday ? tc("today") : day}</p>
-      <p className="text-sm font-semibold">{dayNumber}</p>
-    </div>
+      <span className="text-xs font-medium">{isToday ? tc("today") : day}</span>
+      <span className="text-sm font-semibold">{dayNumber}</span>
+    </span>
   );
 }

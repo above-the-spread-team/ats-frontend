@@ -58,7 +58,7 @@ function MePageContent() {
     !user && !!error && [401, 403].includes(httpStatusOf(error) ?? 0);
 
   useEffect(() => {
-    if (needsSignIn) router.push(loginHref());
+    if (needsSignIn) router.replace(loginHref());
   }, [needsSignIn, router]);
 
   if (!user && error && !needsSignIn && !isLoading) {

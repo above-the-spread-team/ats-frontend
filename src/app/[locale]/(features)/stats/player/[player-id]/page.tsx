@@ -15,11 +15,15 @@ import {
 } from "@/components/ui/select";
 import FullPage from "@/components/common/full-page";
 import NoDate from "@/components/common/no-data";
+import LoadError from "@/components/common/load-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import type { PlayerStatisticsApiResponse } from "@/type/footballapi/player-statistics";
 import { calculateSeason } from "@/lib/utils";
 import { goBackOr } from "@/lib/navigation-back";
+import { formatSeason } from "@/data/league-ids";
+import { formatShortDate } from "@/lib/format";
+import { positionKey } from "@/lib/api-football-labels";
 
 export default function PlayerPage() {
   const t = useTranslations("stats");
@@ -44,6 +48,7 @@ export default function PlayerPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingSeasons, setIsLoadingSeasons] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
 
   // Season: URL param > latest from player-seasons API > configured season
   const latestFromApi =
@@ -100,7 +105,9 @@ export default function PlayerPage() {
     const controller = new AbortController();
 
     const fetchPlayerStatistics = async () => {
-      if (!playerId || !season) return;
+      // Without ?season= the latest season comes from the list above; asking before it arrives
+      // requested the wrong year first and flashed "no data"
+      if (!playerId || !season || (!seasonParam && isLoadingSeasons)) return;
 
       setIsLoading(true);
       setError(null);
@@ -143,7 +150,7 @@ export default function PlayerPage() {
       controller.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playerId, season]);
+  }, [playerId, season, seasonParam, isLoadingSeasons, retryCount]);
 
   const handleSeasonChange = (newSeason: string) => {
     const seasonNum = parseInt(newSeason, 10);
@@ -250,37 +257,92 @@ export default function PlayerPage() {
     );
   }
 
+  const backLink = (
+    <button
+      onClick={() => {
+        // Navigate back to squad page if teamId and leagueId are present
+        if (teamId && leagueId) {
+          router.push(`/stats/${leagueId}/${teamId}?tab=squad`);
+        } else {
+          goBackOr(router, "/stats");
+        }
+      }}
+      className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors w-fit"
+    >
+      <ArrowLeft className="w-4 h-4" />
+      {tCommon("back")}
+    </button>
+  );
+
+  const seasonPicker = availableSeasons.length > 0 && (
+      <div className="flex items-center justify-end gap-2 px-2 md:px-4">
+        <label
+          htmlFor="player-season-select"
+          className="text-sm font-medium text-muted-foreground"
+        >
+          {t("season.label")}
+        </label>
+        <Select
+          value={season.toString()}
+          onValueChange={handleSeasonChange}
+          disabled={isLoadingSeasons}
+        >
+          <SelectTrigger
+            id="player-season-select"
+            className="w-[100px] md:w-[120px] rounded-xl font-medium ring-1 ring-mygray"
+          >
+            <SelectValue placeholder={t("season.select")} />
+          </SelectTrigger>
+          <SelectContent className="rounded-2xl p-1 bg-primary-active text-mygray max-h-[300px]">
+            {availableSeasons.map((seasonYear) => (
+              <SelectItem
+                key={seasonYear}
+                value={seasonYear.toString()}
+                className="rounded-xl font-medium"
+              >
+                {formatSeason(null, seasonYear)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    );
+
+  // Keep the way back and the season picker: another season usually has data
   if (error || !playerData) {
     return (
-      <FullPage center minusHeight={70}>
-        <NoDate
-          message={error || t("player.noData")}
-          helpText={t("player.noDataHelp")}
-        />
+      <FullPage minusHeight={80}>
+        <div className="container mx-auto max-w-6xl space-y-4 px-4 py-4 md:px-6">
+          <div className="flex items-center justify-between gap-4">
+            {backLink}
+            {seasonPicker}
+          </div>
+          {error ? (
+            <LoadError onRetry={() => setRetryCount((count) => count + 1)} />
+          ) : (
+            <NoDate
+              message={t("player.noData")}
+              helpText={t("player.noDataHelp")}
+            />
+          )}
+        </div>
       </FullPage>
     );
   }
 
   const { player, statistics } = playerData;
+  const positionLabel = (position: string) => {
+    const key = positionKey(position);
+    return key ? t(`squad.positions.${key}`) : position;
+  };
+  const birthDate = player.birth?.date
+    ? formatShortDate(player.birth.date, locale, "UTC")
+    : "–";
 
   return (
     <FullPage minusHeight={80}>
       <div className="container mx-auto max-w-6xl space-y-4 md:space-y-2 px-4 md:px-6 py-4">
-        {/* Back Link */}
-        <button
-          onClick={() => {
-            // Navigate back to squad page if teamId and leagueId are present
-            if (teamId && leagueId) {
-              router.push(`/stats/${leagueId}/${teamId}?tab=squad`);
-            } else {
-              goBackOr(router, "/stats");
-            }
-          }}
-          className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors w-fit"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          {tCommon("back")}
-        </button>
+        {backLink}
 
         {/* Player Header with Season Selector */}
         <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
@@ -323,7 +385,7 @@ export default function PlayerPage() {
                 {statistics.length > 0 && statistics[0].games.position && (
                   <>
                     <span>•</span>
-                    <span>{statistics[0].games.position}</span>
+                    <span>{positionLabel(statistics[0].games.position)}</span>
                   </>
                 )}
                 {player.height && (
@@ -343,49 +405,16 @@ export default function PlayerPage() {
                 <p className="text-xs text-muted-foreground">
                   {player.birth.place
                     ? t("player.bornIn", {
-                        date: player.birth.date,
+                        date: birthDate,
                         place: player.birth.place,
                       })
-                    : t("player.born", { date: player.birth.date })}
+                    : t("player.born", { date: birthDate })}
                 </p>
               )}
             </div>
           </div>
 
-          {/* Season Selector */}
-          {availableSeasons.length > 0 && (
-            <div className="flex items-center justify-end gap-2 px-2 md:px-4">
-              <label
-                htmlFor="player-season-select"
-                className="text-sm font-medium text-muted-foreground"
-              >
-                {t("season.label")}
-              </label>
-              <Select
-                value={season.toString()}
-                onValueChange={handleSeasonChange}
-                disabled={isLoadingSeasons}
-              >
-                <SelectTrigger
-                  id="player-season-select"
-                  className="w-[100px] md:w-[120px] rounded-xl font-medium ring-1 ring-mygray"
-                >
-                  <SelectValue placeholder={t("season.select")} />
-                </SelectTrigger>
-                <SelectContent className="rounded-2xl p-1 bg-primary-active text-mygray max-h-[300px]">
-                  {availableSeasons.map((seasonYear) => (
-                    <SelectItem
-                      key={seasonYear}
-                      value={seasonYear.toString()}
-                      className="rounded-xl font-medium"
-                    >
-                      {seasonYear}/{seasonYear + 1}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
+          {seasonPicker}
         </div>
 
         {/* Statistics by Team/League */}
@@ -415,7 +444,9 @@ export default function PlayerPage() {
                     </h3>
                     <p className="text-xs md:text-sm text-muted-foreground truncate">
                       {stat.league.name} • {stat.league.country} •{" "}
-                      {t("player.seasonLabel", { season: stat.league.season })}
+                      {t("player.seasonLabel", {
+                        season: formatSeason(stat.league.id, stat.league.season),
+                      })}
                     </p>
                   </div>
                 </div>
@@ -495,7 +526,7 @@ export default function PlayerPage() {
                             {t("player.position")}
                           </TableCell>
                           <TableCell className="text-xs md:text-sm font-semibold text-foreground">
-                            {stat.games.position}
+                            {positionLabel(stat.games.position)}
                           </TableCell>
                         </TableRow>
                       )}
@@ -505,7 +536,7 @@ export default function PlayerPage() {
                             {t("player.position")}
                           </TableCell>
                           <TableCell className="text-xs md:text-sm font-semibold text-foreground">
-                            {stat.games.position}
+                            {positionLabel(stat.games.position)}
                           </TableCell>
                           <TableCell className="text-xs md:text-sm text-muted-foreground"></TableCell>
                           <TableCell className="text-xs md:text-sm font-semibold text-foreground"></TableCell>

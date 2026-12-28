@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/pagination";
 import { formatTimeAgo } from "@/app/[locale]/(features)/discuss/_components/comment-item";
 import { cn } from "@/lib/utils";
+import LoadError from "@/components/common/load-error";
 import { FixtureDualTeamIcon } from "@/components/common/fixture-dual-team-icon";
 
 const PAGE_SIZE = 15;
@@ -133,6 +134,9 @@ function NotificationRow({
       {link ? (
         <Link
           href={link}
+          onClick={() => {
+            if (!item.read_at) onMarkRead(item.id);
+          }}
           className="flex min-w-0 flex-1 items-center gap-3 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
           aria-label={formatNotificationMessage(item, tn)}
         >
@@ -187,7 +191,11 @@ export default function Notification() {
   const [unreadOnly, setUnreadOnly] = useState(false);
 
   const { data: unreadData } = useUnreadCount();
-  const { data, isLoading } = useNotifications(page, PAGE_SIZE, unreadOnly);
+  const { data, isLoading, isError, refetch } = useNotifications(
+    page,
+    PAGE_SIZE,
+    unreadOnly,
+  );
   const markReadMutation = useMarkNotificationsRead();
   const deleteMutation = useDeleteNotification();
 
@@ -256,6 +264,8 @@ export default function Notification() {
             <Skeleton key={i} className="h-20 w-full rounded-lg" />
           ))}
         </div>
+      ) : isError && !data ? (
+        <LoadError onRetry={() => refetch()} />
       ) : items.length === 0 ? (
         <Card className="border-border/50 bg-card shadow-sm">
           <CardContent className="py-12 text-center">

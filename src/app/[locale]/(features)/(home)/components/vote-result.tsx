@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useFixtures } from "@/services/fastapi/vote";
+import { VOTE_DAYS, useNearestFixtures } from "@/services/fastapi/vote";
 import { VoteDialog } from "@/components/common/vote-today-popup";
 import type { FixtureVotesResult, VoteChoice } from "@/type/fastapi/vote";
 import { Button } from "@/components/ui/button";
@@ -18,15 +18,6 @@ const VOTE_META: { key: VoteChoice; color: string; textColor: string }[] = [
   { key: "home", color: "bg-vote-blue", textColor: "text-foreground" },
   { key: "draw", color: "bg-vote-yellow", textColor: "text-foreground" },
   { key: "away", color: "bg-vote-red", textColor: "text-foreground" },
-];
-
-// backend contract: day=yesterday|today|tomorrow
-// we keep the UI `dateOffset` mapping:
-// -1 => tomorrow, 0 => today, 1 => yesterday
-const DATE_TABS = [
-  { label: "Tomorrow", offset: -1 },
-  { label: "Today", offset: 0 },
-  { label: "Yesterday", offset: 1 },
 ];
 
 // ── helpers ────────────────────────────────────────────────────────────────
@@ -102,13 +93,15 @@ function FixtureRow({ fixture }: { fixture: FixtureVotesResult }) {
           size="sm"
           mdSize="md"
         />
-        <div className="flex justify-between text-[11px] md:text-xs">
-          {VOTE_META.map((v) => (
-            <span key={v.key} className={`${v.textColor} font-medium`}>
-              {`${pct(fixture, v.key).toFixed(0)}%`}
-            </span>
-          ))}
-        </div>
+        {hasVotes && (
+          <div className="flex justify-between text-[11px] md:text-xs">
+            {VOTE_META.map((v) => (
+              <span key={v.key} className={`${v.textColor} font-medium`}>
+                {`${pct(fixture, v.key).toFixed(0)}%`}
+              </span>
+            ))}
+          </div>
+        )}
         {!hasVotes && (
           <p className="text-[11px] md:text-xs text-muted-foreground text-center pt-0.5">
             {ht("noVotesYet")}
@@ -204,8 +197,8 @@ function LoadingSkeleton() {
 // ── main component ─────────────────────────────────────────────────────────
 
 export default function VoteResult() {
-  const [dateOffset, setDateOffset] = useState(0);
-  const { data, isLoading, error } = useFixtures(dateOffset);
+  const { dateOffset, setDateOffset, data, isLoading, error, refetch } =
+    useNearestFixtures();
   const t = useTranslations("home");
   const ct = useTranslations("common");
   const st = useTranslations("stats");
@@ -244,52 +237,53 @@ export default function VoteResult() {
           </h2>
           <div className="block md:hidden">
             <VoteDialog>
-              <Button variant="default" className="rounded-full h-7">
+              <Button variant="default" className="h-9 rounded-full px-5">
                 {ct("vote")}
               </Button>
             </VoteDialog>
           </div>
         </div>
         <div className="flex gap-1 bg-muted rounded-lg p-1">
-          {DATE_TABS.map((tab) => (
+          {VOTE_DAYS.map((day) => (
             <button
-              key={tab.offset}
-              onClick={() => setDateOffset(tab.offset)}
+              key={day.offset}
+              onClick={() => setDateOffset(day.offset)}
+              aria-pressed={dateOffset === day.offset}
               className={[
-                "text-xs md:text-sm px-3 py-1 rounded-md font-medium transition-colors",
-                dateOffset === tab.offset
+                "text-xs md:text-sm px-3 py-1.5 rounded-md font-medium transition-colors",
+                dateOffset === day.offset
                   ? "bg-card text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground",
               ].join(" ")}
             >
-              {tab.offset === -1
-                ? ct("tomorrow")
-                : tab.offset === 0
-                  ? ct("today")
-                  : ct("yesterdayLabel")}
+              {ct(day.labelKey)}
             </button>
           ))}
         </div>
         <div className="hidden md:block">
           <VoteDialog>
-            <Button variant="default" className="rounded-full h-7">
+            <Button variant="default" className="h-9 rounded-full px-5">
               {ct("vote")}
             </Button>
           </VoteDialog>
         </div>
       </div>
-      <VoteColor />
+      {/* The colour key explains the bars — pointless without any */}
+      {data && data.length > 0 && <VoteColor />}
 
       {/* Content */}
       {isLoading ? (
         <LoadingSkeleton />
       ) : error ? (
         <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
-          <HomeFailToLoad message={t("failedToLoadPredictions")} />
+          <HomeFailToLoad
+            message={t("failedToLoadPredictions")}
+            onRetry={() => refetch()}
+          />
         </div>
       ) : !data || data.length === 0 ? (
-        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm p-10 text-center">
-          <p className="text-4xl mb-2">⚽</p>
+        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm p-6 text-center">
+          <p aria-hidden className="text-3xl mb-2">⚽</p>
           <p className="text-sm md:text-base font-medium text-foreground">
             {t("noFixtures", {
               period:

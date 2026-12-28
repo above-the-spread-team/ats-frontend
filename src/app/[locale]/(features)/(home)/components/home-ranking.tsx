@@ -1,114 +1,66 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/ui/skeleton";
 import { calculateSeason } from "@/lib/utils";
-import type {
-  StandingsApiResponse,
-  StandingEntry,
-} from "@/type/footballapi/standing";
+import { useStandings } from "@/services/football-api/standings";
+import HomeFailToLoad from "./home-fail-to-load";
+import SectionHeading from "./section-heading";
+
+const LEAGUE_ID = 39;
+const ROWS = 10;
 
 export default function HomeRanking() {
-  const [standings, setStandings] = useState<StandingEntry[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [leagueName, setLeagueName] = useState<string>("");
   const t = useTranslations("home");
   const st = useTranslations("stats");
-  const tc = useTranslations("common");
+  const season = calculateSeason(LEAGUE_ID);
+  const { data, isLoading, error, refetch } = useStandings(LEAGUE_ID, season);
 
-  const leagueId = 39;
-  const season = calculateSeason(leagueId);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const fetchStandings = async () => {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const response = await fetch(
-          `/api/standings?league=${leagueId}&season=${season}`,
-          { signal: controller.signal },
-        );
-
-        if (!response.ok) {
-          throw new Error(st("standings.loadFailed", { status: response.status }));
-        }
-
-        const data = (await response.json()) as StandingsApiResponse;
-
-        if (data.response && data.response.length > 0) {
-          const league = data.response[0].league;
-          setLeagueName(league.name);
-          // Flatten the standings array (it's an array of arrays for groups)
-          const allStandings = league.standings.flat();
-          // Get top 10 teams
-          setStandings(allStandings.slice(0, 10));
-        } else {
-          setStandings([]);
-        }
-
-        if (data.errors && data.errors.length > 0) {
-          setError(data.errors.join("\n"));
-        }
-      } catch (err) {
-        if (controller.signal.aborted) return;
-        setError(err instanceof Error ? err.message : tc("unknown"));
-        setStandings([]);
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    };
-
-    fetchStandings();
-
-    return () => {
-      controller.abort();
-    };
-  }, [leagueId, season]);
+  const league = data?.response?.[0]?.league;
+  // Array of arrays: one per group, a single one for a league
+  const standings = league?.standings.flat().slice(0, ROWS) ?? [];
+  const leagueHref = `/stats/${LEAGUE_ID}?season=${season}`;
 
   if (isLoading) {
+    // Same row height as the table, so nothing below it moves when the data arrives
     return (
       <div className="w-full">
-        <Skeleton className="h-6 w-32 mb-4" />
-        <div className="space-y-2">
-          {Array.from({ length: 5 }).map((_, idx) => (
-            <div key={idx} className="flex items-center gap-2">
-              <Skeleton className="h-8 w-8 rounded" />
-              <Skeleton className="h-4 flex-1" />
-              <Skeleton className="h-4 w-12" />
-            </div>
-          ))}
+        <Skeleton className="mb-3 h-6 w-40" />
+        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+          <div className="h-[33px] border-b border-border bg-muted/50" />
+          <div className="divide-y divide-border">
+            {Array.from({ length: ROWS }).map((_, idx) => (
+              <div key={idx} className="flex h-11 items-center gap-3 px-3 md:h-12">
+                <Skeleton className="h-4 w-4" />
+                <Skeleton className="h-6 w-6 rounded-full" />
+                <Skeleton className="h-4 max-w-[140px] flex-1" />
+                <Skeleton className="ml-auto h-4 w-10" />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     );
   }
 
-  if (error || standings.length === 0) {
+  if (error || !league || standings.length === 0) {
     return (
-      <div className="w-full text-center py-4">
-        <p className="text-sm text-muted-foreground">
-          {error || t("noStandingsAvailable")}
-        </p>
+      <div className="w-full">
+        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+          <HomeFailToLoad
+            message={t("noStandingsAvailable")}
+            onRetry={() => refetch()}
+          />
+        </div>
       </div>
     );
   }
 
   return (
     <div className="w-full">
-      <Link
-        href={`/stats/${leagueId}?season=${season}`}
-        className="text-sm px-2 block mb-2 text-primary-font hover:underline font-semibold"
-      >
-        <h2 className="text-lg md:text-xl font-bold">{leagueName}</h2>
-      </Link>
+      <SectionHeading title={league.name} href={leagueHref} />
       <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
         {/* Header */}
         <div className="grid grid-cols-12 gap-2 px-3 py-2 bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground">
@@ -133,8 +85,8 @@ export default function HomeRanking() {
             return (
               <Link
                 key={standing.team.id}
-                href={`/stats/${leagueId}/${standing.team.id}?season=${season}`}
-                className={`grid grid-cols-12 gap-2 px-3 py-2.5 hover:bg-muted/30 transition-colors group ${
+                href={`/stats/${LEAGUE_ID}/${standing.team.id}?season=${season}`}
+                className={`grid h-11 grid-cols-12 gap-2 px-3 md:h-12 hover:bg-muted/30 transition-colors group ${
                   isTopThree ? "bg-muted/20" : ""
                 }`}
               >

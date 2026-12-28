@@ -122,7 +122,9 @@ export default function Statistic({
     );
   }
 
-  if (error || !statistics) {
+  // The season list covers every competition the club played in; for a season it was not in this
+  // league the API answers with zeros, which read as "played 0, scored 0"
+  if (error || !statistics || statistics.fixtures.played.total === 0) {
     return (
       <FullPage center minusHeight={300}>
         <NoDate
