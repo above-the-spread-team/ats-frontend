@@ -842,15 +842,15 @@
   "stats": {
     "position": "#",
     "team": "チーム",
-    "played": "試合",
+    "played": "試",
     "won": "勝",
     "drawn": "分",
     "lost": "敗",
     "goalsFor": "得点",
     "goalsAgainst": "失点",
-    "goalDifference": "得失差",
+    "goalDifference": "得失",
     "points": "勝点",
-    "form": "直近成績",
+    "form": "近況",
     "search": {
       "placeholder": "リーグまたは国を検索...",
       "noMatch": "「{query}」に一致するリーグはありません",

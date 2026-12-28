@@ -113,7 +113,7 @@ export default function TagFilter({
   if (isLoading) {
     return (
       <div className="mb-4 flex gap-2">
-        {[1, 2, 3, 4].map((i) => (
+        {[1, 2, 3].map((i) => (
           <div key={i} className="h-8 w-24 animate-pulse rounded-full bg-muted" />
         ))}
       </div>

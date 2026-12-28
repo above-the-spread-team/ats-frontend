@@ -215,12 +215,15 @@ export default function Standings({ leagueId, season }: StandingsProps) {
         <TableCell className={cell}>
           {standing.form && (
             <div className="flex items-center justify-center gap-px sm:gap-0.5 md:gap-1">
-              {standing.form.split("").map((result, idx) => (
+              {/* The API lists the latest match first; readers expect it on the right.
+                  The narrowest phones show the last three. */}
+              {[...standing.form].reverse().map((result, idx, all) => (
                 <span
                   key={idx}
                   className={cn(
                     "flex h-4 w-3.5 items-center justify-center rounded-sm text-[10px] font-bold sm:w-4 md:rounded md:h-6 md:w-6 md:text-xs",
                     getFormColor(result),
+                    idx < all.length - 3 && "max-[389px]:hidden",
                   )}
                 >
                   {result}
