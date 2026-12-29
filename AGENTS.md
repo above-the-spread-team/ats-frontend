@@ -151,6 +151,7 @@ src/
 - **Match page hero**: the breadcrumb sits on the stadium photo with the back button and the score, so its colours are fixed white (`text-white/70`, current page `text-white`) in both themes.
 - **Section headings on the home page**: `SectionHeading` (title + "See all" link) — one size, one colour.
 - **Mobile tab bar**: its height is `--tab-bar-height` in `globals.css` (56px + the iPhone safe area). Anything that sits above the bar uses the variable.
+- **Header icons** (`src/components/common/animated-icons.tsx`, motion in `globals.css`): 1.75 stroke at 20px, drawn to match the sun and moon of the theme toggle. Hover (mouse only) starts the movement, `data-state="open"` completes it, closing runs it back. The bell is an outline when there is nothing new and solid when something is unread or its menu is open; it rings once when pressed and when the unread count goes up, never on page load. The globe spins only while a new language loads. Nothing else loops.
 - **Focus**: a global `:focus-visible` outline in `globals.css` covers every control. Clickable things are `<button>` or `<Link>`, never a `<div onClick>`.
 
 ## Pitfalls

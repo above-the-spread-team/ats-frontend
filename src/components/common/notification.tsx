@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { toast } from "react-toastify";
 import { useTranslations } from "next-intl";
-import { FaBell } from "react-icons/fa";
 import { IoChatbubbles } from "react-icons/io5";
 import { Link } from "@/i18n/navigation";
 import { FixtureDualTeamIcon } from "@/components/common/fixture-dual-team-icon";
 import UserIcon from "@/components/common/user-icon";
+import { BellIcon } from "@/components/common/animated-icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -225,14 +225,32 @@ export function NotificationBell({
   const markRead = useMarkNotificationsRead();
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
+  // The bell rings when it is pressed and when the count goes up while the page is open — not on
+  // page load, where the count goes from unknown to its first value
+  const [ringing, setRinging] = useState(false);
+  const stopRinging = () => setRinging(false);
+  const knownCount = authenticated ? unreadData?.unread_count : undefined;
+  const previousCount = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (
+      knownCount !== undefined &&
+      previousCount.current !== undefined &&
+      knownCount > previousCount.current
+    ) {
+      setRinging(true);
+    }
+    previousCount.current = knownCount;
+  }, [knownCount]);
+
   if (!authenticated) {
     return (
       <Link
         href="/profile"
         className={`relative inline-flex items-center justify-center h-9 w-9 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors ${className ?? ""}`}
         aria-label={t("notifications")}
+        onClick={() => setRinging(true)}
       >
-        <FaBell className="h-5 w-5" />
+        <BellIcon ringing={ringing} onRingEnd={stopRinging} />
       </Link>
     );
   }
@@ -242,6 +260,7 @@ export function NotificationBell({
       open={dropdownOpen}
       onOpenChange={(open) => {
         setDropdownOpen(open);
+        if (open) setRinging(true);
         if (open && allItems.length > 0) {
           const last = getLastSeenId();
           const maxId = Math.max(...allItems.map((i) => i.id), last);
@@ -252,16 +271,23 @@ export function NotificationBell({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className={`relative inline-flex items-center justify-center h-9 w-9 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors outline-none ${className ?? ""}`}
+          className={`relative inline-flex items-center justify-center h-9 w-9 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground transition-colors outline-none ${className ?? ""}`}
           aria-label={
             unreadCount > 0
               ? t("unread", { count: unreadCount })
               : t("notifications")
           }
         >
-          <FaBell className="h-5 w-5" />
+          <BellIcon
+            filled={unreadCount > 0}
+            ringing={ringing}
+            onRingEnd={stopRinging}
+          />
           {unreadCount > 0 && (
-            <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary-solid px-1 text-[10px] font-bold text-white ring-2 ring-white dark:ring-background">
+            <span
+              key={unreadCount}
+              className="bell-badge absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary-solid px-1 text-[10px] font-bold text-white ring-2 ring-white dark:ring-background"
+            >
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )}

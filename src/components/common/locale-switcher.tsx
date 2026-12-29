@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { useRouter, usePathname } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Globe } from "lucide-react";
+import { GlobeIcon } from "@/components/common/animated-icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,10 +40,10 @@ export default function LocaleSwitcher() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground"
           aria-label={t("switchLanguage")}
         >
-          <Globe className="h-5 w-5" />
+          <GlobeIcon spinning={isPending} />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-36">

@@ -308,6 +308,143 @@
   scale: 1.1;
 }
 
+/* Header icons (components/common/animated-icons.tsx). One rule for all three buttons: a pointer
+   over the button starts the movement, opening it completes it, closing runs it back. Nothing
+   loops except the globe while a new language loads. The reduced-motion block above applies. */
+
+/* The globe turns: each meridian is a half circle squeezed to the sine of its longitude. They sit
+   60deg apart, so every multiple of 60deg is the same picture and no turn ends in a jump. */
+@property --globe-turn {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.icon-globe {
+  --globe-turn: 0deg;
+  transition:
+    --globe-turn 600ms cubic-bezier(0.3, 0.7, 0.2, 1),
+    transform 600ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.icon-globe-meridian {
+  --longitude: -30deg;
+  transform-origin: 12px 12px;
+  /* atan(tan()) wraps the angle to the visible half, -90deg to 90deg */
+  transform: scaleX(sin(atan(tan(var(--longitude) + var(--globe-turn)))));
+  /* The squeeze must not thin the line. The width is then in screen pixels: 1.75 of 24 at 20px */
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.46px;
+}
+
+.icon-globe-meridian:nth-of-type(3) {
+  --longitude: 30deg;
+}
+
+.icon-globe-meridian:nth-of-type(4) {
+  --longitude: 90deg;
+}
+
+[data-state="open"] > .icon-globe {
+  --globe-turn: 180deg;
+  transform: rotate(-18deg);
+}
+
+.icon-globe[data-spinning] {
+  animation: globe-spin 900ms linear infinite;
+}
+
+@keyframes globe-spin {
+  from {
+    --globe-turn: 0deg;
+  }
+  to {
+    --globe-turn: 180deg;
+  }
+}
+
+.icon-bell-lean,
+.icon-bell-swing,
+.icon-bell-clapper {
+  transform-origin: 12px 3px;
+}
+
+.icon-bell-lean {
+  transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.icon-bell-body {
+  fill: currentColor;
+  fill-opacity: 0;
+  transition: fill-opacity 200ms;
+}
+
+.icon-bell[data-filled] .icon-bell-body,
+[data-state="open"] > .icon-bell .icon-bell-body {
+  fill-opacity: 1;
+}
+
+.icon-bell[data-ringing] .icon-bell-swing {
+  animation: bell-ring 700ms ease-in-out;
+}
+
+/* The clapper lags behind the bell and hits the other side */
+.icon-bell[data-ringing] .icon-bell-clapper {
+  animation: bell-clapper 700ms ease-in-out;
+}
+
+@keyframes bell-ring {
+  15% {
+    transform: rotate(16deg);
+  }
+  35% {
+    transform: rotate(-13deg);
+  }
+  55% {
+    transform: rotate(8deg);
+  }
+  75% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes bell-clapper {
+  20% {
+    transform: rotate(-9deg);
+  }
+  42% {
+    transform: rotate(8deg);
+  }
+  62% {
+    transform: rotate(-5deg);
+  }
+  82% {
+    transform: rotate(3deg);
+  }
+}
+
+/* Unread count: pops when the number changes */
+.bell-badge {
+  animation: bell-badge 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes bell-badge {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+/* Touch screens keep :hover after a tap, which would leave the icons half turned */
+@media (hover: hover) {
+  :is(a, button):hover:not([data-state="open"]) > .icon-globe {
+    --globe-turn: 60deg;
+  }
+
+  :is(a, button):hover:not([data-state="open"]) > .icon-bell .icon-bell-lean {
+    transform: rotate(-12deg);
+  }
+}
+
 /* Club and league crests are drawn for white paper: Tottenham's is navy, Juventus' is black. A
    thin light edge keeps them visible on the dark theme (every page: matched by the image URL,
    which next/image puts in its own, encoded) and, with `crest-on-dark`, on surfaces that are
