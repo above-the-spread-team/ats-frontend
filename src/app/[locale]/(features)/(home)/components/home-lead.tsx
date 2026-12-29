@@ -38,7 +38,7 @@ function LeadSkeleton() {
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] lg:gap-10">
       <div className="space-y-3">
         <Skeleton className="-mx-4 aspect-[5/3] rounded-none md:mx-0 md:rounded-lg" />
-        <Skeleton className="h-10 w-11/12" />
+        <Skeleton className="h-8 w-11/12" />
         <Skeleton className="h-5 w-3/4" />
       </div>
       <div className="space-y-6">
@@ -111,12 +111,12 @@ export default function HomeLead() {
               />
             )}
           </div>
-          <h2 className="mt-4 text-balance text-2xl font-bold leading-tight tracking-tight text-foreground group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4 md:text-3xl md:leading-tight lg:text-4xl lg:leading-[1.15]">
+          <h2 className="mt-4 text-balance text-2xl font-bold leading-tight tracking-tight text-foreground group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4 lg:text-[1.75rem] lg:leading-tight">
             {newsListTitle(lead)}
           </h2>
         </Link>
         {lead.content_preview && (
-          <p className="mb-3 mt-3 max-w-[60ch] text-base leading-relaxed text-muted-foreground md:text-lg md:leading-relaxed">
+          <p className="mb-3 mt-2 max-w-[68ch] text-base leading-relaxed text-muted-foreground">
             {lead.content_preview}
           </p>
         )}

@@ -102,7 +102,7 @@ export default function HomeExpert() {
     <section className="bg-primary py-9 text-white md:py-12">
       <div className="mx-auto max-w-6xl px-4">
         <div className="mb-6 flex items-end justify-between gap-3">
-          <h2 className="text-2xl font-bold leading-tight tracking-tight md:text-3xl">
+          <h2 className="text-xl font-bold leading-tight tracking-tight md:text-2xl">
             {t("ourPicks")}
           </h2>
           <Link
