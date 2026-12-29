@@ -1,10 +1,14 @@
 "use client";
 
+import { useLocale } from "next-intl";
+import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export interface NavTab<T extends string = string> {
   id: T;
   label: string;
+  /** Shown after the label in a lighter weight; 0 is left out */
+  count?: number;
 }
 
 export interface NavProps<T extends string = string> {
@@ -25,6 +29,7 @@ export default function Nav<T extends string = string>({
   onSelect,
   containerClassName,
 }: NavProps<T>) {
+  const locale = useLocale();
   return (
     <div className="scrollbar-hide overflow-x-auto border-b border-border bg-card">
       <div className={cn("flex", containerClassName)}>
@@ -53,6 +58,11 @@ export default function Nav<T extends string = string>({
                 )}
               >
                 {tab.label}
+                {!!tab.count && (
+                  <span className="ml-1.5 font-medium tabular-nums text-muted-foreground">
+                    {formatCount(tab.count, locale)}
+                  </span>
+                )}
               </span>
             </button>
           );

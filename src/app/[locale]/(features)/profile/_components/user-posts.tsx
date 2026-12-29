@@ -22,9 +22,10 @@ const PAGE_SIZE = 10;
 
 export interface UserPostsProps {
   userId: number;
+  isSelf: boolean;
 }
 
-export default function UserPosts({ userId }: UserPostsProps) {
+export default function UserPosts({ userId, isSelf }: UserPostsProps) {
   const t = useTranslations("profile");
   const tc = useTranslations("common");
   const [page, setPage] = useState(1);
@@ -36,16 +37,6 @@ export default function UserPosts({ userId }: UserPostsProps) {
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {t("posts")}
-            </p>
-            <Skeleton className="mt-1 h-5 w-56" />
-          </div>
-          <Skeleton className="h-9 w-28 rounded-md" />
-        </div>
-
         <div className="space-y-3">
           {[...Array(3)].map((_, i) => (
             <Card key={i} className="border-border/50 shadow-none">
@@ -76,12 +67,16 @@ export default function UserPosts({ userId }: UserPostsProps) {
             <FileText className="w-8 h-8 text-muted-foreground" />
           </div>
           <p className="text-muted-foreground mb-2">{t("noPostsYet")}</p>
-          <p className="text-sm text-muted-foreground/80 mb-4">
-            {t("postsAppearHere")}
-          </p>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/discuss">{t("goToDiscuss")}</Link>
-          </Button>
+          {isSelf && (
+            <>
+              <p className="text-sm text-muted-foreground mb-4">
+                {t("postsAppearHere")}
+              </p>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/discuss">{t("goToDiscuss")}</Link>
+              </Button>
+            </>
+          )}
         </CardContent>
       </Card>
     );
@@ -89,20 +84,6 @@ export default function UserPosts({ userId }: UserPostsProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            {t("posts")}
-          </p>
-          <h2 className="mt-1 text-base font-bold tracking-tight">{t("discussActivity")}</h2>
-        </div>
-        {totalPages > 1 ? (
-          <p className="text-sm text-muted-foreground">
-            {tc("pageOf", { page, total: totalPages })}
-          </p>
-        ) : null}
-      </div>
-
       <div className="space-y-3">
         {items.map((post) => (
           <PostCard

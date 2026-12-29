@@ -23,6 +23,7 @@ const PAGE_SIZE = 10;
 
 export interface UserGroupsProps {
   userId: number;
+  isSelf: boolean;
 }
 
 function GroupCard({ group }: { group: GroupListItemWithCounts }) {
@@ -70,12 +71,11 @@ function GroupCard({ group }: { group: GroupListItemWithCounts }) {
               <div className="mt-2 flex items-center gap-3 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">
                   <Users className="h-3.5 w-3.5" />
-                  {group.member_count}{" "}
-                  {group.member_count === 1 ? t("singleMember", { count: 1 }) : t("members", { count: group.member_count })}
+                  {t(group.member_count === 1 ? "singleMember" : "members", { count: group.member_count })}
                 </span>
                 <span className="flex items-center gap-1">
                   <FileText className="h-3.5 w-3.5" />
-                  {group.post_count} {group.post_count === 1 ? t("singlePost", { count: 1 }) : t("postsCount", { count: group.post_count })}
+                  {t(group.post_count === 1 ? "singlePost" : "postsCount", { count: group.post_count })}
                 </span>
               </div>
             </div>
@@ -91,19 +91,22 @@ function GroupSection({
   groups,
   emptyMessage,
 }: {
-  title: string;
+  /** Left out when there is only one section */
+  title?: string;
   groups: GroupListItemWithCounts[];
-  emptyMessage: string;
+  emptyMessage?: string;
 }) {
   return (
-    <section className="rounded-2xl border border-border/50 bg-card p-4 shadow-sm">
-      <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        {title}
-      </p>
+    <section>
+      {title && (
+        <h2 className="mb-3 text-lg font-bold leading-tight tracking-tight text-foreground md:text-xl">
+          {title}
+        </h2>
+      )}
       {groups.length === 0 ? (
-        <p className="text-sm text-muted-foreground/80">{emptyMessage}</p>
+        <p className="text-sm text-muted-foreground">{emptyMessage}</p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {groups.map((group) => (
             <GroupCard key={group.id} group={group} />
           ))}
@@ -113,7 +116,7 @@ function GroupSection({
   );
 }
 
-export default function UserGroups({ userId }: UserGroupsProps) {
+export default function UserGroups({ userId, isSelf }: UserGroupsProps) {
   const t = useTranslations("profile");
   const tc = useTranslations("common");
   const [page, setPage] = useState(1);
@@ -132,12 +135,9 @@ export default function UserGroups({ userId }: UserGroupsProps) {
     return (
       <div className="space-y-4">
         {[0, 1].map((sectionIdx) => (
-          <section
-            key={sectionIdx}
-            className="rounded-2xl border border-border/50 bg-card p-4 shadow-sm"
-          >
-            <Skeleton className="mb-4 h-4 w-40" />
-            <div className="grid gap-3 sm:grid-cols-2">
+          <section key={sectionIdx}>
+            <Skeleton className="mb-4 h-5 w-40" />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {[...Array(2)].map((_, i) => (
                 <Card key={i} className="border-border/50 shadow-none">
                   <CardContent className="p-4">
@@ -166,29 +166,40 @@ export default function UserGroups({ userId }: UserGroupsProps) {
         <CardContent className="py-12 text-center">
           <Users className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
           <p className="mb-2 text-muted-foreground">{t("noGroupsYet")}</p>
-          <p className="mb-4 text-sm text-muted-foreground/80">
-            {t("groupsAppearHere")}
-          </p>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/discuss/search-group">{t("discoverGroups")}</Link>
-          </Button>
+          {isSelf && (
+            <>
+              <p className="mb-4 text-sm text-muted-foreground">
+                {t("groupsAppearHere")}
+              </p>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/discuss/search-group">{t("discoverGroups")}</Link>
+              </Button>
+            </>
+          )}
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <GroupSection
-        title={t("groupsIOwn")}
-        groups={ownedGroups}
-        emptyMessage={t("noGroupsOwnedDesc")}
-      />
-      <GroupSection
-        title={t("groupsIFollow")}
-        groups={followedGroups}
-        emptyMessage={t("noGroupsFollowedDesc")}
-      />
+    <div className="space-y-8">
+      {isSelf ? (
+        <>
+          <GroupSection
+            title={t("groupsIOwn")}
+            groups={ownedGroups}
+            emptyMessage={t("noGroupsOwnedDesc")}
+          />
+          <GroupSection
+            title={t("groupsIFollow")}
+            groups={followedGroups}
+            emptyMessage={t("noGroupsFollowedDesc")}
+          />
+        </>
+      ) : (
+        // "Groups I own" is wrong on somebody else's page
+        <GroupSection groups={items} />
+      )}
       {totalPages > 1 && (
         <div className="flex justify-center pt-2">
           <Pagination>

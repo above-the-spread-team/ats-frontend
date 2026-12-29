@@ -1,622 +1,394 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import Image from "next/image";
-import { Link } from "@/i18n/navigation";
+import { Check, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { formatShortDate } from "@/lib/format";
-import { Card, CardContent } from "@/components/ui/card";
+import { Link } from "@/i18n/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
-import {
-  Target,
-  Users,
-  Flame,
-  Trophy,
-  CheckCircle2,
-  XCircle,
-  Star,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
+import { UserAvatar } from "@/components/common/leaderboard";
+import LoadError from "@/components/common/load-error";
+import { formatMonthDay, formatShortDate } from "@/lib/format";
 import { gamePath } from "@/lib/game-url";
+import { groupByDay, leagueAccuracy } from "@/lib/prediction-summary";
+import { shortTeamName } from "@/lib/team-name";
+import { cn } from "@/lib/utils";
 import {
-  useMyStats,
-  useMyHistory,
-  useLeaderboard,
-  useUserStats,
+  useCurrentLeaderboard,
+  usePredictionHistory,
 } from "@/services/fastapi/predictions";
-import type { PredictionHistoryItem } from "@/type/fastapi/predictions";
-import {
-  LeaderboardRow,
-  LeaderboardSkeleton,
-} from "@/components/common/leaderboard";
+import type { LeaderboardEntry, PredictionHistoryItem } from "@/type/fastapi/predictions";
 
-const PAGE_SIZE = 10;
+const ROWS_STEP = 10;
+const BOARD_ROWS = 7;
 
-// ---------------------------------------------------------------------------
-// Shared helpers
-// ---------------------------------------------------------------------------
-
-function TeamLogo({ src, name }: { src: string | null; name: string }) {
-  if (src) {
-    return (
-      <Image
-        src={src}
-        alt={name}
-        width={20}
-        height={20}
-        quality={50}
-        className="w-5 h-5 object-contain flex-shrink-0"
-      />
-    );
-  }
+function Heading({ title, note }: { title: string; note?: ReactNode }) {
   return (
-    <span className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[9px] font-bold text-muted-foreground flex-shrink-0">
-      {name.slice(0, 2).toUpperCase()}
-    </span>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Card 1 — Stats
-// ---------------------------------------------------------------------------
-
-function StatCell({
-  icon: Icon,
-  label,
-  value,
-  accent,
-  hero,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: React.ReactNode;
-  accent?: string;
-  hero?: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex items-center gap-3 rounded-xl px-4 py-3",
-        hero ? "flex-row justify-between" : "flex-col justify-center py-4",
-        accent ?? "bg-muted/40",
-      )}
-    >
-      <div className="flex items-center gap-2">
-        <div
-          className={cn(
-            "flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-background/50",
-          )}
-        >
-          <Icon className="h-4 w-4 text-foreground/80" />
-        </div>
-        {hero && (
-          <p className="text-sm font-semibold text-foreground">{label}</p>
-        )}
-      </div>
-      <div
-        className={cn(
-          "flex flex-col",
-          hero ? "items-end" : "items-center gap-1",
-        )}
-      >
-        <p
-          className={cn(
-            "font-bold tabular-nums text-foreground",
-            hero ? "text-2xl" : "text-xl",
-          )}
-        >
-          {value}
-        </p>
-        {!hero && (
-          <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground text-center leading-tight">
-            {label}
-          </p>
-        )}
-      </div>
+    <div className="mb-2 flex items-baseline justify-between gap-3">
+      <h2 className="text-lg font-bold leading-tight tracking-tight text-foreground md:text-xl">
+        {title}
+      </h2>
+      {note && <span className="flex-shrink-0 text-[13px] text-muted-foreground">{note}</span>}
     </div>
   );
 }
 
-function StatsCard() {
-  const { data, isLoading, error } = useMyStats();
-  const t = useTranslations("profile");
-  const tc = useTranslations("common");
-
-  if (isLoading) {
-    return (
-      <Card className="border-border/50 bg-card shadow-sm">
-        <CardContent className="p-4 space-y-3">
-          <Skeleton className="h-5 w-32" />
-          <Skeleton className="h-14 w-full rounded-xl" />
-          <div className="grid grid-cols-2 gap-2">
-            {[...Array(4)].map((_, i) => (
-              <Skeleton key={i} className="h-20 rounded-xl" />
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (error || !data) {
-    return (
-      <Card className="border-border/50 bg-card shadow-sm">
-        <CardContent className="py-8 text-center text-sm text-muted-foreground">
-          {t("couldNotLoadStats")}
-        </CardContent>
-      </Card>
-    );
-  }
-
+function RowsSkeleton({ rows, className }: { rows: number; className: string }) {
   return (
-    <Card className="border-border/50 bg-card shadow-sm">
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between mb-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            {t("myStats")}
-          </p>
-          <span className="text-[11px] text-muted-foreground/70">
-            {data.correct_predictions}/{data.total_predictions}
-          </span>
+    <div className="divide-y divide-border border-t border-border" aria-hidden>
+      {Array.from({ length: rows }).map((_, index) => (
+        <div key={index} className={cn("flex items-center gap-3", className)}>
+          <Skeleton className="h-7 w-7 rounded-full" />
+          <Skeleton className="h-4 max-w-[220px] flex-1" />
+          <Skeleton className="ml-auto h-4 w-14" />
         </div>
-        <div className="space-y-2">
-          {/* Hero: Score */}
-          <StatCell
-            icon={Star}
-            label={tc("score")}
-            value={data.score.toFixed(1)}
-            accent="bg-violet-500/10 border border-violet-500/20"
-            hero
-          />
-          {/* 2-col grid */}
-          <div className="grid grid-cols-2 gap-2">
-            <StatCell
-              icon={Target}
-              label={t("myAccuracy")}
-              value={`${data.user_accuracy.toFixed(1)}%`}
-              accent="bg-primary/10"
-            />
-            <StatCell
-              icon={Users}
-              label={t("communityAvg")}
-              value={`${data.community_accuracy.toFixed(1)}%`}
-              accent="bg-blue-500/10"
-            />
-            <StatCell
-              icon={Flame}
-              label={t("winStreak")}
-              value={data.current_win_streak}
-              accent={
-                data.current_win_streak > 0 ? "bg-orange-500/10" : "bg-muted/40"
-              }
-            />
-            <StatCell
-              icon={Trophy}
-              label={t("bestStreak")}
-              value={data.max_win_streak}
-              accent="bg-yellow-500/10"
-            />
-          </div>
-        </div>
-        <p className="text-[11px] text-muted-foreground/60 mt-3">
-          {t("playersWithPredictions", { count: data.total_players })}
-        </p>
-      </CardContent>
-    </Card>
+      ))}
+    </div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Card 2 — History
-// ---------------------------------------------------------------------------
+// ── predictions, one row per match ─────────────────────────────────────────
 
-function voteChoiceLabel(choice: PredictionHistoryItem["vote_choice"], tc: (key: string) => string) {
-  switch (choice) {
-    case "home":
-      return tc("home");
-    case "away":
-      return tc("away");
-    case "draw":
-      return tc("draw");
-    default:
-      return choice;
+function Crest({ src, name }: { src: string | null; name: string }) {
+  if (!src) {
+    return (
+      <span
+        aria-hidden
+        className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-bold text-muted-foreground"
+      >
+        {name.slice(0, 2).toUpperCase()}
+      </span>
+    );
   }
+  return (
+    <Image
+      src={src}
+      alt=""
+      width={28}
+      height={28}
+      className="h-7 w-7 flex-shrink-0 object-contain"
+    />
+  );
 }
 
-function HistoryRow({ item, tc }: { item: PredictionHistoryItem; tc: (key: string) => string }) {
+function PredictionRow({ item }: { item: PredictionHistoryItem }) {
   const t = useTranslations("profile");
-  const locale = useLocale();
-  const choiceLabel =
-    item.vote_choice === "home"
-      ? item.home_team
-      : item.vote_choice === "away"
-        ? item.away_team
-        : tc("draw");
+  const dt = useTranslations("discuss");
+  const home = shortTeamName(item.home_team);
+  const away = shortTeamName(item.away_team);
+
+  const pick =
+    item.vote_choice === "draw"
+      ? t("pickDraw")
+      : t("pickTeam", { team: item.vote_choice === "home" ? home : away });
+  const outcome =
+    item.is_correct || !item.result
+      ? null
+      : item.result === "draw"
+        ? t("resultDraw")
+        : t("resultTeam", { team: item.result === "home" ? home : away });
 
   return (
-    <Link
-      href={gamePath({
-        id: item.fixture_id,
-        home: item.home_team,
-        away: item.away_team,
-      })}
-      className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0 -mx-1 px-1 rounded-md transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
-      aria-label={t("viewMatch", {
-        home: item.home_team,
-        away: item.away_team,
-        pick: voteChoiceLabel(item.vote_choice, tc),
-      })}
-    >
-      {/* Result icon */}
-      {item.is_correct ? (
-        <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-green-500" />
-      ) : (
-        <XCircle className="h-4 w-4 flex-shrink-0 text-red-500" />
-      )}
-
-      {/* Teams */}
-      <div className="flex items-center gap-1.5 flex-1 min-w-0">
-        <TeamLogo src={item.home_team_logo} name={item.home_team} />
-        <span className="text-sm truncate font-medium hidden md:block">
-          {item.home_team}
+    <li className="border-t border-border">
+      <Link
+        href={gamePath({
+          id: item.fixture_id,
+          home: item.home_team,
+          away: item.away_team,
+        })}
+        className="group flex items-center gap-3 py-3 md:gap-4"
+      >
+        <span className="flex gap-1.5">
+          <Crest src={item.home_team_logo} name={item.home_team} />
+          <Crest src={item.away_team_logo} name={item.away_team} />
         </span>
-        <span className="text-xs text-muted-foreground flex-shrink-0">vs</span>
-        <TeamLogo src={item.away_team_logo} name={item.away_team} />
-        <span className="text-sm truncate font-medium hidden md:block">
-          {item.away_team}
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold leading-snug text-foreground group-hover:underline">
+            {home} {dt("vs")} {away}
+          </span>
+          <span className="block text-[13px] leading-normal text-muted-foreground">
+            {pick}
+            {outcome && (
+              <>
+                {" · "}
+                {outcome}
+              </>
+            )}
+          </span>
         </span>
-      </div>
-
-      {/* Right: vote_choice + pick label + date */}
-      <div className="flex flex-col items-end gap-0.5 flex-shrink-0 text-right">
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-          {voteChoiceLabel(item.vote_choice, tc)}
-        </span>
+        {item.league_name && (
+          <span className="hidden max-w-[150px] truncate text-[13px] text-muted-foreground md:block">
+            {item.league_name}
+          </span>
+        )}
         <span
           className={cn(
-            "text-xs font-semibold px-2 py-0.5 rounded-full max-w-[10rem] sm:max-w-[14rem] truncate",
+            "flex flex-shrink-0 items-center gap-1 whitespace-nowrap text-[13px] font-bold",
             item.is_correct
-              ? "bg-green-500/10 text-green-700 dark:text-green-400"
-              : "bg-red-500/10 text-red-700 dark:text-red-400",
+              ? "text-green-700 dark:text-green-400"
+              : "text-red-700 dark:text-red-400",
           )}
-          title={choiceLabel}
         >
-          {choiceLabel}
+          {item.is_correct ? (
+            <Check aria-hidden className="h-4 w-4" strokeWidth={2.5} />
+          ) : (
+            <X aria-hidden className="h-4 w-4" strokeWidth={2.5} />
+          )}
+          {t(item.is_correct ? "hit" : "miss")}
         </span>
-        <span className="text-[11px] text-muted-foreground">
-          {formatShortDate(item.match_date, locale)}
-        </span>
-      </div>
-    </Link>
+      </Link>
+    </li>
   );
 }
 
-function HistoryCard() {
-  const [page, setPage] = useState(1);
-  const { data, isLoading, error } = useMyHistory(page, PAGE_SIZE);
+function PredictionList({ userId }: { userId: number }) {
   const t = useTranslations("profile");
-  const tc = useTranslations("common");
+  const locale = useLocale();
+  const [shown, setShown] = useState(ROWS_STEP);
+  const {
+    data,
+    isLoading,
+    refetch,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+  } = usePredictionHistory(userId);
 
-  if (isLoading) {
-    return (
-      <Card className="border-border/50 bg-card shadow-sm">
-        <CardContent className="p-4 space-y-3">
-          <Skeleton className="h-5 w-40" />
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="flex items-center gap-3">
-              <Skeleton className="h-4 w-4 rounded-full flex-shrink-0" />
-              <Skeleton className="h-4 flex-1" />
-              <Skeleton className="h-4 w-20" />
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-    );
-  }
+  const items = data?.pages.flatMap((page) => page.items) ?? [];
+  const total = data?.pages[0].total ?? 0;
+  const thisYear = new Date().getFullYear();
 
-  if (error || !data) {
-    return (
-      <Card className="border-border/50 bg-card shadow-sm">
-        <CardContent className="py-8 text-center text-sm text-muted-foreground">
-          {t("couldNotLoadHistory")}
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (data.items.length === 0 && page === 1) {
-    return (
-      <Card className="border-border/50 bg-card shadow-sm">
-        <CardContent className="py-10 text-center">
-          <Target className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
-          <p className="text-sm text-muted-foreground">
-            {t("noResolvedPredictions")}
-          </p>
-          <p className="text-xs text-muted-foreground/70 mt-1">
-            {t("resultsAppearHere")}
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
+  const showMore = () => {
+    const next = shown + ROWS_STEP;
+    setShown(next);
+    if (next > items.length && hasNextPage) void fetchNextPage();
+  };
 
   return (
-    <Card className="border-border/50 bg-card shadow-sm ">
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between mb-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            {t("predictionHistory")}
-          </p>
-          <span className="text-xs text-muted-foreground">
-            {t("totalPredictions", { count: data.total })}
-          </span>
-        </div>
-        <div className="divide-y divide-border/50">
-          {data.items.map((item) => (
-            <HistoryRow
-              key={`${item.fixture_id}-${item.vote_choice}`}
-              item={item}
-              tc={tc}
-            />
-          ))}
-        </div>
-        {data.total_pages > 1 && (
-          <div className="flex justify-center pt-4">
-            <Pagination>
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    aria-label={tc("previousPage")}
-                    href="#"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      if (page > 1) setPage((p) => p - 1);
-                    }}
-                    className={
-                      page <= 1
-                        ? "pointer-events-none opacity-50"
-                        : "cursor-pointer"
-                    }
-                  />
-                </PaginationItem>
-                <PaginationItem>
-                  <span className="px-2 text-sm text-muted-foreground">
-                    {tc("pageOf", { page, total: data.total_pages })}
-                  </span>
-                </PaginationItem>
-                <PaginationItem>
-                  <PaginationNext
-                    aria-label={tc("nextPage")}
-                    href="#"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      if (page < data.total_pages) setPage((p) => p + 1);
-                    }}
-                    className={
-                      page >= data.total_pages
-                        ? "pointer-events-none opacity-50"
-                        : "cursor-pointer"
-                    }
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Card 3 — Leaderboard
-// ---------------------------------------------------------------------------
-
-function LeaderboardCard() {
-  const { data: stats } = useMyStats();
-  const { data, isLoading, error } = useLeaderboard();
-  const t = useTranslations("profile");
-  const tl = useTranslations("leaderboard");
-
-  if (isLoading) {
-    return (
-      <Card className="border-border/50 bg-card shadow-sm">
-        <CardContent className="p-4">
-          <LeaderboardSkeleton rows={5} />
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (error || !data) {
-    return (
-      <Card className="border-border/50 bg-card shadow-sm">
-        <CardContent className="py-8 text-center text-sm text-muted-foreground">
-          {t("couldNotLoadLeaderboard")}
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const myEntry = data.user_entry;
-  const myTotalPredictions = stats?.total_predictions ?? 0;
-
-  return (
-    <Card className="border-border/50 bg-card shadow-sm">
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between mb-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            {tl("title")}
-          </p>
-          <span className="text-xs text-muted-foreground">
-            {t("scoreMinGames")}
-          </span>
-        </div>
-
-        {data.top_10.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-6">
-            {t("noQualifiedPlayers")}
-          </p>
-        ) : (
-          <div className="space-y-0.5">
-            {data.top_10.map((entry) => (
-              <LeaderboardRow
-                key={entry.user_id}
-                entry={entry}
-                isCurrentUser={entry.user_id === myEntry?.user_id}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* Current user rank footer */}
-        {myEntry !== null && myEntry !== undefined ? (
-          <div className="mt-4 pt-3 border-t border-border/50 flex items-center justify-between text-xs text-muted-foreground">
-            <span>{t("yourRank")}</span>
-            <span className="font-bold text-foreground tabular-nums">
-              #{myEntry.rank}
-            </span>
-          </div>
-        ) : myTotalPredictions < 15 ? (
-          <p className="mt-4 pt-3 border-t border-border/50 text-xs text-muted-foreground text-center">
-            {t("needMorePredictions", { count: 15 - myTotalPredictions })}
-          </p>
-        ) : null}
-      </CardContent>
-    </Card>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Card — Public stats for another user
-// ---------------------------------------------------------------------------
-
-function PublicStatsCard({ userId }: { userId: number }) {
-  const { data, isLoading, error } = useUserStats(userId);
-  const t = useTranslations("profile");
-  const tc = useTranslations("common");
-
-  if (isLoading) {
-    return (
-      <Card className="border-border/50 bg-card shadow-sm">
-        <CardContent className="p-4 space-y-3">
-          <Skeleton className="h-5 w-32" />
-          <Skeleton className="h-14 w-full rounded-xl" />
-          <div className="grid grid-cols-2 gap-2">
-            {[...Array(4)].map((_, i) => (
-              <Skeleton key={i} className="h-20 rounded-xl" />
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (error || !data) {
-    return (
-      <Card className="border-border/50 bg-card shadow-sm">
-        <CardContent className="py-8 text-center text-sm text-muted-foreground">
-          {t("couldNotLoadStats")}
-        </CardContent>
-      </Card>
-    );
-  }
-
-  return (
-    <Card className="border-border/50 bg-card shadow-sm">
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between mb-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            {t("predictionStats")}
-          </p>
-          <span className="text-[11px] text-muted-foreground/70">
-            {t("correctOfTotal", {
-              correct: data.correct_predictions,
-              total: data.total_predictions,
+    <section>
+      <Heading
+        title={t("history")}
+        note={total > 0 && t("historyTotal", { count: total })}
+      />
+      {isLoading ? (
+        <RowsSkeleton rows={6} className="h-[67px]" />
+      ) : !data ? (
+        <LoadError onRetry={() => refetch()} />
+      ) : items.length === 0 ? (
+        <p className="border-t border-border py-6 text-sm text-muted-foreground">
+          {t("resultsAppearHere")}
+        </p>
+      ) : (
+        <>
+          <div className="space-y-4">
+            {groupByDay(items.slice(0, shown)).map(({ day, items: matches }) => {
+              const date = matches[0].match_date;
+              return (
+                <div key={day}>
+                  <h3 className="mb-2 text-[13px] font-semibold text-muted-foreground">
+                    {new Date(date).getFullYear() === thisYear
+                      ? formatMonthDay(date, locale)
+                      : formatShortDate(date, locale)}
+                  </h3>
+                  <ul>
+                    {matches.map((item) => (
+                      <PredictionRow key={item.fixture_id} item={item} />
+                    ))}
+                  </ul>
+                </div>
+              );
             })}
-          </span>
-        </div>
-        <div className="space-y-2">
-          {/* Hero: Score */}
-          <StatCell
-            icon={Star}
-            label={tc("score")}
-            value={data.score.toFixed(1)}
-            accent="bg-primary-hero/10 border border-violet-500/20"
-            hero
-          />
-          {/* 2-col grid */}
-          <div className="grid grid-cols-2 gap-2">
-            <StatCell
-              icon={Target}
-              label={tc("accuracy")}
-              value={`${data.user_accuracy.toFixed(1)}%`}
-              accent="bg-primary/10"
-            />
-            <StatCell
-              icon={Users}
-              label={t("communityAvg")}
-              value={`${data.community_accuracy.toFixed(1)}%`}
-              accent="bg-blue-500/10"
-            />
-            <StatCell
-              icon={Flame}
-              label={t("winStreak")}
-              value={data.current_win_streak}
-              accent={
-                data.current_win_streak > 0 ? "bg-orange-500/10" : "bg-muted/40"
-              }
-            />
-            <StatCell
-              icon={Trophy}
-              label={t("bestStreak")}
-              value={data.max_win_streak}
-              accent="bg-yellow-500/10"
-            />
           </div>
-        </div>
-      </CardContent>
-    </Card>
+          {shown < total && (
+            <button
+              type="button"
+              onClick={showMore}
+              disabled={isFetchingNextPage}
+              className="mt-2 h-11 w-full rounded-full border border-border text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-60"
+            >
+              {t("showMore")}
+            </button>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Exported component
-// ---------------------------------------------------------------------------
+// ── leaderboard ────────────────────────────────────────────────────────────
 
-export default function UserPredictions({ userId }: { userId?: number }) {
-  // Viewing another user: show their stats + overall leaderboard
-  if (userId !== undefined) {
+/**
+ * The rows worth showing around one player: the top of the board and, further down, the
+ * player's own row with its neighbours.
+ */
+function boardRows(top: LeaderboardEntry[], own: LeaderboardEntry | null) {
+  if (!own || own.rank <= BOARD_ROWS) return top.slice(0, BOARD_ROWS);
+  const lead = top.slice(0, 3);
+  const near = top.filter(({ rank }) => rank > 3 && Math.abs(rank - own.rank) <= 2);
+  return near.some(({ user_id }) => user_id === own.user_id)
+    ? [...lead, ...near]
+    : [...lead, ...near, own];
+}
+
+function RankBoard({ userId, isSelf }: { userId: number; isSelf: boolean }) {
+  const t = useTranslations("profile");
+  const tc = useTranslations("common");
+  const { data, isLoading, refetch, period } = useCurrentLeaderboard();
+
+  const own =
+    (isSelf
+      ? data?.user_entry
+      : data?.top_10.find((entry) => entry.user_id === userId)) ?? null;
+  const rows = data ? boardRows(data.top_10, own) : [];
+
+  return (
+    <section>
+      <Heading
+        title={t(period === "monthly" ? "boardMonth" : "boardOverall")}
+        note={rows.length > 0 && t("boardColumns")}
+      />
+      {isLoading ? (
+        <RowsSkeleton rows={5} className="h-12" />
+      ) : !data ? (
+        <LoadError onRetry={() => refetch()} />
+      ) : rows.length === 0 ? (
+        <p className="border-t border-border py-6 text-sm text-muted-foreground">
+          {t("noQualifiedPlayers")}
+        </p>
+      ) : (
+        <ol>
+          {rows.map((entry, index) => {
+            const isOwn = entry.user_id === userId;
+            const skipped = index > 0 && entry.rank - rows[index - 1].rank > 1;
+            return (
+              <Fragment key={entry.user_id}>
+                {skipped && (
+                  <li aria-hidden className="border-t border-border text-center leading-6 text-muted-foreground">
+                    ⋯
+                  </li>
+                )}
+                <li className={cn(!isOwn && "border-t border-border")}>
+                  <Link
+                    href={isOwn && isSelf ? "/profile" : `/profile/${entry.user_id}`}
+                    aria-current={isOwn ? "true" : undefined}
+                    className={cn(
+                      "group flex h-12 items-center gap-3 text-sm",
+                      isOwn
+                        ? "-mx-3 rounded-lg bg-primary-solid px-3 font-bold text-white"
+                        : "font-medium text-foreground",
+                    )}
+                  >
+                    <span className="w-5 flex-shrink-0 font-bold tabular-nums">
+                      {entry.rank}
+                    </span>
+                    <UserAvatar src={entry.avatar_url} name={entry.username} />
+                    <span className="min-w-0 flex-1 truncate group-hover:underline">
+                      {entry.username}
+                      {isOwn && isSelf && <> {tc("you")}</>}
+                    </span>
+                    <span
+                      className={cn(
+                        "flex-shrink-0 text-[13px] font-normal tabular-nums",
+                        isOwn ? "text-white/85" : "text-muted-foreground",
+                      )}
+                    >
+                      {entry.accuracy.toFixed(1)}%
+                    </span>
+                    <span className="w-10 flex-shrink-0 text-right text-[15px] font-bold tabular-nums">
+                      {entry.score.toFixed(1)}
+                    </span>
+                  </Link>
+                </li>
+              </Fragment>
+            );
+          })}
+        </ol>
+      )}
+      <p className="mt-3 text-pretty text-[13px] leading-normal text-muted-foreground">
+        {t("boardRule")}
+      </p>
+    </section>
+  );
+}
+
+// ── accuracy per league ────────────────────────────────────────────────────
+
+function LeagueBars({ userId }: { userId: number }) {
+  const t = useTranslations("profile");
+  const { data } = usePredictionHistory(userId);
+  const recent = data?.pages[0].items ?? [];
+  const leagues = leagueAccuracy(recent);
+  if (leagues.length === 0) return null;
+
+  return (
+    <section>
+      <Heading
+        title={t("leagueAccuracy")}
+        // The figures come from the newest page only: say so once there are older ones
+        note={
+          (data?.pages[0].total ?? 0) > recent.length &&
+          t("lastResults", { count: recent.length })
+        }
+      />
+      <ul className="space-y-3.5 border-t border-border pt-4">
+        {leagues.map((league) => (
+          <li key={league.name}>
+            <div className="flex items-center gap-2.5 text-sm">
+              {league.logo && (
+                <Image
+                  src={league.logo}
+                  alt=""
+                  width={20}
+                  height={20}
+                  className="h-5 w-5 flex-shrink-0 object-contain"
+                />
+              )}
+              <span className="min-w-0 flex-1 truncate text-foreground">{league.name}</span>
+              <span className="flex-shrink-0 text-[13px] tabular-nums text-muted-foreground">
+                {league.correct}/{league.total}
+              </span>
+              <span className="w-12 flex-shrink-0 text-right font-bold tabular-nums text-foreground">
+                {Math.round(league.accuracy)}%
+              </span>
+            </div>
+            <div aria-hidden className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-primary-font"
+                style={{ width: `${league.accuracy}%` }}
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * The predictions tab. The match-by-match list is shown to its owner only; everybody else sees
+ * the totals, as before.
+ */
+export default function UserPredictions({
+  userId,
+  isSelf,
+}: {
+  userId: number;
+  isSelf: boolean;
+}) {
+  if (!isSelf) {
     return (
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="md:col-span-1">
-          <PublicStatsCard userId={userId} />
-        </div>
-        <div className="md:col-span-1">
-          <LeaderboardCard />
-        </div>
+      <div className="grid grid-cols-1 items-start gap-10 md:grid-cols-2 lg:gap-14">
+        <RankBoard userId={userId} isSelf={false} />
+        <LeagueBars userId={userId} />
       </div>
     );
   }
-
-  // Viewing own profile: show my stats, leaderboard, and history
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <div className="md:col-span-1">
-        <StatsCard />
-      </div>
-      <div className="md:col-span-1">
-        <LeaderboardCard />
-      </div>
-      <div className="md:col-span-2">
-        <HistoryCard />
+    <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-14">
+      <PredictionList userId={userId} />
+      <div className="grid grid-cols-1 items-start gap-10 md:grid-cols-2 lg:grid-cols-1">
+        <RankBoard userId={userId} isSelf />
+        <LeagueBars userId={userId} />
       </div>
     </div>
   );
