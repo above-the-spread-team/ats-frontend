@@ -37,6 +37,18 @@ const TRANSLATED_NAMES: Record<string, string> = {
   法國足球甲級聯賽: "Ligue 1",
   法国足球甲级联赛: "Ligue 1",
   "リーグ・アン": "Ligue 1",
+  歐洲冠軍聯賽: "UEFA Champions League",
+  欧洲冠军联赛: "UEFA Champions League",
+  UEFAチャンピオンズリーグ: "UEFA Champions League",
+  歐足總歐洲聯賽: "UEFA Europa League",
+  欧足总欧洲联赛: "UEFA Europa League",
+  UEFAヨーロッパリーグ: "UEFA Europa League",
+  歐洲協會聯賽: "UEFA Europa Conference League",
+  欧洲协会联赛: "UEFA Europa Conference League",
+  UEFAカンファレンスリーグ: "UEFA Europa Conference League",
+  日本職業足球甲級聯賽: "J League",
+  日本职业足球甲级联赛: "J League",
+  Jリーグ: "J League",
 };
 
 const DEFAULT_COLOR = "#64648F";

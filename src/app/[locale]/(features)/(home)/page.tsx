@@ -3,7 +3,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HydrationBoundary } from "@tanstack/react-query";
 import { buildPageMetadata } from "@/lib/seo";
 import { prefetchNewsLists } from "@/lib/prefetch-news";
-import { HOME_EXPERT_COUNT, HOME_LEAD_POOL } from "@/lib/news-query";
+import {
+  HOME_EXPERT_COUNT,
+  HOME_LEAD_POOL,
+  HOME_PREVIEW_POOL,
+} from "@/lib/news-query";
 import Fixtures from "./components/home-fixtures";
 import HomeLead from "./components/home-lead";
 import HomeExpert from "./components/home-expert";
@@ -41,6 +45,7 @@ export default async function Home({ params }: PageProps) {
   const lang = locale === "en" ? undefined : locale;
   const dehydratedState = await prefetchNewsLists([
     { pageSize: HOME_LEAD_POOL, lang, articleType: "general" },
+    { pageSize: HOME_PREVIEW_POOL, lang, articleType: "match_preview" },
     { pageSize: HOME_EXPERT_COUNT, lang, articleType: "expert_perspective" },
   ]);
 

@@ -5,6 +5,8 @@ export const NEWS_LIST_PAGE_SIZE = 15;
 
 /** Home page: a day has six league reports; two more so the page is full while they come in. */
 export const HOME_LEAD_POOL = 8;
+/** All previews of a day, or the choice between leagues is not fair: the busiest day so far had 23. */
+export const HOME_PREVIEW_POOL = 30;
 export const HOME_EXPERT_COUNT = 3;
 
 /**

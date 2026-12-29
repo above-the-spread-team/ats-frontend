@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  formatClockTime,
   formatLongDate,
   formatLongDateTime,
   formatShortDate,
 } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -101,6 +103,35 @@ export function LocalDateTime({
       {hydrated
         ? formatLongDateTime(value, locale)
         : `${formatLongDateTime(value, locale, "UTC")} UTC`}
+    </time>
+  );
+}
+
+/**
+ * Kick-off time ("20:15") in the reader's own time zone, for matches within the next day. There
+ * is no room to add "UTC", so the prerendered text keeps the space but is not shown.
+ */
+export function LocalKickOffTime({
+  value,
+  className,
+}: {
+  value: string;
+  className?: string;
+}) {
+  const locale = useLocale();
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
+
+  return (
+    <time
+      dateTime={value}
+      title={hydrated ? formatLongDateTime(value, locale) : undefined}
+      className={cn(className, !hydrated && "invisible")}
+    >
+      {formatClockTime(value, locale, hydrated ? undefined : "UTC")}
     </time>
   );
 }
