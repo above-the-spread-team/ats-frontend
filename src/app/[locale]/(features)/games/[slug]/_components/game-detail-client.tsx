@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo, useRef, Suspense, type ReactNode } from "react";
+import { useState, Suspense, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
@@ -126,22 +126,9 @@ function GameDetailContent({
   // Only a real YYYY-MM-DD is carried back into the games URL
   const backDate = parseLocalDateParam(dateParam) ? dateParam : null;
 
-  // Get tab from URL or default to predictions
-  const tabParam = searchParams.get("tab") as TabType;
-  const allValidTabs = useMemo<TabType[]>(
-    () => ["lineups", "statistics", "events", "players", "predictions", "odds"],
-    [],
-  );
-
-  // Initial tab state - will be adjusted after fixture loads
-  const [activeTab, setActiveTab] = useState<TabType>(
-    tabParam && allValidTabs.includes(tabParam)
-      ? tabParam
-      : defaultTab(initialFixture),
-  );
-
-  // Ref to track the last user-selected tab (prevents flickering)
-  const lastUserSelectedTab = useRef<TabType | null>(null);
+  // The tab shown while the URL names none. Kept from the first render, so a kick-off while the
+  // page is open does not switch the tab under the reader.
+  const [openingTab] = useState(() => defaultTab(initialFixture));
 
   const timezone = useUserTimezone() ?? "UTC";
 
@@ -154,48 +141,6 @@ function GameDetailContent({
     initialData: initialFixture,
     initialDataUpdatedAt: initialFixtureUpdatedAt,
   });
-
-  // Sync tab state with URL parameter and fixture status
-  // Only sync FROM URL TO STATE to prevent flickering when user clicks tabs
-  useEffect(() => {
-    if (!fixtureData?.response?.[0]) return;
-
-    const fixture = fixtureData.response[0];
-    const fixtureStatus = getFixtureStatus(fixture.fixture.status.short);
-    const isScheduled = fixtureStatus.type === "Scheduled";
-    const validTabsForScheduled: TabType[] = ["predictions", "odds"];
-    // For non-scheduled fixtures, exclude odds from allowed tabs
-    const allowedTabs = isScheduled
-      ? validTabsForScheduled
-      : allValidTabs.filter((tab) => tab !== "odds");
-
-    const tabFromUrl = searchParams.get("tab") as TabType;
-
-    // Skip syncing from URL when user just clicked a tab: URL may not have updated yet,
-    // so tabFromUrl can be stale and would revert the selected tab (flicker).
-    // Nav already called setActiveTab; we only validate and clear the ref.
-    if (lastUserSelectedTab.current) {
-      setActiveTab((currentTab) => {
-        if (!allowedTabs.includes(currentTab)) return defaultTab(fixture);
-        return currentTab;
-      });
-      setTimeout(() => {
-        lastUserSelectedTab.current = null;
-      }, 100);
-      return;
-    }
-
-    // Sync from URL to state (initial load or browser back/forward)
-    setActiveTab((currentTab) => {
-      if (tabFromUrl && allowedTabs.includes(tabFromUrl)) {
-        return tabFromUrl;
-      }
-      if (!allowedTabs.includes(currentTab)) {
-        return defaultTab(fixture);
-      }
-      return currentTab;
-    });
-  }, [searchParams, fixtureData, allValidTabs]);
 
   // Handle loading state
   if (isLoading) {
@@ -259,6 +204,24 @@ function GameDetailContent({
     ? allTabs.filter((tab) => tab.id === "predictions" || tab.id === "odds")
     : allTabs.filter((tab) => tab.id !== "odds");
 
+  // The URL is the only place the selected tab lives, so Back and Forward always match it
+  const isOffered = (id: string | null) => tabs.some((tab) => tab.id === id);
+  const tabParam = searchParams.get("tab");
+  const activeTab: TabType = isOffered(tabParam)
+    ? (tabParam as TabType)
+    : isOffered(openingTab)
+      ? openingTab
+      : defaultTab(fixture);
+
+  const selectTab = (tab: TabType) => {
+    if (tab === activeTab) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", tab);
+    // Not router.push: that asks the server for the whole page again before the tab changes, and
+    // scrolls to the top. Next keeps useSearchParams in step with pushState.
+    window.history.pushState(null, "", url);
+  };
+
   return (
     <FullPage minusHeight={10}>
       {/* Fixture Detail - Always visible at top */}
@@ -304,18 +267,11 @@ function GameDetailContent({
         </div>
       </div>
       {intro}
-      {/* Tab Navigation — Nav pushes the current pathname (/games/{slug}) with the
-          existing query (?date=) plus ?tab=; the fixture id lives in the path. */}
       <Nav
         tabs={tabs}
         activeTab={activeTab}
-        setActiveTab={(tab) => {
-          // Store the user-selected tab to prevent useEffect from interfering
-          lastUserSelectedTab.current = tab;
-          setActiveTab(tab);
-        }}
-        preserveParams={true}
-        containerClassName="container mx-auto max-w-4xl md:px-4"
+        onSelect={selectTab}
+        containerClassName="container mx-auto max-w-4xl"
       />
 
       <div className="pt-5 md:pt-6 pb-10">
