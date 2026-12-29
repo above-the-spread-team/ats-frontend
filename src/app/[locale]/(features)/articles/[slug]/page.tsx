@@ -361,7 +361,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
 
           <CardContent className="p-4 md:p-6">
             <div className="mb-6">
-              <h1 className="text-balance text-2xl md:text-3xl font-bold leading-tight mb-4">
+              <h1 className="mb-4 text-2xl font-bold leading-tight tracking-tight lg:text-[1.75rem]">
                 {news.title}
               </h1>
 
