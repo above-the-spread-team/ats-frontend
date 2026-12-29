@@ -263,6 +263,31 @@ export default async function GameDetailPage({
     </div>
   );
 
+  // Shown by the client component on top of the stadium photo, which is dark in both themes
+  const breadcrumb = (
+    <nav
+      aria-label={tCommon("breadcrumb")}
+      className="container mx-auto max-w-4xl px-4 pt-2.5 text-xs text-white/70"
+    >
+      <ol className="flex items-center gap-x-1.5 whitespace-nowrap">
+        {breadcrumbs.map((crumb) => (
+          <li key={crumb.href} className="flex items-center gap-x-1.5">
+            <Link
+              href={crumb.href}
+              className="transition-colors hover:text-white hover:underline"
+            >
+              {crumb.name}
+            </Link>
+            <span aria-hidden="true">›</span>
+          </li>
+        ))}
+        <li aria-current="page" className="min-w-0 truncate text-white">
+          {matchName}
+        </li>
+      </ol>
+    </nav>
+  );
+
   return (
     <>
       <JsonLd
@@ -286,31 +311,11 @@ export default async function GameDetailPage({
         ])}
       />
 
-      <div className="container mx-auto max-w-4xl px-4 py-2">
-        <nav
-          aria-label={tCommon("breadcrumb")}
-          className="text-xs text-muted-foreground"
-        >
-          <ol className="flex items-center gap-x-1.5 whitespace-nowrap">
-            {breadcrumbs.map((crumb) => (
-              <li key={crumb.href} className="flex items-center gap-x-1.5">
-                <Link href={crumb.href} className="hover:underline">
-                  {crumb.name}
-                </Link>
-                <span aria-hidden="true">›</span>
-              </li>
-            ))}
-            <li aria-current="page" className="min-w-0 truncate text-foreground">
-              {matchName}
-            </li>
-          </ol>
-        </nav>
-      </div>
-
       <GameDetailClient
         fixtureId={fixtureId}
         initialFixture={fixture}
         initialFixtureUpdatedAt={Date.now()}
+        breadcrumb={breadcrumb}
         intro={intro}
       />
     </>

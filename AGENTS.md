@@ -147,6 +147,8 @@ src/
 - **Dark theme** is the brand navy (hue 220–222), greys included. No `slate-*` / `gray-*` surfaces; use the tokens.
 - **Crests**: `globals.css` gives every team and league logo a thin light edge in the dark theme (matched by URL). On a surface that is dark in both themes add `crest-on-dark`. Where a team name would be cut off use `shortTeamName()` (`src/lib/team-name.ts`).
 - **Class names outside `app/` and `components/`**: Tailwind also scans `src/lib`, nothing else. A class name in `src/data` produces no CSS.
+- **Tabs under a page heading** (`src/components/common/nav.tsx`, match page): 13px on phones / 14px from md, never larger than the body text; the selected tab is a colour plus a 2px underline as wide as its label (no filled block); 44px tall; equal widths on phones, left-aligned with the content from md. A tab change must not scroll the page (`scroll: false`).
+- **Match page hero**: the breadcrumb sits on the stadium photo with the back button and the score, so its colours are fixed white (`text-white/70`, current page `text-white`) in both themes.
 - **Section headings on the home page**: `SectionHeading` (title + "See all" link) — one size, one colour.
 - **Mobile tab bar**: its height is `--tab-bar-height` in `globals.css` (56px + the iPhone safe area). Anything that sits above the bar uses the variable.
 - **Focus**: a global `:focus-visible` outline in `globals.css` covers every control. Clickable things are `<button>` or `<Link>`, never a `<div onClick>`.

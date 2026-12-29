@@ -2,13 +2,11 @@
 
 import { useSearchParams } from "next/navigation";
 import { useRouter, usePathname } from "@/i18n/navigation";
-import { LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export interface NavTab<T extends string = string> {
   id: T;
   label: string;
-  icon?: LucideIcon | null;
-  count?: number;
 }
 
 export interface NavProps<T extends string = string> {
@@ -19,12 +17,8 @@ export interface NavProps<T extends string = string> {
   basePath?: string;
   preserveParams?: boolean;
   additionalParams?: Record<string, string>;
-  // Styling
-  className?: string;
+  /** Lines the row up with the page content */
   containerClassName?: string;
-  hideIconOnMobile?: boolean;
-  showIconAlways?: boolean;
-  justify?: "start" | "between" | "evenly" | "center";
 }
 
 export default function Nav<T extends string = string>({
@@ -34,11 +28,7 @@ export default function Nav<T extends string = string>({
   basePath,
   preserveParams = false,
   additionalParams = {},
-  className = "",
-  containerClassName = "",
-  hideIconOnMobile = false,
-  showIconAlways = false,
-  justify = "start",
+  containerClassName,
 }: NavProps<T>) {
   const router = useRouter();
   const pathname = usePathname();
@@ -68,54 +58,42 @@ export default function Nav<T extends string = string>({
     // Update state optimistically for immediate UI feedback
     setActiveTab(tab);
 
-    // Then update URL - parent's useEffect will handle validation
-    router.push(`${targetPath}?${params.toString()}`);
+    // Then update URL - parent's useEffect will handle validation. Without scroll: false the page
+    // jumps to the top and the row the reader just tapped moves away.
+    router.push(`${targetPath}?${params.toString()}`, { scroll: false });
   };
 
-  const justifyClass = {
-    start: "justify-start",
-    between: "justify-between",
-    evenly: "justify-evenly",
-    center: "justify-center",
-  }[justify];
-
+  // Phones: the tabs share the full width. md and up: they start at the content edge at their own
+  // width, like the site header. The weight never changes, so selecting a tab moves nothing.
   return (
-    <div className={` bg-card   overflow-x-auto `}>
-      <div className={` flex       ${containerClassName} `}>
+    <div className="scrollbar-hide overflow-x-auto border-b border-border bg-card">
+      <div className={cn("flex", containerClassName)}>
         {tabs.map((tab) => {
-          const Icon = tab.icon;
           const isActive = activeTab === tab.id;
-          const showIcon = showIconAlways || (!hideIconOnMobile && Icon);
 
           return (
             <button
               key={tab.id}
+              type="button"
               onClick={() => handleTabChange(tab.id)}
-              className={`flex   justify-center  min-w-[59px] w-full md:min-w-[84px] items-center    py-1 md:py-1.5 border-b-2 transition-colors whitespace-nowrap ${justifyClass} ${className} ${
+              aria-current={isActive ? "true" : undefined}
+              className={cn(
+                "group flex h-11 flex-1 justify-center whitespace-nowrap px-1.5 text-[13px] font-semibold transition-colors -outline-offset-2 md:flex-none md:px-4 md:text-sm md:first:-ml-4",
                 isActive
-                  ? "border-primary-font text-primary-font font-semibold bg-gray-400/20"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              }`}
+                  ? "text-primary-font"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
             >
-              {showIcon && Icon && (
-                <Icon
-                  className={`w-4 h-4 mx-1  ${
-                    hideIconOnMobile ? "hidden md:block" : ""
-                  }`}
-                />
-              )}
-              <span className="text-base ">{tab.label}</span>
-              {tab.count !== undefined && (
-                <span
-                  className={`px-2 py-0.5 rounded-full mx-1 text-xs font-medium ${
-                    isActive
-                      ? "bg-primary/20 text-primary-font "
-                      : "bg-muted text-muted-foreground"
-                  }`}
-                >
-                  {tab.count}
-                </span>
-              )}
+              <span
+                className={cn(
+                  "flex h-full items-center border-b-2 transition-colors",
+                  isActive
+                    ? "border-primary-font"
+                    : "border-transparent group-hover:border-border",
+                )}
+              >
+                {tab.label}
+              </span>
             </button>
           );
         })}

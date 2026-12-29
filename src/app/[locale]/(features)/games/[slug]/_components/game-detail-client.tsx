@@ -4,16 +4,7 @@ import { useEffect, useState, useMemo, useRef, Suspense, type ReactNode } from "
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import {
-  ArrowLeft,
-  Clock8,
-  Users,
-  BarChart3,
-  Activity,
-  User,
-  Brain,
-  TrendingUp,
-} from "lucide-react";
+import { ArrowLeft, Clock8 } from "lucide-react";
 import Image from "next/image";
 import FullPage from "@/components/common/full-page";
 import Nav, { NavTab } from "@/components/common/nav";
@@ -106,6 +97,8 @@ interface GameDetailClientProps {
   initialFixture: FixtureResponseItem;
   /** When the server rendered it (ms epoch) */
   initialFixtureUpdatedAt?: number;
+  /** Server-rendered breadcrumb, shown on the stadium photo */
+  breadcrumb?: ReactNode;
   /** Server-rendered heading, summary and related articles, shown under the score */
   intro?: ReactNode;
 }
@@ -122,6 +115,7 @@ function GameDetailContent({
   fixtureId,
   initialFixture,
   initialFixtureUpdatedAt,
+  breadcrumb,
   intro,
 }: GameDetailClientProps) {
   const t = useTranslations("games");
@@ -250,12 +244,12 @@ function GameDetailContent({
 
   // Define all available tabs
   const allTabs: NavTab<TabType>[] = [
-    { id: "predictions", label: t("detail.tabs.tips"), icon: Brain },
-    { id: "odds", label: t("detail.tabs.odds"), icon: TrendingUp },
-    { id: "statistics", label: t("detail.tabs.stats"), icon: BarChart3 },
-    { id: "players", label: t("detail.tabs.players"), icon: User },
-    { id: "events", label: t("detail.tabs.events"), icon: Activity },
-    { id: "lineups", label: t("detail.tabs.lineups"), icon: Users },
+    { id: "predictions", label: t("detail.tabs.tips") },
+    { id: "odds", label: t("detail.tabs.odds") },
+    { id: "statistics", label: t("detail.tabs.stats") },
+    { id: "players", label: t("detail.tabs.players") },
+    { id: "events", label: t("detail.tabs.events") },
+    { id: "lineups", label: t("detail.tabs.lineups") },
   ];
 
   // Filter tabs based on fixture status
@@ -283,6 +277,7 @@ function GameDetailContent({
 
         {/* Content */}
         <div className="relative z-10">
+          {breadcrumb}
           <div className="flex items-center justify-between mb-2 container mx-auto max-w-4xl px-4">
             <button
               onClick={() => {
@@ -320,8 +315,7 @@ function GameDetailContent({
           setActiveTab(tab);
         }}
         preserveParams={true}
-        containerClassName="max-w-4xl mx-auto"
-        hideIconOnMobile={true}
+        containerClassName="container mx-auto max-w-4xl md:px-4"
       />
 
       <div className="pt-5 md:pt-6 pb-10">
